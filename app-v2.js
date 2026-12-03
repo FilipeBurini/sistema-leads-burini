@@ -1,0 +1,1438 @@
+/**
+ * CityMap Hub v2 — interface moderna sobre a mesma base de dados do app clássico.
+ *
+ * Compatibilidade com o index.html (clássico):
+ *  - Usa a mesma chave de localStorage para os locais (citymap_places_data_v3) e para as rotas salvas
+ *    (citymap_saved_routes_v1), então o que é editado aqui aparece lá e vice-versa.
+ *  - Os dados novos da v2 (histórico, motivo de perda, faturamento estimado) ficam numa chave separada
+ *    (citymap_v2_extras), porque o app clássico regrava os locais e descartaria campos que não conhece.
+ *  - Usa o mesmo CloudSync (supabase-client.js) para login, carteira por permissão e tempo real.
+ */
+(() => {
+'use strict';
+
+/* =========================================================
+   CONSTANTES
+   ========================================================= */
+const STORAGE_KEY = 'citymap_places_data_v3';
+const EXTRAS_KEY = 'citymap_v2_extras';
+const ROUTES_KEY = 'citymap_saved_routes_v1';
+const PREFS_KEY = 'citymap_v2_prefs';
+const COORDS_KEY = 'map_last_user_coords';
+const CITY_CENTER = [-20.5386, -47.4009];
+const DAY = 864e5;
+
+const SEGMENTS = {
+  odonto_estetica: ['Odonto & Estética', 'ri-heart-pulse-line'],
+  otica_joia: ['Óticas & Joias', 'ri-glasses-line'],
+  moda_calcados: ['Moda & Calçados', 'ri-t-shirt-line'],
+  auto_center: ['Auto Center', 'ri-car-line'],
+  celulares_tech: ['Celulares & Tech', 'ri-smartphone-line'],
+  moveis_construcao: ['Móveis & Casa', 'ri-sofa-line'],
+  acougue_carnes: ['Açougues', 'ri-knife-line'],
+  hortifruti_sacolao: ['Hortifruti', 'ri-apple-line'],
+  pet_vet: ['Pet & Vet', 'ri-bear-smile-line'],
+  beleza_estetica: ['Salões & Barber', 'ri-scissors-line'],
+  farmacia_saude: ['Farmácias', 'ri-capsule-line'],
+  lava_jato: ['Lava-jato', 'ri-car-washing-line'],
+  adega: ['Adegas', 'ri-goblet-line'],
+  bar: ['Bares', 'ri-beer-line'],
+  restaurante: ['Restaurantes', 'ri-restaurant-line'],
+  padaria: ['Padarias & Cafés', 'ri-cake-3-line'],
+  mercado_bairro: ['Mercados', 'ri-shopping-cart-line'],
+  outro: ['Outros', 'ri-store-2-line']
+};
+const HIGH_TICKET = ['odonto_estetica', 'otica_joia', 'moda_calcados', 'auto_center', 'celulares_tech', 'moveis_construcao'];
+const SEG_CATEGORY = { restaurante: 'alimentacao', bar: 'alimentacao', padaria: 'alimentacao', adega: 'alimentacao', acougue_carnes: 'alimentacao', hortifruti_sacolao: 'alimentacao', mercado_bairro: 'alimentacao', odonto_estetica: 'saude', farmacia_saude: 'saude', pet_vet: 'saude', beleza_estetica: 'servicos', auto_center: 'servicos', lava_jato: 'servicos' };
+const MACHINES = ['Stone', 'Cielo', 'Rede', 'PagBank', 'Getnet', 'SafraPay', 'InfinitePay', 'Mercado Pago', 'Ton', 'C6 Bank', 'Outra'];
+const EXPENSIVE_MACHINES = ['Cielo', 'Rede', 'Getnet', 'SafraPay'];
+const STAGES = {
+  lead: { n: 'A visitar', i: 'ri-map-pin-time-line', c: '--lead' },
+  negotiating: { n: 'Negociação', i: 'ri-hand-coin-line', c: '--neg' },
+  closed: { n: 'Cliente', i: 'ri-checkbox-circle-line', c: '--won' },
+  rejected: { n: 'Perdido', i: 'ri-close-circle-line', c: '--lost' }
+};
+const LOST_REASONS = ['Taxa', 'Fidelidade com banco', 'Trocou recentemente', 'Dono ausente / sem decisor', 'Pouco uso de cartão', 'Contrato / multa', 'Outro'];
+const TPV_OPTIONS = [[0, 'Não sei'], [10, 'até R$ 10 mil'], [30, 'R$ 10–30 mil'], [60, 'R$ 30–60 mil'], [120, 'R$ 60–120 mil'], [250, 'acima de R$ 120 mil']];
+const CAPITAL_RANGES = [
+  ['micro', 'Até 10 mil', 0.01, 10000], ['small', '10–50 mil', 10000.01, 50000], ['medium', '50–100 mil', 50000.01, 100000],
+  ['high', '100–500 mil', 100000.01, 500000], ['top', '500 mil+', 500000.01, Infinity]
+];
+const APPROX_GEOCODE = ['neighborhood_centroid', 'city_center_fallback'];
+const CHAIN_RE = /savegnago|tonin|atacad[aã]o|carrefour|p[aã]o de a[cç][uú]car|assai|assaí|tenda|ti[aã]ozinho|big compra|serv[\s-]?bem|irm[aã]os patroc[ií]nio|sebasti[aã]o lopes|supermercado lider|mcdonald|burger king|subway|habib|chilli beans|cacau show|c&a|renner|riachuelo|ortobom|drogasil|droga raia|pague menos/i;
+
+/* =========================================================
+   ESTADO
+   ========================================================= */
+const prefs = readJSON(PREFS_KEY, {});
+const S = {
+  places: [],
+  byId: new Map(),
+  defaultsIds: new Set(),
+  touched: new Set(),
+  extras: readJSON(EXTRAS_KEY, {}),
+  cloudEvents: new Map(),
+  stage: prefs.stage || 'lead',
+  q: '',
+  sort: prefs.sort || 'score',
+  radius: prefs.radius ?? null,
+  seg: new Set(), mac: new Set(), src: new Set(), cap: new Set(),
+  hideChains: true, hideGhost: false, onlyWa: false, onlyHigh: false, onlyRoute: false,
+  sel: null,
+  route: [],
+  routeName: '',
+  routeGeom: null,
+  me: readJSON(COORDS_KEY, null) || CITY_CENTER,
+  meReal: false,
+  listLimit: 80,
+  goal: prefs.goal || 12,
+  user: null,
+  role: null,
+  ready: false
+};
+
+/* =========================================================
+   UTILITÁRIOS
+   ========================================================= */
+const $ = s => document.querySelector(s);
+const $$ = s => [...document.querySelectorAll(s)];
+function readJSON(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }
+function writeJSON(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { console.warn('localStorage cheio?', e); toast('Sem espaço no armazenamento do navegador. Exporte um backup.', 'ri-error-warning-line'); return false; } }
+function savePrefs() { writeJSON(PREFS_KEY, { stage: S.stage, sort: S.sort, radius: S.radius, goal: S.goal }); }
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const norm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
+function km(a, b) {
+  const R = 6371, dLa = (b[0] - a[0]) * Math.PI / 180, dLo = (b[1] - a[1]) * Math.PI / 180;
+  const x = Math.sin(dLa / 2) ** 2 + Math.cos(a[0] * Math.PI / 180) * Math.cos(b[0] * Math.PI / 180) * Math.sin(dLo / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(x));
+}
+const fmtD = k => k < 1 ? Math.round(k * 1000) + ' m' : k.toFixed(1).replace('.', ',') + ' km';
+const money = v => !v ? '—' : v >= 1e6 ? 'R$ ' + (v / 1e6).toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + ' mi' : v >= 1000 ? 'R$ ' + Math.round(v / 1000).toLocaleString('pt-BR') + ' mil' : 'R$ ' + v.toLocaleString('pt-BR');
+const pad = n => String(n).padStart(2, '0');
+const isoLocal = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const todayStr = () => isoLocal(new Date());
+const addDays = n => { const d = new Date(); d.setDate(d.getDate() + n); return isoLocal(d); };
+const dayDiff = s => { const [y, m, d] = s.split('-').map(Number); const t = new Date(); return Math.round((new Date(y, m - 1, d) - new Date(t.getFullYear(), t.getMonth(), t.getDate())) / DAY); };
+const rel = t => { if (!t) return 'nunca'; const d = Math.floor((Date.now() - t) / DAY); return d <= 0 ? 'hoje' : d === 1 ? 'ontem' : `há ${d} dias`; };
+const fmtDateTime = t => new Date(t).toLocaleString('pt-BR', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
+const scoreColor = v => v >= 70 ? 'var(--won)' : v >= 45 ? 'var(--neg)' : 'var(--ink-3)';
+const pos = p => [p.lat, p.lng];
+const segName = p => (SEGMENTS[p.commercialSegment] || SEGMENTS.outro)[0];
+const segIcon = p => (SEGMENTS[p.commercialSegment] || SEGMENTS.outro)[1];
+function toast(msg, icon = 'ri-checkbox-circle-fill') {
+  const t = $('#toast'); t.querySelector('i').className = icon; t.querySelector('span').textContent = msg;
+  t.classList.add('show'); clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove('show'), 2600);
+}
+function debounce(fn, ms) { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; }
+function waNumber(p) {
+  let d = String(p.whatsapp || '').replace(/\D/g, '');
+  if (!d) return '';
+  if (d.length === 10 || d.length === 11) d = '55' + d;
+  return d;
+}
+function linksFrom(p) {
+  const txt = (p.description || '') + ' ' + (p.crmNotes || '');
+  const out = [];
+  const web = txt.match(/Website:\s*(https?:\/\/\S+)/i); if (web) out.push(['ri-global-line', 'Site', web[1]]);
+  const ig = txt.match(/Instagram:\s*(https?:\/\/\S+)/i); if (ig) out.push(['ri-instagram-line', 'Instagram', ig[1]]);
+  return out.filter(l => /^https?:\/\//.test(l[2]));
+}
+
+/* =========================================================
+   CLASSIFICAÇÃO (mesma regra do app clássico)
+   ========================================================= */
+function classify(p) {
+  const t = ((p.subCategory || '') + ' ' + (p.name || '') + ' ' + (p.description || '')).toLowerCase();
+  if (/automotiv|veicular|lava[\s-]?jato|lava[\s-]?r[aá]pido|est[eé]tica automotiva|polimento|detalhamento automotivo/.test(t)) return 'lava_jato';
+  if (/odonto|dentist|implante|ortodont|clareamento|est[eé]tica|harmoniza[cç]|botox|laser|cirurgia pl[aá]stica|dermatolog/.test(t)) return 'odonto_estetica';
+  if (/[oó]tica|[oó]culos|lente|relojoaria|joalheria|joia|semijoia|alian[cç]a/.test(t)) return 'otica_joia';
+  if (/roupa|moda|boutique|confec[cç]|vestu[aá]rio|cal[cç]ado|sapato|tenis|lingerie/.test(t)) return 'moda_calcados';
+  if (/oficina mec[aâ]nica|auto[\s-]?center|pneu|alinhamento|auto[\s-]?pe[cç]as|moto[\s-]?pe[cç]as|funilaria|manuten[cç][aã]o e repara[cç][aã]o de ve[ií]culos/.test(t)) return 'auto_center';
+  if (/celular|smartphone|iphone|assist[eê]ncia t[eé]cnica|computador|inform[aá]tica/.test(t)) return 'celulares_tech';
+  if (/m[oó]veis|planejado|colch[aã]o|material para constru[cç]|materiais de constru|tinta|ilumina[cç]/.test(t)) return 'moveis_construcao';
+  if (/a[cç]ougue|casa de carnes|carnes|frigor[ií]fico/.test(t)) return 'acougue_carnes';
+  if (/hortifruti|sacol[aã]o|varej[aã]o|frutas|verduras/.test(t)) return 'hortifruti_sacolao';
+  if (/veterin[aá]ri|pet[\s-]?shop|casa de ra[cç]|banho e tosa|animais dom[eé]sticos/.test(t)) return 'pet_vet';
+  if (/sal[aã]o de beleza|cabeleireir|barbearia|barber|manicure|sobrancelha/.test(t)) return 'beleza_estetica';
+  if (/farm[aá]cia|drogaria|manipula[cç]|produtos farmac[eê]uticos/.test(t) && !p.isChain) return 'farmacia_saude';
+  if (/adega|bebida|distribuidora de bebida|dep[oó]sito de bebida/.test(t)) return 'adega';
+  if (/\bbar\b|boteco|pub|choperia|chopp|cervej|espet/.test(t)) return 'bar';
+  if (/padaria|panific|confeitaria|bolo|caf[eé]|p[aã]o/.test(t)) return 'padaria';
+  if (/supermercado|mini[\s-]?mercado|mercearia|emp[oó]rio|armaz[eé]m/.test(t)) return 'mercado_bairro';
+  if (/restaurante|pizz|lanche|lanchonete|hamburg|churrasc|pastel|comida|marmita|gastronomia|sushi|japones|a[cç]a[ií]|sorvete|rotisseria/.test(t)) return 'restaurante';
+  return 'outro';
+}
+function segmentFromCnae(code) {
+  const c = String(code || '').replace(/\D/g, '');
+  if (c.startsWith('863') || c.startsWith('9602')) return 'odonto_estetica';
+  if (c.startsWith('4774') || c.startsWith('4783')) return 'otica_joia';
+  if (c.startsWith('4781') || c.startsWith('4782')) return 'moda_calcados';
+  if (c.startsWith('4520') || c.startsWith('453')) return 'auto_center';
+  if (c.startsWith('4751') || c.startsWith('4752')) return 'celulares_tech';
+  if (c.startsWith('4754')) return 'moveis_construcao';
+  if (c.startsWith('5611')) return 'restaurante';
+  return null;
+}
+
+function enrich(p) {
+  if (!p) return p;
+  if (p.isFromGoogle === undefined) p.isFromGoogle = !String(p.id).startsWith('cnpj_');
+  if (p.isFromCnpj === undefined) p.isFromCnpj = Boolean(String(p.id).startsWith('cnpj_') || p.cnpj);
+  p.crmStage = p.crmStage || p.crmStatus || 'lead';
+  if (!STAGES[p.crmStage]) p.crmStage = 'lead';
+  p.isChain = p.isChain || CHAIN_RE.test(p.name || '');
+  if (!p.commercialSegment || p.commercialSegment === 'novo_cnpj' || !SEGMENTS[p.commercialSegment]) p.commercialSegment = classify(p);
+  p.isHighTicket = HIGH_TICKET.includes(p.commercialSegment);
+  p.lat = Number(p.lat); p.lng = Number(p.lng);
+  const rv = String(p.description || '').match(/(\d[\d.]*)\s*avalia/);
+  p._reviews = rv ? Number(rv[1].replace(/\./g, '')) : 0;
+  indexSearch(p);
+  return p;
+}
+function indexSearch(p) {
+  p._q = norm([p.name, p.razaoSocial, p.address, p.neighborhood, p.subCategory, p.cnpj, p.cnae, segName(p),
+    (p.socios || []).map(s => s.nome).join(' '), p.phone, p.cardMachine].join(' '));
+}
+
+/* =========================================================
+   EXTRAS DA V2 (histórico local, motivo de perda, faturamento)
+   ========================================================= */
+const ex = id => (S.extras[id] ||= { history: [] });
+const saveExtras = debounce(() => writeJSON(EXTRAS_KEY, S.extras), 300);
+function lastContact(p) {
+  const h = S.extras[p.id]?.history || [];
+  const t = h.filter(e => e.type !== 'create').reduce((m, e) => Math.max(m, e.t), 0);
+  const v = p.visitedAt ? Date.parse(p.visitedAt) : 0;
+  return Math.max(t, v || 0) || null;
+}
+
+/* =========================================================
+   POTENCIAL (0–100): vale a pena bater nessa porta hoje?
+   ========================================================= */
+function score(p) {
+  let s = 30;
+  if (p.isHighTicket) s += 15;
+  else if (['acougue_carnes', 'pet_vet', 'beleza_estetica', 'farmacia_saude', 'restaurante', 'padaria', 'mercado_bairro', 'adega', 'bar', 'lava_jato'].includes(p.commercialSegment)) s += 8;
+  const tpv = S.extras[p.id]?.tpv || 0;
+  if (tpv) s += Math.min(20, tpv / 10);
+  else if (p.capitalSocial) s += p.capitalSocial >= 100000 ? 10 : p.capitalSocial >= 30000 ? 6 : 2;
+  if (p._reviews) s += Math.min(10, Math.log10(p._reviews + 1) * 4);
+  if (EXPENSIVE_MACHINES.includes(p.cardMachine)) s += 10;
+  if (waNumber(p)) s += 4;
+  if (p.crmStage === 'negotiating') s += 15;
+  if (p.followUpDate && dayDiff(p.followUpDate) <= 0) s += 10;
+  if (p.crmStage === 'closed') s -= 30;
+  if (p.crmStage === 'rejected') s -= 15;
+  if (p.isGhostSuspect) s -= 35;
+  if (p.isChain) s -= 30;
+  const lc = lastContact(p); if (lc && Date.now() - lc < 3 * DAY) s -= 10;
+  return Math.max(1, Math.min(99, Math.round(s)));
+}
+function rescore(p) { p._score = score(p); }
+
+/* =========================================================
+   CARREGAMENTO DOS DADOS
+   ========================================================= */
+async function loadDefaults() {
+  let list = window.DEFAULT_PLACES_DATA || window.DEFAULT_PLACES;
+  if (!Array.isArray(list) || !list.length) {
+    try { const r = await fetch('data/default-places.json'); if (r.ok) list = await r.json(); } catch (e) { list = []; }
+  }
+  return Array.isArray(list) ? list : [];
+}
+function overlayLocal(map) {
+  const saved = readJSON(STORAGE_KEY, []);
+  if (!Array.isArray(saved)) return;
+  saved.forEach(sp => {
+    if (!sp || !sp.id) return;
+    S.touched.add(sp.id);
+    const base = map.get(sp.id);
+    if (base) {
+      map.set(sp.id, {
+        ...base,
+        visited: sp.visited ?? base.visited, visitedAt: sp.visitedAt || base.visitedAt,
+        crmStage: sp.crmStage || base.crmStage, crmNotes: sp.crmNotes || base.crmNotes,
+        cardMachine: sp.cardMachine || base.cardMachine,
+        followUpDate: sp.followUpDate ?? base.followUpDate, followUpTime: sp.followUpTime ?? base.followUpTime,
+        followUpNotes: sp.followUpNotes || base.followUpNotes,
+        name: sp.name || base.name, phone: sp.phone ?? base.phone, whatsapp: sp.whatsapp ?? base.whatsapp,
+        address: sp.address || base.address, lat: sp.lat ?? base.lat, lng: sp.lng ?? base.lng,
+        commercialSegment: sp.commercialSegment || base.commercialSegment, description: sp.description ?? base.description
+      });
+    } else map.set(sp.id, sp);
+  });
+}
+function mergeCnpj() {
+  const list = Array.isArray(window.DEFAULT_CNPJ_DATA) ? window.DEFAULT_CNPJ_DATA : [];
+  const byName = new Map();
+  S.places.forEach(p => { if (p.name) byName.set(norm(p.name).trim(), p); });
+  list.forEach(c => {
+    const digits = String(c.cnpj || '').replace(/\D/g, '');
+    const fmt = c.cnpj_formatted || digits.replace(/^(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})$/, '$1.$2.$3/$4-$5');
+    const dossier = {
+      cnpj: fmt, razaoSocial: c.razao_social, capitalSocial: Number(c.capital_social) || 0, socios: c.socios || [],
+      faixaReceitaEstimada: c.faixa_receita_estimada, situacao: c.situacao, porte: c.porte,
+      cnae: c.cnae_principal ? `${c.cnae_principal} - ${c.cnae_descricao || ''}` : '', dataAbertura: c.data_abertura,
+      simples: c.simples_nacional, naturezaJuridica: c.natureza_juridica, email: c.email,
+      isGhostSuspect: !!c.is_ghost_suspect, ghostReason: c.ghost_reason || '', ghostCount: c.ghost_count_at_address || 1
+    };
+    let match = (c.matched_lead_id && S.byId.get(c.matched_lead_id)) || byName.get(norm(c.nome_fantasia).trim()) || byName.get(norm(c.razao_social).trim());
+    if (match) {
+      Object.assign(match, dossier, { isFromCnpj: true });
+      indexSearch(match);
+      return;
+    }
+    const id = 'cnpj_' + digits;
+    if (S.byId.has(id)) { Object.assign(S.byId.get(id), dossier); return; }
+    const hasCoords = typeof c.lat === 'number' && typeof c.lng === 'number';
+    const p = {
+      id, isFromGoogle: false, isFromCnpj: true,
+      name: c.nome_fantasia || c.razao_social, subCategory: c.cnae_descricao || 'Receita Federal',
+      address: c.endereco_completo || `${c.logradouro || ''}, ${c.numero || 'S/N'} - ${c.bairro || ''}, Franca - SP`,
+      neighborhood: c.bairro || '', lat: hasCoords ? c.lat : CITY_CENTER[0], lng: hasCoords ? c.lng : CITY_CENTER[1],
+      geoApprox: !hasCoords || APPROX_GEOCODE.includes(c.geocode_method), geocodeMethod: c.geocode_method,
+      phone: c.telefone || '', whatsapp: (c.telefone || '').replace(/\D/g, ''),
+      commercialSegment: segmentFromCnae(c.cnae_principal) || undefined,
+      crmStage: 'lead', visited: false, tags: ['Receita Federal'], ...dossier
+    };
+    enrich(p);
+    S.places.push(p); S.byId.set(id, p);
+  });
+}
+function rebuildIndex() { S.byId = new Map(S.places.map(p => [p.id, p])); }
+
+async function loadAll() {
+  const defaults = await loadDefaults();
+  const map = new Map();
+  defaults.forEach(p => { if (p && p.id) { map.set(p.id, p); S.defaultsIds.add(p.id); } });
+  overlayLocal(map);
+  S.places = [...map.values()].map(enrich);
+  rebuildIndex();
+  mergeCnpj();
+  S.places.forEach(rescore);
+}
+
+function persist(p) {
+  if (p) S.touched.add(p.id);
+  const out = S.places.filter(x => S.touched.has(x.id) || !S.defaultsIds.has(x.id) && !String(x.id).startsWith('cnpj_'));
+  // Remove campos internos (_q, _score…) antes de salvar
+  writeJSON(STORAGE_KEY, out.map(x => Object.fromEntries(Object.entries(x).filter(([k]) => !k.startsWith('_')))));
+}
+
+/* =========================================================
+   NUVEM (Supabase via CloudSync)
+   ========================================================= */
+const Cloud = {
+  get on() { return !!(window.CloudSync && CloudSync.isConfigured && CloudSync.currentUser); },
+  setDot(state) { const d = $('#syncDot'); d.className = 'sync ' + (state || ''); },
+  async init() {
+    if (!window.CloudSync) return;
+    CloudSync.init();
+    CloudSync.onAuthChange((ev, user) => { if (ev === 'SIGNED_IN' || ev === 'INITIAL_SESSION') this.onUser(user); });
+    CloudSync.onLeadUpdate(lead => this.onRemote(lead));
+    if (CloudSync.currentUser) this.onUser(CloudSync.currentUser);
+  },
+  _handled: null,
+  async onUser(user) {
+    if (!user || this._handled === user.id) { renderUser(); return; }
+    this._handled = user.id;
+    S.user = user;
+    renderUser();
+    try {
+      const ap = await CloudSync.checkUserApproval(user);
+      S.role = ap.role;
+      if (!ap.isApproved) {
+        await CloudSync.logout();
+        alert('Sua conta está aguardando aprovação ou teve o acesso revogado pelo administrador.');
+        location.href = 'login.html';
+        return;
+      }
+    } catch (e) { /* mantém */ }
+    renderUser();
+    await this.pull(false);
+  },
+  async pull(feedback = true) {
+    if (!this.on) { if (feedback) toast('Entre na sua conta para sincronizar.', 'ri-information-line'); return; }
+    this.setDot('busy');
+    if (feedback) toast('Buscando sua carteira na nuvem…', 'ri-loader-4-line');
+    try {
+      const leads = await CloudSync.fetchAllLeads();
+      if (leads !== null) {
+        // A carteira do usuário é definida pela permissão na nuvem (mesma regra do app clássico)
+        this.detectExtrasCols(leads);
+        S.places = leads.map(enrich);
+        const pending = S.places.filter(p => this.mergeExtras(p));
+        rebuildIndex();
+        mergeCnpj();
+        S.places.forEach(rescore);
+        persist();
+        renderAll();
+        if (feedback) toast(`Nuvem sincronizada: ${leads.length} leads na sua carteira.`, 'ri-cloud-line');
+        // Valores preenchidos neste aparelho antes da migração: envia para a nuvem
+        if (this.extrasCols && pending.length) pending.forEach(p => this.save(p));
+      }
+      this.setDot('on');
+    } catch (e) {
+      console.warn(e); this.setDot('');
+      if (feedback) toast('Não foi possível sincronizar com a nuvem.', 'ri-error-warning-line');
+    }
+  },
+  async push() {
+    if (!this.on) return toast('Entre na sua conta para subir a base.', 'ri-information-line');
+    if (!confirm(`Subir ${S.places.length} locais para a nuvem? Toda a equipe passa a ver os mesmos dados.`)) return;
+    this.setDot('busy');
+    try {
+      await CloudSync.bulkUploadPlaces(S.places, (u, t) => toast(`Enviando ${u} de ${t}…`, 'ri-upload-cloud-2-line'));
+      toast(`Base enviada: ${S.places.length} locais.`);
+    } catch (e) { alert('Erro ao enviar para a nuvem: ' + (e.message || e)); }
+    this.setDot(this.on ? 'on' : '');
+  },
+  // undefined = ainda não sabemos; true = colunas da migration_v2_campos_comerciais.sql existem; false = não existem
+  extrasCols: undefined,
+  detectExtrasCols(leads) {
+    if (!leads || !leads.length) return;
+    this.extrasCols = leads.some(l => l.lostReason !== undefined || l.cardMonthlyRevenueK !== undefined);
+    if (!this.extrasCols) this.warnMigration();
+    renderUser();
+  },
+  warnMigration() {
+    if (this._warned) return; this._warned = true;
+    console.warn('[CityMap v2] Colunas lost_reason / card_monthly_revenue_k não existem em public.leads. Rode migration_v2_campos_comerciais.sql no Supabase. Até lá, motivo da perda e faturamento ficam só neste aparelho.');
+  },
+  // Copia os campos da nuvem para os extras locais. Retorna true se o aparelho tem valor que a nuvem ainda não tem.
+  mergeExtras(p) {
+    const hasR = p.lostReason !== undefined, hasT = p.cardMonthlyRevenueK !== undefined;
+    let localOnly = false;
+    if (hasR || hasT) {
+      const e = S.extras[p.id];
+      if (hasR) { if (p.lostReason) ex(p.id).lostReason = p.lostReason; else if (e?.lostReason && p.crmStage === 'rejected') localOnly = true; }
+      if (hasT) { if (p.cardMonthlyRevenueK != null) ex(p.id).tpv = p.cardMonthlyRevenueK; else if (e?.tpv) localOnly = true; }
+      saveExtras();
+    }
+    delete p.lostReason; delete p.cardMonthlyRevenueK;
+    return localOnly;
+  },
+  save(p) {
+    if (!this.on) return;
+    const run = async () => {
+      if (this.extrasCols !== false && CloudSync.client) {
+        const e = S.extras[p.id] || {};
+        const row = {
+          ...CloudSync.mapToDb(p),
+          lost_reason: p.crmStage === 'rejected' ? (e.lostReason || null) : null,
+          card_monthly_revenue_k: e.tpv || null,
+          updated_by_email: CloudSync.currentUser.email,
+          user_id: CloudSync.currentUser.id
+        };
+        const { error } = await CloudSync.client.from('leads').upsert(row, { onConflict: 'id' });
+        if (!error) { if (!this.extrasCols) { this.extrasCols = true; renderUser(); } return; }
+        if (/lost_reason|card_monthly_revenue_k/.test(error.message || '')) { this.extrasCols = false; this.warnMigration(); renderUser(); }
+        else { console.warn('Falha ao sincronizar lead', error); return; }
+      }
+      // Sem as colunas novas: grava como o app clássico (os dois campos ficam só no aparelho)
+      await CloudSync.updateLead(p);
+    };
+    run().catch(e => console.warn('Falha ao sincronizar lead', e));
+  },
+  async log(p, ev) {
+    if (!this.on || !CloudSync.client) return false;
+    try {
+      const { error } = await CloudSync.client.from('lead_interactions').insert({
+        lead_id: p.id, user_id: CloudSync.currentUser.id, user_email: CloudSync.currentUser.email, action_type: ev.type,
+        previous_value: ev.prev ?? null, new_value: ev.next ?? null, details: [ev.txt, ev.body].filter(Boolean).join(' — ')
+      });
+      return !error;
+    } catch (e) { return false; }
+  },
+  async history(id) {
+    if (!this.on || !CloudSync.client) return null;
+    try {
+      const { data, error } = await CloudSync.client.from('lead_interactions').select('*').eq('lead_id', id).order('created_at', { ascending: false }).limit(100);
+      return error ? null : data;
+    } catch (e) { return null; }
+  },
+  onRemote(lead) {
+    if (!lead || !lead.id) return;
+    const cur = S.byId.get(lead.id);
+    if (cur) {
+      if (lead.lostReason !== undefined || lead.cardMonthlyRevenueK !== undefined) {
+        const e = ex(lead.id);
+        if (lead.lostReason !== undefined) { if (lead.lostReason) e.lostReason = lead.lostReason; else delete e.lostReason; }
+        if (lead.cardMonthlyRevenueK !== undefined) { if (lead.cardMonthlyRevenueK != null) e.tpv = lead.cardMonthlyRevenueK; else delete e.tpv; }
+        saveExtras();
+      }
+      delete lead.lostReason; delete lead.cardMonthlyRevenueK;
+      Object.keys(lead).forEach(k => { if (lead[k] !== undefined && lead[k] !== null && lead[k] !== '') cur[k] = lead[k]; });
+      ['followUpDate', 'followUpTime'].forEach(k => { if (lead[k] === null) cur[k] = null; });
+      enrich(cur); rescore(cur);
+    } else {
+      Cloud.mergeExtras(lead);
+      const p = enrich(lead); rescore(p); S.places.push(p); S.byId.set(p.id, p);
+    }
+    S.cloudEvents.delete(lead.id);
+    renderAll();
+    if (lead.updatedByEmail && S.user && lead.updatedByEmail !== S.user.email) toast(`${lead.name} atualizado por ${lead.updatedByEmail}`, 'ri-flashlight-line');
+  }
+};
+
+/* =========================================================
+   AÇÕES SOBRE UM LEAD
+   ========================================================= */
+function addEvent(p, ev) {
+  const e = { t: Date.now(), by: S.user?.email || null, ...ev };
+  ex(p.id).history.push(e);
+  saveExtras();
+  Cloud.log(p, e).then(ok => { if (ok) { e.cloud = true; saveExtras(); refreshHistory(p.id); } });
+}
+async function refreshHistory(id) {
+  S.cloudEvents.delete(id);
+  if (S.sel !== id || !Cloud.on) return;
+  const rows = await Cloud.history(id);
+  if (rows) { S.cloudEvents.set(id, rows); if (S.sel === id) renderAll(); }
+}
+function commit(p, { skipCloud = false } = {}) {
+  enrich(p); rescore(p); persist(p);
+  if (!skipCloud) Cloud.save(p);
+  renderAll();
+}
+function setStage(p, stage) {
+  if (!STAGES[stage] || p.crmStage === stage) return;
+  const prev = p.crmStage;
+  addEvent(p, { type: 'status_change', txt: `Etapa: ${STAGES[prev].n} → ${STAGES[stage].n}`, prev, next: stage });
+  p.crmStage = stage;
+  p.visited = stage !== 'lead';
+  if (p.visited && !p.visitedAt) p.visitedAt = new Date().toISOString();
+  if (stage !== 'rejected' && S.extras[p.id]) delete S.extras[p.id].lostReason;
+  if (stage === 'closed' || stage === 'rejected') { p.followUpDate = null; p.followUpTime = null; }
+  commit(p);
+  toast(`${p.name} → ${STAGES[stage].n}`);
+}
+function setFollowUp(p, date, time) {
+  p.followUpDate = date || null; p.followUpTime = date ? (time || '10:00') : null;
+  addEvent(p, date ? { type: 'follow_up', txt: `Retorno agendado: ${fuLabel(p)}` } : { type: 'follow_up', txt: 'Retorno concluído' });
+  commit(p);
+}
+function checkIn(p) {
+  const d = S.meReal ? km(S.me, pos(p)) : null;
+  addEvent(p, { type: 'visit', txt: 'Check-in de visita', body: d == null ? 'Sem GPS no momento do check-in' : `GPS a ${fmtD(d)} do local${d > 0.3 ? ' (longe do endereço cadastrado)' : ''}` });
+  p.visited = true; p.visitedAt = new Date().toISOString();
+  commit(p);
+  toast('Visita registrada. Atualize a etapa e o próximo passo.');
+}
+function fuLabel(p) {
+  if (!p.followUpDate) return null;
+  const d = dayDiff(p.followUpDate), t = p.followUpTime ? ' ' + p.followUpTime.slice(0, 5) : '';
+  if (d < 0) return `Atrasado ${-d}d`;
+  if (d === 0) return 'Hoje' + t;
+  if (d === 1) return 'Amanhã' + t;
+  const [y, m, dd] = p.followUpDate.split('-').map(Number);
+  return new Date(y, m - 1, dd).toLocaleDateString('pt-BR', { weekday: 'short', day: '2-digit' }) + t;
+}
+
+/* =========================================================
+   FILTRAGEM
+   ========================================================= */
+function base(opts = {}) {
+  const q = norm(S.q).trim();
+  const terms = q ? q.split(/\s+/) : [];
+  const capMatch = p => {
+    const c = p.capitalSocial || 0;
+    return [...S.cap].some(id => { const r = CAPITAL_RANGES.find(x => x[0] === id); return r && c >= r[2] && c <= r[3]; });
+  };
+  return S.places.filter(p => {
+    if (!isFinite(p.lat) || !isFinite(p.lng)) return false;
+    if (S.onlyRoute && S.route.length && !S.route.includes(p.id)) return false;
+    if (S.hideChains && p.isChain) return false;
+    if (S.hideGhost && p.isGhostSuspect) return false;
+    if (S.onlyWa && !waNumber(p)) return false;
+    if (S.onlyHigh && !p.isHighTicket) return false;
+    if (S.seg.size && !S.seg.has(p.commercialSegment)) return false;
+    if (S.mac.size && !S.mac.has(p.cardMachine || 'Não informado')) return false;
+    if (S.src.size) {
+      const k = p.isFromGoogle && p.isFromCnpj ? 'both' : p.isFromCnpj ? 'cnpj' : 'google';
+      if (!S.src.has(k)) return false;
+    }
+    if (S.cap.size && !capMatch(p)) return false;
+    if (!opts.ignoreRadius && S.radius && km(S.me, pos(p)) > S.radius) return false;
+    if (terms.length && !terms.every(t => p._q.includes(t))) return false;
+    return true;
+  });
+}
+function byStage(arr, stage) {
+  if (stage === 'fu') return arr.filter(p => p.followUpDate);
+  if (stage === 'all') return arr;
+  return arr.filter(p => p.crmStage === stage);
+}
+const SORTS = {
+  score: (a, b) => b._score - a._score || a._d - b._d,
+  dist: (a, b) => a._d - b._d,
+  name: (a, b) => a.name.localeCompare(b.name, 'pt-BR'),
+  rating: (a, b) => (parseFloat(b.rating) || 0) - (parseFloat(a.rating) || 0) || b._reviews - a._reviews,
+  stale: (a, b) => (lastContact(a) || 0) - (lastContact(b) || 0) || b._score - a._score,
+  fu: (a, b) => (a.followUpDate || '9999') .localeCompare(b.followUpDate || '9999') || (a.followUpTime || '').localeCompare(b.followUpTime || '')
+};
+function filtered() {
+  const arr = byStage(base(), S.stage);
+  arr.forEach(p => { p._d = km(S.me, pos(p)); });
+  return arr.sort(SORTS[S.sort] || SORTS.score);
+}
+
+/* =========================================================
+   LISTA
+   ========================================================= */
+function renderSeg(b) {
+  const c = { lead: 0, negotiating: 0, fu: 0, closed: 0, rejected: 0, all: b.length };
+  b.forEach(p => { c[p.crmStage]++; if (p.followUpDate) c.fu++; });
+  const items = [['lead', 'Visitar'], ['negotiating', 'Negoc.'], ['fu', 'Retorno'], ['closed', 'Clientes'], ['rejected', 'Perdidos'], ['all', 'Todos']];
+  $('#stageSeg').innerHTML = items.map(([k, n]) => `<button class="${S.stage === k ? 'on' : ''}" data-k="${k}" title="${n}: ${c[k]}">${n}<span class="n">${c[k] > 999 ? (c[k] / 1000).toFixed(1).replace('.', ',') + 'k' : c[k]}</span></button>`).join('');
+}
+function activeFilterChips() {
+  const out = [];
+  S.seg.forEach(v => out.push(['seg', v, SEGMENTS[v]?.[0] || v]));
+  S.mac.forEach(v => out.push(['mac', v, v]));
+  S.src.forEach(v => out.push(['src', v, { google: 'Só Google', cnpj: 'Só Receita', both: 'Google + Receita' }[v]]));
+  S.cap.forEach(v => out.push(['cap', v, 'Capital ' + (CAPITAL_RANGES.find(r => r[0] === v)?.[1] || v)]));
+  if (S.onlyWa) out.push(['flag', 'onlyWa', 'Com WhatsApp']);
+  if (S.onlyHigh) out.push(['flag', 'onlyHigh', 'Alto valor']);
+  if (S.hideGhost) out.push(['flag', 'hideGhost', 'Sem fantasmas']);
+  if (!S.hideChains) out.push(['flag', 'hideChains', 'Com redes']);
+  return out;
+}
+function renderChips() {
+  const act = activeFilterChips();
+  let html = `<button class="chip filter" id="openFilters"><i class="ri-equalizer-line"></i>Filtros${act.length ? ` · ${act.length}` : ''}</button>`;
+  if (S.route.length) html += `<button class="chip ${S.onlyRoute ? 'on' : ''}" data-flag="onlyRoute"><i class="ri-route-line"></i>Só a rota</button>`;
+  if (act.length) html += act.map(([t, v, n]) => `<button class="chip on" data-rm="${t}|${esc(v)}">${esc(n)} <i class="ri-close-line x"></i></button>`).join('');
+  else html += ['odonto_estetica', 'otica_joia', 'moda_calcados', 'auto_center', 'celulares_tech', 'moveis_construcao']
+    .map(k => `<button class="chip" data-add="seg|${k}"><i class="${SEGMENTS[k][1]}"></i>${SEGMENTS[k][0]}</button>`).join('');
+  $('#quickChips').innerHTML = html;
+}
+function cardHTML(p) {
+  const fu = fuLabel(p), late = p.followUpDate && dayDiff(p.followUpDate) < 0, ri = S.route.indexOf(p.id);
+  return `<div class="card ${S.sel === p.id ? 'sel' : ''}" data-id="${esc(p.id)}">
+    <div class="ic"><i class="${segIcon(p)}"></i></div>
+    <div style="min-width:0">
+      <h3>${esc(p.name)}</h3>
+      <div class="sub">${esc(segName(p))}${p.neighborhood ? ' · ' + esc(p.neighborhood) : ''}</div>
+      <div class="row">
+        <span class="tag st-${p.crmStage}">${STAGES[p.crmStage].n}</span>
+        ${fu ? `<span class="tag ${late ? 'st-rejected' : 'st-fu'}"><i class="ri-alarm-line"></i>${esc(fu)}</span>` : ''}
+        ${ri > -1 ? `<span class="tag ghost"><i class="ri-route-line"></i>${ri + 1}</span>` : ''}
+        ${p.cardMachine ? `<span class="tag ghost">${esc(p.cardMachine)}</span>` : ''}
+        ${p.isFromCnpj ? `<span class="tag ghost" title="Tem dados da Receita Federal">CNPJ</span>` : ''}
+        ${p.isGhostSuspect ? `<span class="tag ghost" title="Suspeita de empresa fantasma"><i class="ri-ghost-line"></i></span>` : ''}
+        ${p.geoApprox ? `<span class="tag ghost" title="Localização aproximada"><i class="ri-map-pin-range-line"></i></span>` : ''}
+      </div>
+    </div>
+    <div class="right">
+      <div class="score" style="--v:${p._score};--c:${scoreColor(p._score)}" title="Potencial ${p._score}/100"><span>${p._score}</span></div>
+      <span class="dist">${fmtD(p._d)}</span>
+    </div></div>`;
+}
+let lastList = [];
+function renderList() {
+  const arr = filtered();
+  lastList = arr;
+  const where = S.radius ? ` em ${fmtD(S.radius)}${S.meReal ? '' : ' do centro'}` : '';
+  $('#countTxt').textContent = `${arr.length.toLocaleString('pt-BR')} ${arr.length === 1 ? 'local' : 'locais'}${where}`;
+  if (!arr.length) {
+    const hint = S.radius ? `<button class="btn sm" data-act="clearRadius" style="margin-top:12px">Ver toda a cidade</button>` : `<button class="btn sm" data-act="resetFilters" style="margin-top:12px">Limpar filtros</button>`;
+    $('#list').innerHTML = `<div class="empty"><i class="ri-search-eye-line"></i>Nenhum local com esses filtros.<br>${hint}</div>`;
+  } else {
+    $('#list').innerHTML = arr.slice(0, S.listLimit).map(cardHTML).join('') +
+      (arr.length > S.listLimit ? `<button class="more-btn" data-act="more">Mostrar mais ${Math.min(80, arr.length - S.listLimit)} de ${arr.length - S.listLimit}</button>` : '');
+  }
+  renderMarkers(arr);
+}
+
+/* =========================================================
+   MAPA
+   ========================================================= */
+let map, cluster, meMarker, meCircle, radiusCircle, routeLine;
+const tiles = {};
+let curTile = 'base';
+const markers = new Map();
+
+function initMap() {
+  map = L.map('map', { zoomControl: false, preferCanvas: false }).setView(S.me, 15);
+  L.control.zoom({ position: 'bottomright' }).addTo(map);
+  tiles.base = L.tileLayer('https://tile.openstreetmap.de/{z}/{x}/{y}.png', { maxZoom: 19, className: 'soft-tiles', attribution: '© OpenStreetMap' });
+  tiles.sat = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19, attribution: '© Esri' });
+  tiles.base.addTo(map);
+  cluster = L.markerClusterGroup({
+    showCoverageOnHover: false, maxClusterRadius: 70, disableClusteringAtZoom: 17, chunkedLoading: true, spiderfyOnMaxZoom: true,
+    iconCreateFunction: c => {
+      const n = c.getChildCount(), cls = n >= 100 ? 'lg' : n >= 20 ? 'md' : '';
+      const sz = n >= 100 ? 52 : n >= 20 ? 44 : 38;
+      return L.divIcon({ html: `<div class="cl ${cls}">${n >= 1000 ? (n / 1000).toFixed(1) + 'k' : n}</div>`, className: '', iconSize: [sz, sz] });
+    }
+  });
+  map.addLayer(cluster);
+  meMarker = L.marker(S.me, { icon: L.divIcon({ className: '', html: '<div class="me"></div>', iconSize: [16, 16], iconAnchor: [8, 8] }), zIndexOffset: 2000, interactive: false });
+  map.on('contextmenu', e => openPlaceModal(null, e.latlng));
+  setTimeout(() => map.invalidateSize(), 200);
+}
+function pinIcon(p) {
+  const sel = S.sel === p.id, ri = S.route.indexOf(p.id), sz = sel ? 34 : 26;
+  const fu = p.followUpDate && p.crmStage !== 'closed' ? `<span class="fu ${dayDiff(p.followUpDate) < 0 ? 'late' : ''}"></span>` : '';
+  const html = `<div class="pin ${sel ? 'sel' : ''} ${p.geoApprox ? 'approx' : ''}" style="background:var(${STAGES[p.crmStage].c})"><i class="${segIcon(p)}"></i>${ri > -1 ? `<span class="n">${ri + 1}</span>` : ''}${fu}</div>`;
+  return L.divIcon({ className: '', html, iconSize: [sz, sz], iconAnchor: [sz / 2, sz] });
+}
+let markerSig = '';
+function renderMarkers(arr) {
+  const sig = arr.length + '|' + arr.slice(0, 50).map(p => p.id).join(',') + '|' + S.route.join(',') + '|' + arr.reduce((h, p) => h + p.crmStage.length + (p.followUpDate ? 1 : 0), 0);
+  if (sig !== markerSig) {
+    markerSig = sig;
+    cluster.clearLayers(); markers.clear();
+    const ms = arr.map(p => {
+      const m = L.marker(pos(p), { icon: pinIcon(p), title: p.name, zIndexOffset: S.route.includes(p.id) ? 500 : 0 });
+      m.on('click', () => select(p.id, false));
+      markers.set(p.id, m);
+      return m;
+    });
+    cluster.addLayers(ms);
+  }
+  if (radiusCircle) { map.removeLayer(radiusCircle); radiusCircle = null; }
+  if (S.radius) radiusCircle = L.circle(S.me, { radius: S.radius * 1000, color: '#0284c7', weight: 1.5, fillOpacity: .04, dashArray: '4 4', interactive: false }).addTo(map);
+}
+function refreshPin(id) { const m = markers.get(id), p = S.byId.get(id); if (m && p) m.setIcon(pinIcon(p)); }
+function renderRadius() {
+  const opts = [[null, 'Cidade'], [0.5, '500 m'], [1, '1 km'], [2, '2 km'], [5, '5 km']];
+  $('#radiusCtl').innerHTML = '<i class="ri-radar-line" title="Raio a partir de você"></i>' + opts.map(([v, n]) => `<button class="${S.radius === v ? 'on' : ''}" data-r="${v}">${n}</button>`).join('');
+}
+
+/* GPS */
+function startGps() {
+  if (!navigator.geolocation || S.gpsWatch != null) return;
+  S.gpsWatch = navigator.geolocation.watchPosition(pos_ => {
+    const { latitude, longitude, accuracy } = pos_.coords;
+    const first = !S.meReal;
+    S.me = [latitude, longitude]; S.meReal = true;
+    writeJSON(COORDS_KEY, S.me);
+    meMarker.setLatLng(S.me); if (!map.hasLayer(meMarker)) meMarker.addTo(map);
+    if (meCircle) meCircle.setLatLng(S.me).setRadius(accuracy);
+    else meCircle = L.circle(S.me, { radius: accuracy, color: '#0284c7', weight: 0, fillOpacity: .08, interactive: false }).addTo(map);
+    $('#locBtn').classList.add('on', 'pulse');
+    if (first) { map.setView(S.me, Math.max(map.getZoom(), 15)); renderAll(); }
+    else throttledGpsRender();
+  }, err => {
+    console.warn('GPS', err.message);
+    $('#locBtn').classList.remove('pulse');
+    if (err.code === 1) { navigator.geolocation.clearWatch(S.gpsWatch); S.gpsWatch = null; }
+  }, { enableHighAccuracy: true, maximumAge: 15000, timeout: 20000 });
+}
+const throttledGpsRender = debounce(() => { if (S.radius || S.sort === 'dist') renderList(); else renderRadiusOnly(); }, 4000);
+function renderRadiusOnly() { if (radiusCircle) radiusCircle.setLatLng(S.me); }
+
+/* =========================================================
+   DETALHE
+   ========================================================= */
+async function select(id, fly = true) {
+  const p = S.byId.get(id); if (!p) return;
+  const prev = S.sel; S.sel = id;
+  if (prev) refreshPin(prev);
+  refreshPin(id);
+  if (fly) map.flyTo(pos(p), Math.max(map.getZoom(), 17), { duration: .5 });
+  else if (window.innerWidth <= 900) map.panTo(pos(p));
+  renderDetail(p);
+  $('#detail').classList.add('open');
+  $$('.card.sel').forEach(c => c.classList.remove('sel'));
+  $(`.card[data-id="${CSS.escape(id)}"]`)?.classList.add('sel');
+  if (Cloud.on && !S.cloudEvents.has(id)) {
+    const rows = await Cloud.history(id);
+    if (rows) { S.cloudEvents.set(id, rows); if (S.sel === id) renderDetail(p); }
+  }
+}
+function closeDetail() {
+  $('#detail').classList.remove('open');
+  const prev = S.sel; S.sel = null; if (prev) refreshPin(prev);
+  $$('.card.sel').forEach(c => c.classList.remove('sel'));
+}
+const EV_STYLE = {
+  visit: ['var(--brand)', 'Check-in de visita'], status_change: ['var(--neg)', 'Mudança de etapa'], note_added: ['var(--fu)', 'Anotação'],
+  follow_up: ['var(--fu)', 'Retorno'], card_machine_update: ['var(--ink-2)', 'Maquininha'], call: ['var(--won)', 'Ligação'],
+  whatsapp: ['var(--won)', 'WhatsApp'], lost_reason: ['var(--lost)', 'Motivo da perda'], assignment: ['var(--ink-3)', 'Atribuição'],
+  info: ['var(--ink-3)', 'Informação'], create: ['var(--ink-3)', 'Cadastro']
+};
+function timelineFor(p) {
+  const local = (S.extras[p.id]?.history || []);
+  const cloud = S.cloudEvents.get(p.id);
+  let evs;
+  if (cloud) {
+    evs = cloud.filter(r => r.action_type !== 'lead_update').map(r => {
+      const [txt, ...rest] = String(r.details || '').split(' — ');
+      return { t: Date.parse(r.created_at), type: r.action_type, txt: txt || EV_STYLE[r.action_type]?.[1] || r.action_type, body: rest.join(' — '), by: r.user_email };
+    });
+    evs = evs.concat(local.filter(e => !e.cloud));
+  } else evs = [...local];
+  return evs.sort((a, b) => b.t - a.t);
+}
+function renderDetail(p) {
+  const e = S.extras[p.id] || {};
+  const fu = fuLabel(p), late = p.followUpDate && dayDiff(p.followUpDate) < 0, inRoute = S.route.includes(p.id);
+  const wa = waNumber(p), d = km(S.me, pos(p));
+  const tl = timelineFor(p);
+  const links = linksFrom(p);
+  const notes = (p.crmNotes || '').replace(/(Website|Instagram):\s*\S+/gi, '').trim();
+  const src = p.isFromGoogle && p.isFromCnpj ? 'Google + Receita' : p.isFromCnpj ? 'Receita Federal' : 'Google Maps';
+  $('#detail').innerHTML = `
+  <div class="d-head">
+    <div class="d-top">
+      <div>
+        <h2>${esc(p.name)}</h2>
+        <div class="sub">${esc(segName(p))}${p.subCategory && norm(p.subCategory) !== norm(segName(p)) ? ' · ' + esc(p.subCategory) : ''}</div>
+      </div>
+      <div class="btns">
+        <button class="icon-btn" data-act="edit" aria-label="Editar" title="Editar"><i class="ri-pencil-line"></i></button>
+        <button class="icon-btn" data-act="close" aria-label="Fechar" title="Fechar (Esc)"><i class="ri-close-line"></i></button>
+      </div>
+    </div>
+    <div class="d-tags">
+      <span class="tag" style="background:${scoreColor(p._score)};color:#fff" title="Potencial calculado pelo segmento, porte, avaliações, maquininha e etapa">Potencial ${p._score}</span>
+      ${p.rating ? `<span class="tag ghost"><i class="ri-star-fill" style="color:#f59e0b"></i>${esc(p.rating)}${p._reviews ? ` (${p._reviews.toLocaleString('pt-BR')})` : ''}</span>` : ''}
+      <span class="tag ghost"><i class="ri-map-pin-line"></i>${fmtD(d)}${S.meReal ? '' : ' do centro'}</span>
+      <span class="tag ghost">${src}</span>
+    </div>
+    <div class="actions">
+      <a class="act wa ${wa ? '' : 'off'}" data-act="wa" href="${wa ? `https://wa.me/${wa}?text=${encodeURIComponent(`Olá! Tudo bem? Falo sobre maquininha de cartão para a ${p.name}. Posso te mostrar uma proposta com taxa menor?`)}` : '#'}" target="_blank" rel="noopener"><i class="ri-whatsapp-line"></i>WhatsApp</a>
+      <a class="act ${p.phone ? '' : 'off'}" data-act="call" href="${p.phone ? 'tel:' + esc(String(p.phone).replace(/[^\d+]/g, '')) : '#'}"><i class="ri-phone-line"></i>Ligar</a>
+      <button class="act ${inRoute ? 'on' : ''}" data-act="route"><i class="ri-route-line"></i>${inRoute ? 'Na rota' : '+ Rota'}</button>
+      <button class="act" data-act="checkin"><i class="ri-map-pin-user-line"></i>Check-in</button>
+    </div>
+  </div>
+  <div class="d-body">
+    <div class="sec">
+      <div class="sec-t">Etapa no funil</div>
+      <div class="stages">${Object.entries(STAGES).map(([k, s]) => `<button class="${k} ${p.crmStage === k ? 'on' : ''}" data-stage="${k}"><i class="${s.i}"></i>${s.n}</button>`).join('')}</div>
+      ${p.crmStage === 'rejected' ? `<div class="lost-reason"><span class="lbl">Por que perdeu?</span>${LOST_REASONS.map(r => `<button class="chip ${e.lostReason === r ? 'on' : ''}" data-lost="${esc(r)}">${esc(r)}</button>`).join('')}</div>` : ''}
+    </div>
+    ${p.crmStage !== 'closed' ? `<div class="sec">
+      <div class="sec-t">Próximo passo</div>
+      ${fu ? `<div class="next-current ${late ? 'late' : ''}"><i class="ri-alarm-line"></i>${esc(fu)}<button class="btn sm" data-fu="done"><i class="ri-check-line"></i>Concluir</button></div>` : ''}
+      <div class="next">
+        ${[['Hoje 16h', 0, '16:00'], ['Amanhã 10h', 1, '10:00'], ['Em 3 dias', 3, '10:00'], ['Próx. semana', 7, '10:00']].map(([n, dd, t]) => `<button class="chip" data-fu="${dd}|${t}">${n}</button>`).join('')}
+      </div>
+      <div class="grid2" style="margin-top:10px">
+        <div class="field"><label>Data</label><input type="date" data-fu-date value="${esc(p.followUpDate || '')}"></div>
+        <div class="field"><label>Hora</label><input type="time" data-fu-time value="${esc((p.followUpTime || '').slice(0, 5))}"></div>
+      </div>
+    </div>` : ''}
+    <div class="sec">
+      <div class="sec-t">Comercial</div>
+      <div class="grid2">
+        <div class="field"><label>Maquininha atual</label><select data-f="machine"><option value="">Não informado</option>${MACHINES.map(m => `<option ${m === p.cardMachine ? 'selected' : ''}>${m}</option>`).join('')}</select></div>
+        <div class="field"><label>Faturamento no cartão/mês</label><select data-f="tpv">${TPV_OPTIONS.map(([v, n]) => `<option value="${v}" ${v === (e.tpv || 0) ? 'selected' : ''}>${n}</option>`).join('')}</select></div>
+      </div>
+    </div>
+    <div class="sec">
+      <div class="sec-t">Histórico <span class="faint">último contato ${rel(lastContact(p))}</span></div>
+      <div class="note-box"><textarea id="noteIn" rows="2" placeholder="O que aconteceu? (Ctrl+Enter salva)"></textarea><button class="btn primary" data-act="note" aria-label="Salvar anotação"><i class="ri-send-plane-fill"></i></button></div>
+      <div class="timeline">
+        ${tl.map(ev => { const st = EV_STYLE[ev.type] || EV_STYLE.info; return `<div class="ev" style="--c:${st[0]}"><div class="t">${esc(ev.txt || st[1])}</div><div class="m">${fmtDateTime(ev.t)}${ev.by && ev.by !== S.user?.email ? ' · ' + esc(ev.by) : ''}</div>${ev.body ? `<div class="body">${esc(ev.body)}</div>` : ''}</div>`; }).join('')}
+        ${notes ? `<div class="ev"><div class="t">Notas do cadastro</div><div class="body">${esc(notes)}</div></div>` : ''}
+        ${!tl.length && !notes ? '<p class="faint" style="font-size:13px;margin-left:-22px">Nenhuma interação registrada ainda.</p>' : ''}
+      </div>
+    </div>
+    <div class="sec">
+      <div class="sec-t">Contato e endereço</div>
+      ${p.geoApprox ? `<div class="warnbox"><i class="ri-error-warning-line"></i><span>Localização aproximada (${p.geocodeMethod === 'city_center_fallback' ? 'centro da cidade' : 'centro do bairro'}). Confirme o endereço antes de ir.</span></div>` : ''}
+      <dl class="kv">
+        <dt>Endereço</dt><dd>${esc(p.address || '—')} <a href="https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lng}" target="_blank" rel="noopener" style="color:var(--brand);font-weight:600;white-space:nowrap">Como chegar ›</a></dd>
+        ${p.phone ? `<dt>Telefone</dt><dd>${esc(p.phone)}</dd>` : ''}
+        ${p.email ? `<dt>E-mail</dt><dd>${esc(p.email)}</dd>` : ''}
+        ${links.map(([i, n, u]) => `<dt>${n}</dt><dd><a href="${esc(u)}" target="_blank" rel="noopener" style="color:var(--brand)"><i class="${i}"></i> ${esc(u.replace(/^https?:\/\/(www\.)?/, '').slice(0, 40))}</a></dd>`).join('')}
+      </dl>
+      ${p.photo && /^https:\/\//.test(p.photo) ? `<img class="photo" src="${esc(p.photo)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}
+    </div>
+    ${p.isFromCnpj && p.cnpj ? `<div class="sec">
+      <div class="sec-t">Dossiê Receita Federal</div>
+      ${p.isGhostSuspect ? `<div class="warnbox"><i class="ri-ghost-line"></i><span>Suspeita de empresa fantasma${p.ghostReason ? ': ' + esc(p.ghostReason) : ''}${p.ghostCount > 1 ? ` (${p.ghostCount} CNPJs no mesmo endereço)` : ''}.</span></div>` : ''}
+      <dl class="kv">
+        <dt>CNPJ</dt><dd class="mono">${esc(p.cnpj)}</dd>
+        ${p.razaoSocial ? `<dt>Razão social</dt><dd>${esc(p.razaoSocial)}</dd>` : ''}
+        ${p.situacao ? `<dt>Situação</dt><dd>${esc(p.situacao)}</dd>` : ''}
+        ${p.porte ? `<dt>Porte</dt><dd>${esc(p.porte)}${p.simples ? ' · Simples' : ''}</dd>` : ''}
+        ${p.capitalSocial ? `<dt>Capital social</dt><dd>${money(p.capitalSocial)}</dd>` : ''}
+        ${p.faixaReceitaEstimada ? `<dt>Receita estimada</dt><dd>${esc(p.faixaReceitaEstimada)}</dd>` : ''}
+        ${p.dataAbertura ? `<dt>Abertura</dt><dd>${esc(p.dataAbertura)}</dd>` : ''}
+        ${p.cnae ? `<dt>CNAE</dt><dd>${esc(p.cnae)}</dd>` : ''}
+      </dl>
+      ${(p.socios || []).length ? `<div style="margin-top:10px">${p.socios.slice(0, 8).map(s => `<div class="socio"><span class="av">${esc(String(s.nome || '?').split(' ').filter(Boolean).map(x => x[0]).slice(0, 2).join(''))}</span><span>${esc(s.nome)}<br><small class="faint">${esc(s.qualificacao || 'Sócio')}${s.desde ? ' desde ' + esc(String(s.desde).slice(0, 4)) : ''}</small></span></div>`).join('')}</div>` : ''}
+    </div>` : ''}
+  </div>`;
+}
+
+/* =========================================================
+   ROTA
+   ========================================================= */
+const stopPos = id => { const p = S.byId.get(id); return p ? pos(p) : null; };
+function routeLen(ids, start = S.me) {
+  let p = start, t = 0;
+  ids.forEach(id => { const q = stopPos(id); if (q) { t += km(p, q); p = q; } });
+  return t;
+}
+function optimize() {
+  let rest = S.route.filter(id => S.byId.has(id)), p = S.me, out = [];
+  while (rest.length) {
+    let bi = 0, bd = Infinity;
+    rest.forEach((id, i) => { const d = km(p, stopPos(id)); if (d < bd) { bd = d; bi = i; } });
+    const id = rest.splice(bi, 1)[0]; out.push(id); p = stopPos(id);
+  }
+  // 2-opt: desfaz cruzamentos
+  let improved = true, guard = 0;
+  while (improved && guard++ < 50) {
+    improved = false;
+    for (let i = 0; i < out.length - 1; i++) for (let k = i + 1; k < out.length; k++) {
+      const n = [...out.slice(0, i), ...out.slice(i, k + 1).reverse(), ...out.slice(k + 1)];
+      if (routeLen(n) + 1e-9 < routeLen(out)) { out = n; improved = true; }
+    }
+  }
+  S.route = out;
+}
+async function fetchRoadGeometry() {
+  S.routeGeom = null;
+  if (S.route.length < 1 || S.route.length > 24) return;
+  const pts = [S.me, ...S.route.map(stopPos)].map(([la, ln]) => `${ln.toFixed(6)},${la.toFixed(6)}`).join(';');
+  const key = S.route.join(',');
+  try {
+    const r = await fetch(`https://router.project-osrm.org/route/v1/driving/${pts}?overview=full&geometries=geojson`);
+    const j = await r.json();
+    if (j.code === 'Ok' && S.route.join(',') === key) {
+      S.routeGeom = { coords: j.routes[0].geometry.coordinates.map(([a, b]) => [b, a]), km: j.routes[0].distance / 1000, min: j.routes[0].duration / 60 };
+      renderRoute();
+    }
+  } catch (e) { /* mantém linha reta */ }
+}
+function routeChanged() { S.routeGeom = null; renderAll(); fetchRoadGeometry(); }
+function renderRoute() {
+  const n = S.route.length;
+  $('#routebar').classList.toggle('show', n > 0);
+  if (!n) { S.onlyRoute = false; }
+  const dist = S.routeGeom ? S.routeGeom.km : routeLen(S.route) * 1.3;
+  const min = S.routeGeom ? S.routeGeom.min + n * 10 : dist * 2.5 + n * 10;
+  $('#rbCount').textContent = `${S.routeName ? S.routeName + ' · ' : ''}${n} ${n === 1 ? 'parada' : 'paradas'}`;
+  $('#rbDist').textContent = `${S.routeGeom ? '' : '~'}${dist.toFixed(1).replace('.', ',')} km · ~${Math.round(min / 5) * 5} min com visitas`;
+  if (routeLine) { map.removeLayer(routeLine); routeLine = null; }
+  if (n) {
+    const coords = S.routeGeom ? S.routeGeom.coords : [S.me, ...S.route.map(stopPos).filter(Boolean)];
+    routeLine = L.polyline(coords, S.routeGeom ? { color: '#0d9488', weight: 5, opacity: .75 } : { color: '#0d9488', weight: 4, opacity: .8, dashArray: '1 8', lineCap: 'round' }).addTo(map);
+  }
+}
+function toggleRoute(id) {
+  if (S.route.includes(id)) S.route = S.route.filter(x => x !== id);
+  else { S.route.push(id); if (S.route.length === 1) S.routeName = ''; }
+  routeChanged();
+}
+function openInGoogleMaps(ids = S.route) {
+  const stops = ids.map(stopPos).filter(Boolean);
+  if (!stops.length) return;
+  const max = 10;
+  if (stops.length > max) toast(`O Google Maps aceita ${max} paradas por vez. Abrindo as ${max} primeiras.`, 'ri-information-line');
+  const s = stops.slice(0, max).map(([a, b]) => `${a.toFixed(6)},${b.toFixed(6)}`);
+  const origin = S.meReal ? `&origin=${S.me[0].toFixed(6)},${S.me[1].toFixed(6)}` : '';
+  const url = `https://www.google.com/maps/dir/?api=1${origin}&destination=${s[s.length - 1]}${s.length > 1 ? '&waypoints=' + encodeURIComponent(s.slice(0, -1).join('|')) : ''}&travelmode=driving`;
+  window.open(url, '_blank', 'noopener');
+}
+const getRoutes = () => { const r = readJSON(ROUTES_KEY, []); return Array.isArray(r) ? r : []; };
+function saveRoute() {
+  if (!S.route.length) return;
+  const name = prompt('Nome da rota:', S.routeName || `Rota ${new Date().toLocaleDateString('pt-BR')} (${S.route.length} paradas)`);
+  if (name === null) return;
+  const routes = getRoutes();
+  const obj = {
+    id: 'route_' + Date.now(), name: name.trim() || 'Rota sem nome', createdAt: new Date().toISOString(),
+    stops: S.route.map(id => { const p = S.byId.get(id); return { id: p.id, name: p.name, lat: p.lat, lng: p.lng, address: p.address }; }),
+    totalDistanceKm: S.routeGeom ? S.routeGeom.km : routeLen(S.route)
+  };
+  routes.unshift(obj);
+  if (writeJSON(ROUTES_KEY, routes)) { S.routeName = obj.name; renderRoute(); toast('Rota salva em "Rotas".'); }
+}
+function smartRoute() {
+  const statuses = $$('#smStatus .chip.on').map(b => b.dataset.v);
+  const qty = Number($('#smQty .chip.on')?.dataset.v || 10);
+  const maxKm = Number($('#smDist .chip.on')?.dataset.v || 3);
+  if (!statuses.length) return toast('Escolha pelo menos um status.', 'ri-information-line');
+  const prevOnly = S.onlyRoute; S.onlyRoute = false;
+  const cand = base({ ignoreRadius: true }).filter(p => !p.isGhostSuspect && (
+    statuses.includes(p.crmStage) && p.crmStage !== 'closed' ||
+    statuses.includes('fu') && p.followUpDate && dayDiff(p.followUpDate) <= 0
+  )).map(p => ({ p, d: km(S.me, pos(p)) })).filter(x => x.d <= maxKm);
+  S.onlyRoute = prevOnly;
+  if (!cand.length) return toast('Nenhum lead encontrado com esses critérios. Aumente a distância.', 'ri-information-line');
+  // Equilíbrio entre potencial e distância: cada km "custa" 10 pontos de potencial
+  cand.sort((a, b) => (b.p._score - b.d * 10) - (a.p._score - a.d * 10));
+  S.route = cand.slice(0, qty).map(x => x.p.id);
+  S.routeName = '';
+  optimize();
+  closePops();
+  routeChanged();
+  const b = L.latLngBounds([S.me, ...S.route.map(stopPos)]);
+  map.fitBounds(b, { padding: [60, 60] });
+  toast(`Rota com ${S.route.length} paradas de maior potencial em até ${maxKm} km.`);
+  if (!S.meReal) toast('Sem GPS: a rota parte do centro da cidade.', 'ri-information-line');
+}
+
+/* =========================================================
+   FUNIL (KANBAN)
+   ========================================================= */
+function renderBoard() {
+  const arr = base();
+  const COL_LIMIT = 60;
+  $('#board').innerHTML = Object.entries(STAGES).map(([k, s]) => {
+    const items = arr.filter(p => p.crmStage === k).sort((a, b) => b._score - a._score);
+    const tpv = items.reduce((t, p) => t + (S.extras[p.id]?.tpv || 0), 0);
+    return `<div class="col" data-stage="${k}">
+      <div class="col-h"><span class="bar" style="background:var(${s.c})"></span><div>${s.n}<small>${tpv ? `~R$ ${tpv.toLocaleString('pt-BR')} mil/mês em cartão` : `${items.filter(p => p.isHighTicket).length} de alto valor`}</small></div><span class="n">${items.length.toLocaleString('pt-BR')}</span></div>
+      <div class="col-b">${items.slice(0, COL_LIMIT).map(p => `<div class="kcard" draggable="true" data-id="${esc(p.id)}">
+        <h4>${esc(p.name)}</h4><div class="sub">${esc(segName(p))}${p.neighborhood ? ' · ' + esc(p.neighborhood) : ''}</div>
+        <div class="row"><span>${p.followUpDate ? `<span class="tag ${dayDiff(p.followUpDate) < 0 ? 'st-rejected' : 'st-fu'}">${esc(fuLabel(p))}</span>` : esc(p.cardMachine || '')}${k === 'rejected' && S.extras[p.id]?.lostReason ? `<span class="tag ghost">${esc(S.extras[p.id].lostReason)}</span>` : ''}</span>
+        <span class="score sm" style="--v:${p._score};--c:${scoreColor(p._score)}"><span>${p._score}</span></span></div>
+      </div>`).join('')}${items.length > COL_LIMIT ? `<div class="col-more">+${(items.length - COL_LIMIT).toLocaleString('pt-BR')} (use a busca ou os filtros)</div>` : ''}</div></div>`;
+  }).join('');
+}
+
+/* =========================================================
+   AGENDA
+   ========================================================= */
+function renderAgenda() {
+  const items = S.places.filter(p => p.followUpDate).sort((a, b) => (a.followUpDate + (a.followUpTime || '')).localeCompare(b.followUpDate + (b.followUpTime || '')));
+  const groups = [
+    ['late', 'Atrasados', p => dayDiff(p.followUpDate) < 0, 'ri-error-warning-line'],
+    ['today', 'Hoje', p => dayDiff(p.followUpDate) === 0, 'ri-sun-line'],
+    ['tom', 'Amanhã', p => dayDiff(p.followUpDate) === 1, 'ri-calendar-line'],
+    ['week', 'Próximos 7 dias', p => { const d = dayDiff(p.followUpDate); return d > 1 && d <= 7; }, 'ri-calendar-2-line'],
+    ['later', 'Mais adiante', p => dayDiff(p.followUpDate) > 7, 'ri-calendar-todo-line']
+  ];
+  const html = groups.map(([k, n, f, i]) => {
+    const g = items.filter(f); if (!g.length) return '';
+    const canRoute = k === 'late' || k === 'today';
+    return `<div class="ag-group ${k}"><h3><i class="${i}"></i>${n} · ${g.length}${canRoute && g.length > 1 ? ` <button class="btn sm" style="margin-left:auto" data-routeall="${k}"><i class="ri-route-line"></i>Rota com todos</button>` : ''}</h3>${g.map(p => {
+      const lastNote = timelineFor(p).find(e => e.body)?.body || p.followUpNotes || '';
+      const [y, m, d] = p.followUpDate.split('-').map(Number);
+      return `<div class="ag-item"><div class="time">${esc((p.followUpTime || '—').slice(0, 5))}<small>${new Date(y, m - 1, d).toLocaleDateString('pt-BR', { day: '2-digit', month: 'short' })}</small></div>
+      <div style="min-width:0"><h4>${esc(p.name)}</h4><div class="muted" style="font-size:12px">${p.neighborhood ? esc(p.neighborhood) + ' · ' : ''}<span class="tag st-${p.crmStage}">${STAGES[p.crmStage].n}</span>${p.phone ? ' · ' + esc(p.phone) : ''}</div>${lastNote ? `<div class="note">${esc(lastNote)}</div>` : ''}</div>
+      <div class="acts"><button class="btn sm" data-open="${esc(p.id)}"><i class="ri-map-pin-line"></i>Ver</button><button class="btn sm" data-addroute="${esc(p.id)}" title="Adicionar à rota"><i class="ri-route-line"></i></button><button class="btn sm" data-done="${esc(p.id)}" title="Marcar como feito"><i class="ri-check-line"></i></button></div></div>`;
+    }).join('')}</div>`;
+  }).join('');
+  $('#agenda').innerHTML = html || '<div class="empty"><i class="ri-calendar-check-line"></i>Nenhum retorno agendado.<br><span style="font-size:13px">Agende pelo painel do lead, em "Próximo passo".</span></div>';
+}
+
+/* =========================================================
+   ROTAS SALVAS
+   ========================================================= */
+function renderRoutes() {
+  const routes = getRoutes();
+  $('#routesList').innerHTML = routes.length ? routes.map(r => `
+    <div class="rt-item"><div class="ic"><i class="ri-route-line"></i></div>
+      <div style="min-width:0"><h4>${esc(r.name)}</h4><div class="muted" style="font-size:12px">${(r.stops || []).length} paradas${r.totalDistanceKm ? ` · ~${Number(r.totalDistanceKm).toFixed(1).replace('.', ',')} km` : ''}${r.createdAt ? ' · ' + new Date(r.createdAt).toLocaleDateString('pt-BR') : ''}</div></div>
+      <div class="acts"><button class="btn sm primary" data-load="${esc(r.id)}"><i class="ri-map-2-line"></i>Abrir</button><button class="btn sm" data-gmaps="${esc(r.id)}"><i class="ri-navigation-line"></i>Google Maps</button><button class="btn sm danger" data-del="${esc(r.id)}" aria-label="Excluir"><i class="ri-delete-bin-line"></i></button></div>
+    </div>`).join('') : '<div class="empty"><i class="ri-route-line"></i>Nenhuma rota salva ainda.<br><span style="font-size:13px">Monte uma rota no mapa (+ Rota ou Rota inteligente) e toque em Salvar.</span></div>';
+}
+function loadRoute(id, thenGo) {
+  const r = getRoutes().find(x => x.id === id); if (!r) return;
+  const ids = (r.stops || []).map(s => s.id).filter(x => S.byId.has(x));
+  if (!ids.length) return toast('As paradas desta rota não estão na sua base atual.', 'ri-error-warning-line');
+  if (thenGo) return openInGoogleMaps(ids);
+  S.route = ids; S.routeName = r.name; S.onlyRoute = true;
+  go('map'); routeChanged();
+  map.fitBounds(L.latLngBounds(ids.map(stopPos)), { padding: [60, 60] });
+  if (ids.length < (r.stops || []).length) toast(`${(r.stops || []).length - ids.length} paradas não estão mais na base.`, 'ri-information-line');
+}
+
+/* =========================================================
+   DESEMPENHO
+   ========================================================= */
+function visitDays() {
+  // Dias com visita: check-ins da v2 + visitedAt (app clássico)
+  const byDay = new Map();
+  const add = (t, id) => { const k = isoLocal(new Date(t)); if (!byDay.has(k)) byDay.set(k, new Set()); byDay.get(k).add(id); };
+  Object.entries(S.extras).forEach(([id, e]) => (e.history || []).forEach(ev => { if (ev.type === 'visit') add(ev.t, id); }));
+  S.places.forEach(p => { if (p.visitedAt) { const t = Date.parse(p.visitedAt); if (t) add(t, p.id); } });
+  return byDay;
+}
+function renderDash() {
+  const P = S.places.filter(p => !p.isChain);
+  const c = k => P.filter(p => p.crmStage === k).length;
+  const visited = P.filter(p => p.visited || p.crmStage !== 'lead').length;
+  const won = c('closed'), neg = c('negotiating'), lost = c('rejected');
+  const conv = visited ? Math.round(won / visited * 100) : 0;
+  const late = P.filter(p => p.followUpDate && dayDiff(p.followUpDate) < 0 && p.crmStage !== 'closed').length;
+  const days = visitDays();
+  const last7 = [...Array(7)].map((_, i) => { const d = new Date(); d.setDate(d.getDate() - (6 - i)); const k = isoLocal(d); return [d, days.get(k)?.size || 0]; });
+  const week = last7.reduce((t, [, v]) => t + v, 0);
+  $('#dashLede').textContent = `${P.length.toLocaleString('pt-BR')} estabelecimentos na sua carteira${S.user ? ' · ' + S.user.email : ' · modo local'}`;
+  $('#kpis').innerHTML = [
+    ['ri-walk-line', 'Visitados', visited.toLocaleString('pt-BR'), `${week} nos últimos 7 dias`, week ? 'up' : ''],
+    ['ri-hand-coin-line', 'Em negociação', neg, late ? `${late} retornos atrasados` : 'nenhum retorno atrasado', late ? 'down' : 'up'],
+    ['ri-checkbox-circle-line', 'Clientes', won, `${lost} perdidos`, ''],
+    ['ri-percent-line', 'Conversão', conv + '%', 'visitados → clientes', conv >= 20 ? 'up' : '']
+  ].map(([i, l, v, d, cl]) => `<div class="kpi"><div class="l"><i class="${i}"></i>${l}</div><div class="v">${v}</div><div class="d ${cl}">${d}</div></div>`).join('');
+  const steps = [['Carteira', P.length, 'var(--ink-3)'], ['Visitados', visited, 'var(--lead)'], ['Negociação+', neg + won, 'var(--neg)'], ['Clientes', won, 'var(--won)']];
+  $('#funnel').innerHTML = steps.map(([n, v, col]) => `<div class="funnel-row"><span>${n}</span><div class="track"><div class="fill" style="width:${Math.max(3, v / (P.length || 1) * 100)}%;background:${col}">${P.length ? (v / P.length * 100).toFixed(v / P.length < .1 ? 1 : 0).replace('.', ',') : 0}%</div></div><b>${v.toLocaleString('pt-BR')}</b></div>`).join('');
+  const mx = Math.max(S.goal, ...last7.map(x => x[1]), 1);
+  $('#weekGoal').textContent = `meta ${S.goal}/dia`;
+  $('#week').innerHTML = last7.map(([d, v]) => `<div><b>${v || ''}</b><span><u style="bottom:${S.goal / mx * 100}%"></u><em style="height:${v / mx * 100}%"></em></span>${d.toLocaleDateString('pt-BR', { weekday: 'short' }).replace('.', '')}</div>`).join('');
+  const hbars = (obj, color, empty) => {
+    const e = Object.entries(obj).sort((a, b) => b[1] - a[1]).slice(0, 8);
+    const m = Math.max(1, ...e.map(x => x[1]));
+    return e.length ? e.map(([k, v]) => `<div class="hbar"><span title="${esc(k)}">${esc(k)}</span><div class="track"><div class="fill" style="width:${v / m * 100}%;background:${color}"></div></div><b>${v}</b></div>`).join('') : `<p class="faint" style="font-size:13px">${empty}</p>`;
+  };
+  const mc = {}; P.filter(p => p.crmStage !== 'closed' && p.cardMachine).forEach(p => mc[p.cardMachine] = (mc[p.cardMachine] || 0) + 1);
+  $('#machines').innerHTML = hbars(mc, 'var(--ink-2)', 'Registre a maquininha nas visitas para ver de quem você está tirando clientes.');
+  const lr = {}; P.filter(p => p.crmStage === 'rejected').forEach(p => { const r = S.extras[p.id]?.lostReason || 'Não informado'; lr[r] = (lr[r] || 0) + 1; });
+  $('#lostReasons').innerHTML = hbars(lr, 'var(--lost)', 'Nenhuma perda registrada.');
+  const ws = {}; P.filter(p => p.crmStage === 'closed').forEach(p => { const n = segName(p); ws[n] = (ws[n] || 0) + 1; });
+  $('#wonSeg').innerHTML = hbars(ws, 'var(--won)', 'Nenhum cliente fechado ainda.');
+  const cs = {};
+  P.forEach(p => { if (!(p.visited || p.crmStage !== 'lead')) return; const n = segName(p); cs[n] ||= [0, 0]; cs[n][0]++; if (p.crmStage === 'closed') cs[n][1]++; });
+  const conv2 = Object.fromEntries(Object.entries(cs).filter(([, v]) => v[0] >= 3).map(([k, v]) => [k + ` (${v[1]}/${v[0]})`, Math.round(v[1] / v[0] * 100)]));
+  $('#convSeg').innerHTML = hbars(conv2, 'var(--brand)', 'Precisa de pelo menos 3 visitas por segmento.').replace(/<b>(\d+)<\/b>/g, '<b>$1%</b>');
+}
+
+/* =========================================================
+   FILTROS (popover)
+   ========================================================= */
+function renderFilterPop() {
+  const b = S.places;
+  const segCount = {}; b.forEach(p => segCount[p.commercialSegment] = (segCount[p.commercialSegment] || 0) + 1);
+  $('#fSeg').innerHTML = Object.entries(SEGMENTS).filter(([k]) => segCount[k]).map(([k, [n, i]]) => `<button class="chip ${S.seg.has(k) ? 'on' : ''}" data-t="seg" data-v="${k}"><i class="${i}"></i>${n} <b>${segCount[k]}</b></button>`).join('');
+  $('#fMac').innerHTML = [...MACHINES, 'Não informado'].map(m => `<button class="chip ${S.mac.has(m) ? 'on' : ''}" data-t="mac" data-v="${esc(m)}">${esc(m)}</button>`).join('');
+  $('#fSrc').innerHTML = [['google', 'Só Google'], ['cnpj', 'Só Receita'], ['both', 'Google + Receita']].map(([k, n]) => `<button class="chip ${S.src.has(k) ? 'on' : ''}" data-t="src" data-v="${k}">${n}</button>`).join('');
+  $('#fCap').innerHTML = CAPITAL_RANGES.map(([k, n]) => `<button class="chip ${S.cap.has(k) ? 'on' : ''}" data-t="cap" data-v="${k}">${n}</button>`).join('');
+  $('#fChains').checked = S.hideChains; $('#fGhost').checked = S.hideGhost; $('#fWa').checked = S.onlyWa; $('#fHigh').checked = S.onlyHigh;
+  $('#fCount').textContent = byStage(base(), S.stage).length.toLocaleString('pt-BR');
+}
+function resetFilters() {
+  S.seg.clear(); S.mac.clear(); S.src.clear(); S.cap.clear();
+  S.hideChains = true; S.hideGhost = false; S.onlyWa = false; S.onlyHigh = false; S.onlyRoute = false;
+  S.q = ''; $('#search').value = '';
+  renderAll();
+}
+function placePop(pop, anchor) {
+  if (window.innerWidth <= 900 || !anchor) return;
+  const r = anchor.getBoundingClientRect();
+  pop.style.top = Math.min(r.bottom + 8, window.innerHeight - 300) + 'px';
+  if (pop.id === 'smartPop') { pop.style.left = 'auto'; pop.style.right = (window.innerWidth - r.left + 8) + 'px'; pop.style.top = r.top + 'px'; }
+  else pop.style.left = r.left + 'px';
+}
+function closePops() { $$('.pop.open').forEach(p => p.classList.remove('open')); }
+
+/* =========================================================
+   MODAL: NOVO / EDITAR LOCAL
+   ========================================================= */
+function openPlaceModal(id, latlng) {
+  const p = id ? S.byId.get(id) : null;
+  $('#pmTitle').textContent = p ? 'Editar local' : 'Novo local';
+  $('#pmId').value = p ? p.id : '';
+  $('#pmName').value = p?.name || '';
+  $('#pmSeg').innerHTML = Object.entries(SEGMENTS).map(([k, [n]]) => `<option value="${k}" ${p?.commercialSegment === k ? 'selected' : ''}>${n}</option>`).join('');
+  if (!p) $('#pmSeg').value = 'outro';
+  $('#pmMachine').innerHTML = '<option value="">Não informado</option>' + MACHINES.map(m => `<option ${p?.cardMachine === m ? 'selected' : ''}>${m}</option>`).join('');
+  $('#pmAddr').value = p?.address || '';
+  const ll = p ? [p.lat, p.lng] : latlng ? [latlng.lat, latlng.lng] : (S.meReal ? S.me : ['', '']);
+  $('#pmLat').value = ll[0] === '' ? '' : Number(ll[0]).toFixed(6);
+  $('#pmLng').value = ll[1] === '' ? '' : Number(ll[1]).toFixed(6);
+  $('#pmPhone').value = p?.phone || '';
+  $('#pmWa').value = p?.whatsapp || '';
+  $('#pmDesc').value = p?.description || '';
+  $('#placeModal').classList.add('open');
+  setTimeout(() => $('#pmName').focus(), 50);
+  if (!p && latlng) reverseGeocode(latlng.lat, latlng.lng);
+}
+async function geocode() {
+  const q = $('#pmAddr').value.trim(); if (!q) return toast('Digite o endereço primeiro.', 'ri-information-line');
+  $('#pmGeo').disabled = true;
+  try {
+    const r = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=br&q=${encodeURIComponent(/franca/i.test(q) ? q : q + ', Franca - SP')}`, { headers: { 'Accept-Language': 'pt-BR' } });
+    const j = await r.json();
+    if (j[0]) { $('#pmLat').value = (+j[0].lat).toFixed(6); $('#pmLng').value = (+j[0].lon).toFixed(6); toast('Coordenadas encontradas.'); map.setView([+j[0].lat, +j[0].lon], 17); }
+    else toast('Endereço não encontrado. Clique com o botão direito no mapa para marcar o ponto.', 'ri-error-warning-line');
+  } catch (e) { toast('Falha ao buscar o endereço.', 'ri-error-warning-line'); }
+  $('#pmGeo').disabled = false;
+}
+async function reverseGeocode(lat, lng) {
+  try {
+    const r = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}`, { headers: { 'Accept-Language': 'pt-BR' } });
+    const j = await r.json();
+    if (j.display_name && !$('#pmAddr').value) $('#pmAddr').value = j.display_name.split(',').slice(0, 4).join(',').trim();
+  } catch (e) { /* opcional */ }
+}
+function savePlaceForm(e) {
+  e.preventDefault();
+  const id = $('#pmId').value;
+  const lat = parseFloat($('#pmLat').value), lng = parseFloat($('#pmLng').value);
+  if (!isFinite(lat) || !isFinite(lng)) return toast('Informe latitude e longitude (ou use Localizar).', 'ri-error-warning-line');
+  const seg = $('#pmSeg').value;
+  const data = {
+    name: $('#pmName').value.trim(), commercialSegment: seg, category: SEG_CATEGORY[seg] || 'comercio', subCategory: SEGMENTS[seg][0],
+    cardMachine: $('#pmMachine').value, address: $('#pmAddr').value.trim(), lat, lng,
+    phone: $('#pmPhone').value.trim(), whatsapp: $('#pmWa').value.replace(/\D/g, ''), description: $('#pmDesc').value.trim()
+  };
+  let p;
+  if (id) { p = S.byId.get(id); Object.assign(p, data); addEvent(p, { type: 'info', txt: 'Cadastro editado' }); }
+  else {
+    p = { id: 'custom_' + Date.now(), isFromGoogle: false, isFromCnpj: false, crmStage: 'lead', visited: false, tags: ['Cadastro manual'], createdAt: new Date().toISOString(), ...data };
+    S.places.push(p); S.byId.set(p.id, p);
+    addEvent(p, { type: 'create', txt: 'Local cadastrado manualmente' });
+  }
+  $('#placeModal').classList.remove('open');
+  commit(p);
+  select(p.id);
+  toast(id ? 'Local atualizado.' : 'Local cadastrado.');
+}
+
+/* =========================================================
+   TOPO, USUÁRIO, NAVEGAÇÃO
+   ========================================================= */
+function renderTop() {
+  const due = S.places.filter(p => p.followUpDate && dayDiff(p.followUpDate) <= 0 && p.crmStage !== 'closed');
+  const late = due.some(p => dayDiff(p.followUpDate) < 0);
+  $('#todayFu').textContent = due.length;
+  $('#todayFuPill').classList.toggle('late', late);
+  $('#agendaDot').textContent = due.length; $('#agendaDot').hidden = !due.length;
+  const v = visitDays().get(todayStr())?.size || 0;
+  $('#visitsToday').textContent = v; $('#visitsGoal').textContent = S.goal;
+  $('#visitsMeter').style.width = Math.min(100, v / S.goal * 100) + '%';
+}
+function renderUser() {
+  const u = S.user;
+  const ini = u ? (u.email || '?').slice(0, 2).toUpperCase() : 'L';
+  $('#avatar').childNodes[0].nodeValue = ini; $('#avatar2').textContent = ini;
+  $('#userEmail').textContent = u ? u.email : 'Modo local';
+  const roles = { master: 'Administrador master', supervisor: 'Supervisor', agent: 'Vendedor' };
+  $('#userRole').textContent = u ? (roles[S.role] || 'Conectado à nuvem') : 'Sem login · dados só neste aparelho';
+  $('#mAdmin').hidden = !(u && window.CloudSync && (CloudSync.isAdmin(u) || S.role === 'master'));
+  Cloud.setDot(Cloud.on ? 'on' : '');
+  $('#mMigrNote').hidden = !(Cloud.on && Cloud.extrasCols === false);
+}
+const TITLES = { map: 'Mapa & Leads', pipeline: 'Funil de vendas', agenda: 'Agenda', routes: 'Rotas salvas', dash: 'Desempenho' };
+let curView = 'map';
+function go(v) {
+  curView = v;
+  $$('.nav-btn[data-view]').forEach(b => b.classList.toggle('active', b.dataset.view === v));
+  $$('.view').forEach(s => s.classList.toggle('active', s.id === 'view-' + v));
+  $('#viewTitle').textContent = TITLES[v];
+  closePops();
+  renderAll();
+  if (v === 'map') setTimeout(() => map.invalidateSize(), 50);
+}
+function renderAll() {
+  if (!S.ready) return;
+  const b = base();
+  renderSeg(b); renderChips(); renderRadius();
+  if (curView === 'map') renderList();
+  renderRoute(); renderTop();
+  if (curView === 'pipeline') renderBoard();
+  if (curView === 'agenda') renderAgenda();
+  if (curView === 'routes') renderRoutes();
+  if (curView === 'dash') renderDash();
+  if (S.sel && $('#detail').classList.contains('open')) {
+    const p = S.byId.get(S.sel);
+    if (p) { const scroll = $('#detail .d-body')?.scrollTop || 0; renderDetail(p); const db = $('#detail .d-body'); if (db) db.scrollTop = scroll; }
+    else closeDetail();
+  }
+  if ($('#filtersPop').classList.contains('open')) renderFilterPop();
+}
+
+/* =========================================================
+   EVENTOS
+   ========================================================= */
+function bind() {
+  $$('.nav-btn[data-view]').forEach(b => b.onclick = () => go(b.dataset.view));
+  $('#themeBtn').onclick = () => {
+    const d = document.documentElement; d.dataset.theme = d.dataset.theme === 'dark' ? 'light' : 'dark';
+    localStorage.setItem('citymap_v2_theme', d.dataset.theme);
+    $('#themeBtn i').className = d.dataset.theme === 'dark' ? 'ri-sun-line' : 'ri-moon-line';
+  };
+  $('#themeBtn i').className = document.documentElement.dataset.theme === 'dark' ? 'ri-sun-line' : 'ri-moon-line';
+
+  const onSearch = debounce(() => { S.listLimit = 80; renderAll(); }, 160);
+  $('#search').addEventListener('input', e => { S.q = e.target.value; onSearch(); });
+  $('#search').addEventListener('keydown', e => { if (e.key === 'Enter' && lastList[0]) { if (curView !== 'map') go('map'); select(lastList[0].id); } });
+  document.addEventListener('keydown', e => {
+    const tag = document.activeElement?.tagName;
+    if (e.key === '/' && !['INPUT', 'TEXTAREA', 'SELECT'].includes(tag)) { e.preventDefault(); $('#search').focus(); }
+    if (e.key === 'Escape') {
+      if ($('#placeModal').classList.contains('open')) $('#placeModal').classList.remove('open');
+      else if ($('.pop.open')) closePops();
+      else closeDetail();
+    }
+  });
+
+  $('#sort').value = S.sort;
+  $('#sort').onchange = e => { S.sort = e.target.value; savePrefs(); renderList(); };
+  $('#stageSeg').onclick = e => { const b = e.target.closest('button'); if (!b) return; S.stage = b.dataset.k; S.listLimit = 80; if (S.stage === 'fu' && S.sort === 'score') { S.sort = 'fu'; $('#sort').value = 'fu'; } savePrefs(); renderAll(); $('#list').scrollTop = 0; };
+  $('#quickChips').onclick = e => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.id === 'openFilters') { const pop = $('#filtersPop'); const open = !pop.classList.contains('open'); closePops(); if (open) { renderFilterPop(); placePop(pop, b); pop.classList.add('open'); } return; }
+    if (b.dataset.flag === 'onlyRoute') { S.onlyRoute = !S.onlyRoute; }
+    if (b.dataset.add) { const [t, v] = b.dataset.add.split('|'); S[t].add(v); }
+    if (b.dataset.rm) {
+      const [t, v] = b.dataset.rm.split('|');
+      if (t === 'flag') S[v] = v === 'hideChains'; else S[t].delete(v);
+    }
+    S.listLimit = 80; renderAll();
+  };
+  $('#filtersPop').addEventListener('click', e => {
+    const b = e.target.closest('.chip[data-t]');
+    if (b) { const s = S[b.dataset.t]; s.has(b.dataset.v) ? s.delete(b.dataset.v) : s.add(b.dataset.v); renderAll(); }
+  });
+  [['#fChains', 'hideChains'], ['#fGhost', 'hideGhost'], ['#fWa', 'onlyWa'], ['#fHigh', 'onlyHigh']].forEach(([sel, k]) => $(sel).onchange = e => { S[k] = e.target.checked; renderAll(); });
+  $('#fReset').onclick = () => resetFilters();
+  $('#fClose').onclick = () => closePops();
+  document.addEventListener('pointerdown', e => {
+    if (!e.target.closest('.pop') && !e.target.closest('#openFilters,#smartBtn,#userBtn')) closePops();
+  });
+
+  $('#radiusCtl').onclick = e => {
+    const b = e.target.closest('button'); if (!b) return;
+    S.radius = b.dataset.r === 'null' ? null : +b.dataset.r; S.listLimit = 80; savePrefs(); renderAll();
+    if (radiusCircle) map.fitBounds(radiusCircle.getBounds(), { padding: [30, 30] });
+    if (S.radius && !S.meReal) toast('Sem GPS: o raio é medido a partir do centro da cidade.', 'ri-information-line');
+  };
+  $('#list').onclick = e => {
+    const a = e.target.closest('[data-act]');
+    if (a) { if (a.dataset.act === 'more') { S.listLimit += 80; renderList(); } if (a.dataset.act === 'clearRadius') { S.radius = null; savePrefs(); renderAll(); } if (a.dataset.act === 'resetFilters') resetFilters(); return; }
+    const c = e.target.closest('.card'); if (c) select(c.dataset.id);
+  };
+  $('#locBtn').onclick = () => { if (S.meReal) map.flyTo(S.me, 17); else { toast('Aguardando o GPS… verifique a permissão de localização.', 'ri-information-line'); startGps(); } };
+  $('#tileBtn').onclick = () => { map.removeLayer(tiles[curTile]); curTile = curTile === 'base' ? 'sat' : 'base'; tiles[curTile].addTo(map); $('#tileBtn').classList.toggle('on', curTile === 'sat'); };
+  $('#addBtn').onclick = () => openPlaceModal(null, map.getCenter());
+  $('#smartBtn').onclick = e => { const pop = $('#smartPop'); const open = !pop.classList.contains('open'); closePops(); if (open) { placePop(pop, e.currentTarget); pop.classList.add('open'); } };
+  ['#smStatus', '#smQty', '#smDist'].forEach(sel => $(sel).onclick = e => {
+    const b = e.target.closest('.chip'); if (!b) return;
+    if (sel === '#smStatus') b.classList.toggle('on');
+    else { $$(sel + ' .chip').forEach(x => x.classList.remove('on')); b.classList.add('on'); }
+  });
+  $('#smGo').onclick = smartRoute;
+  $('#smCancel').onclick = closePops;
+
+  $('#rbOpt').onclick = () => { const before = routeLen(S.route); optimize(); routeChanged(); toast(`Ordem otimizada: ${before.toFixed(1)} → ${routeLen(S.route).toFixed(1)} km em linha reta.`); };
+  $('#rbSave').onclick = saveRoute;
+  $('#rbGo').onclick = () => openInGoogleMaps();
+  $('#rbClear').onclick = () => { S.route = []; S.routeName = ''; S.onlyRoute = false; routeChanged(); };
+
+  // Painel do lead
+  $('#detail').addEventListener('click', e => {
+    const p = S.byId.get(S.sel); if (!p) return;
+    const t = e.target.closest('button,a'); if (!t) return;
+    if (t.dataset.stage) return setStage(p, t.dataset.stage);
+    if (t.dataset.lost) { const r = t.dataset.lost; ex(p.id).lostReason = r; addEvent(p, { type: 'lost_reason', txt: 'Motivo da perda: ' + r }); saveExtras(); return commit(p); }
+    if (t.dataset.fu) {
+      if (t.dataset.fu === 'done') return setFollowUp(p, null);
+      const [d, tm] = t.dataset.fu.split('|'); setFollowUp(p, addDays(+d), tm); return toast('Retorno agendado: ' + fuLabel(p), 'ri-alarm-line');
+    }
+    const a = t.dataset.act; if (!a) return;
+    if (a === 'close') return closeDetail();
+    if (a === 'edit') return openPlaceModal(p.id);
+    if (a === 'route') return toggleRoute(p.id);
+    if (a === 'checkin') return checkIn(p);
+    if (a === 'note') return addNote(p);
+    if (a === 'wa') { addEvent(p, { type: 'whatsapp', txt: 'Mensagem de WhatsApp iniciada' }); setTimeout(() => commit(p, { skipCloud: true }), 0); }
+    if (a === 'call') { addEvent(p, { type: 'call', txt: 'Ligação iniciada' }); setTimeout(() => commit(p, { skipCloud: true }), 0); }
+  });
+  $('#detail').addEventListener('keydown', e => { if (e.target.id === 'noteIn' && e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); const p = S.byId.get(S.sel); if (p) addNote(p); } });
+  $('#detail').addEventListener('change', e => {
+    const p = S.byId.get(S.sel); if (!p) return;
+    const el = e.target;
+    if (el.dataset.f === 'machine') { const prev = p.cardMachine; p.cardMachine = el.value; addEvent(p, { type: 'card_machine_update', txt: `Maquininha: ${prev || 'não informado'} → ${el.value || 'não informado'}`, prev, next: el.value }); commit(p); }
+    if (el.dataset.f === 'tpv') { const v = +el.value; if (v) ex(p.id).tpv = v; else if (S.extras[p.id]) delete S.extras[p.id].tpv; saveExtras(); commit(p); }
+    if (el.hasAttribute('data-fu-date')) { if (el.value) setFollowUp(p, el.value, $('#detail [data-fu-time]').value || '10:00'); else setFollowUp(p, null); }
+    if (el.hasAttribute('data-fu-time') && p.followUpDate) { p.followUpTime = el.value; commit(p); }
+  });
+
+  // Funil: arrastar e soltar
+  let dragId = null;
+  const board = $('#board');
+  board.addEventListener('dragstart', e => { const c = e.target.closest('.kcard'); if (!c) return; dragId = c.dataset.id; c.classList.add('dragging'); e.dataTransfer.effectAllowed = 'move'; });
+  board.addEventListener('dragend', e => { e.target.closest('.kcard')?.classList.remove('dragging'); $$('.col').forEach(c => c.classList.remove('over')); });
+  board.addEventListener('dragover', e => { const col = e.target.closest('.col'); if (!col) return; e.preventDefault(); $$('.col').forEach(c => c.classList.toggle('over', c === col)); });
+  board.addEventListener('drop', e => { e.preventDefault(); const col = e.target.closest('.col'); $$('.col').forEach(c => c.classList.remove('over')); if (!col || !dragId) return; const p = S.byId.get(dragId); dragId = null; if (p) setStage(p, col.dataset.stage); });
+  board.addEventListener('click', e => { const c = e.target.closest('.kcard'); if (c) { go('map'); select(c.dataset.id); } });
+
+  // Agenda
+  $('#agenda').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.open) { go('map'); select(b.dataset.open); }
+    if (b.dataset.addroute) { if (!S.route.includes(b.dataset.addroute)) { S.route.push(b.dataset.addroute); routeChanged(); } toast('Adicionado à rota.', 'ri-route-line'); }
+    if (b.dataset.done) { const p = S.byId.get(b.dataset.done); if (p) { setFollowUp(p, null); toast('Retorno concluído.'); } }
+    if (b.dataset.routeall) {
+      const f = b.dataset.routeall === 'late' ? d => d < 0 : d => d === 0;
+      const ids = S.places.filter(p => p.followUpDate && f(dayDiff(p.followUpDate))).map(p => p.id);
+      S.route = [...new Set([...S.route, ...ids])]; optimize(); S.onlyRoute = true; go('map'); routeChanged();
+      map.fitBounds(L.latLngBounds([S.me, ...S.route.map(stopPos)]), { padding: [60, 60] });
+    }
+  });
+  $('#todayFuPill').onclick = () => go('agenda');
+  $('#visitsPill').onclick = () => setGoal();
+
+  // Rotas salvas
+  $('#routesList').addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b) return;
+    if (b.dataset.load) loadRoute(b.dataset.load);
+    if (b.dataset.gmaps) loadRoute(b.dataset.gmaps, true);
+    if (b.dataset.del && confirm('Excluir esta rota salva?')) { writeJSON(ROUTES_KEY, getRoutes().filter(r => r.id !== b.dataset.del)); renderRoutes(); toast('Rota excluída.'); }
+  });
+
+  // Modal de local
+  $('#placeForm').addEventListener('submit', savePlaceForm);
+  $('#placeModal').addEventListener('click', e => { if (e.target.id === 'placeModal' || e.target.closest('[data-close]')) $('#placeModal').classList.remove('open'); });
+  $('#pmGeo').onclick = geocode;
+
+  // Menu do usuário
+  $('#userBtn').onclick = () => { const m = $('#userMenu'); const open = !m.classList.contains('open'); closePops(); if (open) m.classList.add('open'); };
+  $('#mSyncDown').onclick = () => { closePops(); Cloud.pull(true); };
+  $('#mSyncUp').onclick = () => { closePops(); Cloud.push(); };
+  $('#mExport').onclick = () => { closePops(); exportBackup(); };
+  $('#mGoal').onclick = () => { closePops(); setGoal(); };
+  $('#mLogout').onclick = async () => {
+    closePops();
+    try { if (window.CloudSync) await CloudSync.logout(); } catch (e) { /* segue */ }
+    localStorage.removeItem(STORAGE_KEY);
+    location.href = 'login.html';
+  };
+
+  // Mobile: gaveta da lista
+  $('#grab').onclick = () => { const lp = $('#listPanel'); lp.classList.toggle('full'); lp.classList.remove('mini'); };
+  map.on('dragstart', () => { if (window.innerWidth <= 900) { $('#listPanel').classList.remove('full'); $('#listPanel').classList.add('mini'); } });
+  $('#listPanel').addEventListener('click', e => { if (e.target.closest('.list-head') && $('#listPanel').classList.contains('mini')) $('#listPanel').classList.remove('mini'); });
+
+  window.addEventListener('resize', debounce(() => map.invalidateSize(), 200));
+  setInterval(() => { if (curView === 'map') renderTop(); }, 60000);
+}
+function addNote(p) {
+  const v = $('#noteIn').value.trim(); if (!v) return;
+  addEvent(p, { type: 'note_added', txt: 'Anotação', body: v });
+  commit(p, { skipCloud: true });
+  toast('Anotação salva no histórico.');
+}
+function setGoal() {
+  const v = prompt('Meta diária de visitas:', S.goal);
+  const n = parseInt(v, 10);
+  if (n > 0 && n < 200) { S.goal = n; savePrefs(); renderAll(); }
+}
+function exportBackup() {
+  const data = { exportedAt: new Date().toISOString(), version: 'v2', places: S.places.filter(p => S.touched.has(p.id) || !S.defaultsIds.has(p.id) && !String(p.id).startsWith('cnpj_')).map(p => Object.fromEntries(Object.entries(p).filter(([k]) => !k.startsWith('_')))), extras: S.extras, routes: getRoutes() };
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = `citymap-backup-${todayStr()}.json`; a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  toast(`Backup exportado (${data.places.length} locais editados).`, 'ri-download-2-line');
+}
+
+/* =========================================================
+   INICIALIZAÇÃO
+   ========================================================= */
+async function boot() {
+  initMap();
+  bind();
+  if (readJSON(COORDS_KEY, null)) meMarker.addTo(map);
+  try { await loadAll(); } catch (e) { console.error('Falha ao carregar base', e); toast('Erro ao carregar a base de dados.', 'ri-error-warning-line'); }
+  S.ready = true;
+  renderUser();
+  renderAll();
+  startGps();
+  Cloud.init();
+}
+document.addEventListener('DOMContentLoaded', boot);
+})();

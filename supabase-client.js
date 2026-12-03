@@ -679,6 +679,10 @@ const CloudSync = {
       assignedSupervisorId: row.assigned_supervisor_id || null,
       assignedBy: row.assigned_by || '',
       assignedAt: row.assigned_at || null,
+      // Campos da migration_v2_campos_comerciais.sql. Ficam "undefined" se a coluna ainda não existe
+      // (o app-v2 usa isso para saber se pode sincronizá-los) e "null" quando existe mas está vazia.
+      lostReason: 'lost_reason' in row ? row.lost_reason : undefined,
+      cardMonthlyRevenueK: 'card_monthly_revenue_k' in row ? row.card_monthly_revenue_k : undefined,
       updatedByEmail: row.updated_by_email,
       updatedAt: row.updated_at
     };

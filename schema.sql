@@ -37,6 +37,8 @@ CREATE TABLE IF NOT EXISTS public.leads (
     cnpj TEXT,
     cnae TEXT,
     data_abertura TEXT,
+    lost_reason TEXT,
+    card_monthly_revenue_k INTEGER CHECK (card_monthly_revenue_k IS NULL OR card_monthly_revenue_k >= 0),
     user_id UUID REFERENCES auth.users(id) ON DELETE SET NULL,
     assigned_to UUID REFERENCES auth.users(id) ON DELETE SET NULL,
     assigned_supervisor_id UUID REFERENCES auth.users(id) ON DELETE SET NULL,
