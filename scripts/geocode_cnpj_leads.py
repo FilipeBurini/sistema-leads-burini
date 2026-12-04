@@ -105,6 +105,7 @@ class CNPJGeocoder:
         self.places = []
         self.cnpjs = []
         self.cache = {}
+        self.rejected_matches = 0
         self.load_cache()
         self.load_data()
 
@@ -120,7 +121,7 @@ class CNPJGeocoder:
     def save_cache(self):
         try:
             with open(CACHE_PATH, "w", encoding="utf-8") as f:
-                json.dump(self.cache, f, ensure_ascii=False, indent=2)
+                json.dump(dict(self.cache), f, ensure_ascii=False, indent=2)
         except Exception as e:
             print(f"Aviso ao salvar cache: {e}")
 
@@ -131,111 +132,204 @@ class CNPJGeocoder:
             self.cnpjs = json.load(f)
         print(f"✔ Carregados {len(self.places)} locais de referência e {len(self.cnpjs)} CNPJs para geocodificação.")
 
+    # ------------------------------------------------------------------
+    # Ruas: comparação tolerante a abreviações ("R. Mal. Deodoro" x "RUA MARECHAL DEODORO")
+    # ------------------------------------------------------------------
+    GENERIC_TOKENS = {"de", "da", "do", "das", "dos", "e", "y", "jardim", "vila", "parque", "marechal", "mal",
+                      "presidente", "pres", "general", "gen", "major", "maj", "capitao", "cap", "comendador",
+                      "com", "engenheiro", "eng", "conselheiro"}
+
+    @classmethod
+    def street_tokens(cls, s):
+        return {t for t in norm_street(s).split() if len(t) >= 3 and t not in cls.GENERIC_TOKENS and not t.isdigit()}
+
+    @classmethod
+    def same_street(cls, a, b):
+        ta, tb = cls.street_tokens(a), cls.street_tokens(b)
+        if not ta or not tb:
+            return False
+        common = ta & tb
+        small, big = (ta, tb) if len(ta) <= len(tb) else (tb, ta)
+        # Todas as palavras significativas do nome mais curto precisam aparecer no outro;
+        # com uma palavra só ("Deodoro"), o outro nome pode ter no máximo duas.
+        return bool(common) and common == small and (len(small) >= 2 or len(big) <= 2)
+
+    @staticmethod
+    def parse_place_address(addr):
+        """Extrai (rua, número, cep) de 'Nome - R. Mal. Deodoro, 1746 - Centro, Franca - SP, 14400-440'."""
+        cep_m = re.search(r"14\d{3}-?\d{3}", addr or "")
+        cep = clean_digits(cep_m.group(0)) if cep_m else ""
+        for pt in (addr or "").split(" - "):
+            m = re.match(r"\s*(.+?),\s*(\d{1,5})\b", pt)
+            if m and len(norm_street(m.group(1))) >= 3:
+                return m.group(1), int(m.group(2)), cep
+        return "", None, cep
+
     def build_reference_indexes(self):
         self.places_by_id = {p["id"]: p for p in self.places if p.get("id")}
-        
-        # Índice por CEP exato (Cada CEP em Franca mapeia exatamente para uma quadra/rua)
-        self.places_by_cep = defaultdict(list)
+        self.places_by_cep = defaultdict(list)   # cep -> [(num, lat, lng)]
+        self.street_points = []                   # [(rua, num, lat, lng)]
         for p in self.places:
-            m = re.search(r"14\d{3}-?\d{3}", p.get("address", ""))
-            if m:
-                c = clean_digits(m.group(0))
-                self.places_by_cep[c].append((p["lat"], p["lng"]))
-
-        # Índice por Logradouro + Número aproximado
-        self.places_by_street = defaultdict(list)
-        for p in self.places:
-            addr = p.get("address", "")
             lat, lng = p.get("lat"), p.get("lng")
             if not lat or not lng:
                 continue
-            parts = addr.split(" - ")
-            for pt in parts:
-                num_m = re.search(r",?\s*(\d+)", pt)
-                if num_m:
-                    num = int(num_m.group(1))
-                    st_text = norm_street(pt[:num_m.start()])
-                    if len(st_text) >= 3:
-                        self.places_by_street[st_text].append((num, lat, lng))
+            street, num, cep = self.parse_place_address(p.get("address", ""))
+            if cep:
+                self.places_by_cep[cep].append((num, lat, lng))
+            if street and num:
+                self.street_points.append((street, num, lat, lng))
+
+    def points_on_street(self, logr):
+        return [(n, la, ln) for s, n, la, ln in self.street_points if self.same_street(logr, s)]
 
     def query_photon(self, query):
-        clean_q = query.strip()
-        if clean_q in self.cache:
-            return self.cache[clean_q]
-
-        url = f"https://photon.komoot.io/api/?q={urllib.parse.quote(clean_q)}&limit=1"
-        req = urllib.request.Request(url, headers={"User-Agent": "CityMapHub-Franca/2.0"})
+        """Retorna {lat, lng, street, housenumber} do primeiro resultado do Photon (com cache)."""
+        key = "photon2|" + query.strip()
+        if key in self.cache:
+            return self.cache[key]
+        url = f"https://photon.komoot.io/api/?q={urllib.parse.quote(query.strip())}&limit=1&lang=default"
+        req = urllib.request.Request(url, headers={"User-Agent": "CityMapHub-Franca/2.1"})
+        res = None
         for _ in range(2):
             try:
-                with urllib.request.urlopen(req, timeout=8) as resp:
+                with urllib.request.urlopen(req, timeout=10) as resp:
                     data = json.loads(resp.read().decode())
-                    features = data.get("features", [])
-                    if features:
-                        coords = features[0]["geometry"]["coordinates"] # [lng, lat]
-                        res = {"lat": coords[1], "lng": coords[0]}
-                        self.cache[clean_q] = res
-                        return res
+                feats = data.get("features", [])
+                if feats:
+                    pr = feats[0].get("properties", {})
+                    lng, lat = feats[0]["geometry"]["coordinates"]
+                    res = {"lat": lat, "lng": lng, "street": pr.get("street") or pr.get("name") or "",
+                           "housenumber": pr.get("housenumber") or ""}
+                break
             except Exception:
-                time.sleep(0.5)
+                time.sleep(1)
+        time.sleep(0.35)  # uso educado do serviço público
+        self.cache[key] = res
+        return res
 
-        self.cache[clean_q] = None
-        return None
+    _nomi_lock = None
+    _nomi_last = 0.0
+
+    def query_nominatim(self, street, num=None):
+        """Busca estruturada no Nominatim (máx. 1 consulta/s, regra do serviço). Retorna {lat, lng, street, housenumber}."""
+        key = f"nomi|{street}|{num or ''}"
+        if key in self.cache:
+            return self.cache[key]
+        import threading
+        if CNPJGeocoder._nomi_lock is None:
+            CNPJGeocoder._nomi_lock = threading.Lock()
+        params = {"street": f"{num} {street}" if num else street, "city": "Franca", "state": "SP",
+                  "country": "Brasil", "format": "jsonv2", "addressdetails": "1", "limit": "1"}
+        url = "https://nominatim.openstreetmap.org/search?" + urllib.parse.urlencode(params)
+        req = urllib.request.Request(url, headers={"User-Agent": "CityMapHub-Franca/2.1 (geocodificacao de leads)"})
+        res, ok = None, False
+        with CNPJGeocoder._nomi_lock:
+            for _ in range(3):
+                wait = 1.1 - (time.time() - CNPJGeocoder._nomi_last)
+                if wait > 0:
+                    time.sleep(wait)
+                CNPJGeocoder._nomi_last = time.time()
+                try:
+                    with urllib.request.urlopen(req, timeout=15) as resp:
+                        data = json.loads(resp.read().decode())
+                    ok = True
+                    if data:
+                        a = data[0].get("address", {})
+                        res = {"lat": float(data[0]["lat"]), "lng": float(data[0]["lon"]),
+                               "street": a.get("road") or data[0].get("name") or "", "housenumber": a.get("house_number") or ""}
+                    break
+                except Exception:
+                    time.sleep(3)
+        if ok:  # só guarda no cache respostas reais (falha de rede não vira "não encontrado")
+            self.cache[key] = res
+        return res
+
+    def lookup_osm(self, street, num=None, bairro=""):
+        r = self.cache.get("photon2|" + (f"{street}, {num}, Franca, SP, Brasil" if num else f"{street}, {bairro}, Franca, SP"))
+        return r or self.query_nominatim(street, num)
 
     def geocode_record(self, record):
-        # 1. Se já está associado a um lead existente verificado no Google Maps
-        matched_id = record.get("matched_lead_id")
-        if matched_id and matched_id in self.places_by_id:
-            lead = self.places_by_id[matched_id]
-            if lead.get("lat") and lead.get("lng"):
-                return lead["lat"], lead["lng"], "google_maps_match"
-
         logr = record.get("logradouro") or ""
-        num_str = clean_digits(record.get("numero") or "")
+        num_str = clean_digits(record.get("numero") or "")[:5]
         num = int(num_str) if num_str else None
         bairro = norm_text(record.get("bairro") or "")
         cep = clean_digits(record.get("cep") or "")
-        clean_street = norm_street(logr)
 
-        # 2. Se o CEP coincide com o banco de lugares verificados de Franca
+        # 1. Lead do Google Maps associado: só vale se for na MESMA rua.
+        #    (Associações por nome/telefone ligavam filiais e redes ao endereço de outra loja.)
+        matched_id = record.get("matched_lead_id")
+        if matched_id:
+            lead = self.places_by_id.get(matched_id)
+            lead_street = self.parse_place_address(lead.get("address", ""))[0] if lead else ""
+            if lead and lead.get("lat") and lead.get("lng") and logr and self.same_street(logr, lead_street):
+                return lead["lat"], lead["lng"], "google_maps_match"
+            record["matched_lead_id_rejeitado"] = matched_id
+            record["matched_lead_id"] = None
+            self.rejected_matches += 1
+
+        on_street = self.points_on_street(logr) if logr else []
+
+        # 2. Interpolação entre dois locais verificados da mesma rua (numeração abaixo e acima)
+        if num and on_street:
+            below = [it for it in on_street if it[0] <= num]
+            above = [it for it in on_street if it[0] >= num]
+            if below and above:
+                lo = max(below, key=lambda it: it[0])
+                hi = min(above, key=lambda it: it[0])
+                if hi[0] - lo[0] <= 600:
+                    t = 0 if hi[0] == lo[0] else (num - lo[0]) / (hi[0] - lo[0])
+                    return lo[1] + (hi[1] - lo[1]) * t, lo[2] + (hi[2] - lo[2]) * t, "street_number_interpolation"
+            best = min(on_street, key=lambda it: abs(it[0] - num))
+            if abs(best[0] - num) <= 60:
+                return best[1], best[2], "street_number_interpolation"
+
+        # 3. OpenStreetMap (Photon) com número, conferindo se a rua devolvida é a mesma
+        if logr and num:
+            r = self.lookup_osm(logr, num)
+            if r and r["housenumber"] and is_within_franca(r["lat"], r["lng"]) and self.same_street(logr, r["street"]):
+                return r["lat"], r["lng"], "photon_exact_address"
+
+        # 4. Mesmo CEP: o local verificado de numeração mais próxima (aproximado)
         if cep in self.places_by_cep:
-            coords_list = self.places_by_cep[cep]
-            # Média das coordenadas daquele CEP exato
-            avg_lat = sum(c[0] for c in coords_list) / len(coords_list)
-            avg_lng = sum(c[1] for c in coords_list) / len(coords_list)
-            return avg_lat, avg_lng, "cep_block_match"
+            items = self.places_by_cep[cep]
+            with_num = [it for it in items if it[0]]
+            if num and with_num:
+                best = min(with_num, key=lambda it: abs(it[0] - num))
+                return best[1], best[2], "cep_block_match"
+            return (sum(i[1] for i in items) / len(items), sum(i[2] for i in items) / len(items), "cep_block_match")
 
-        # 3. Se a rua existe no banco de lugares verificados, busca o número mais próximo
-        if clean_street in self.places_by_street:
-            street_items = self.places_by_street[clean_street]
-            if num:
-                best_item = min(street_items, key=lambda it: abs(it[0] - num))
-                return best_item[1], best_item[2], "street_number_interpolation"
-            else:
-                return street_items[0][1], street_items[0][2], "street_point_match"
+        # 5. Rua conhecida, número longe (aproximado)
+        if on_street:
+            best = min(on_street, key=lambda it: abs(it[0] - num)) if num else on_street[0]
+            return best[1], best[2], "street_point_match"
 
-        # 4. Geocodificação externa via Photon (OpenStreetMap)
+        # 6. Photon só com a rua e o bairro (aproximado)
         if logr:
-            # Consulta com número
-            if num:
-                q1 = f"{logr}, {num}, Franca, SP, Brasil"
-                res1 = self.query_photon(q1)
-                if res1 and is_within_franca(res1["lat"], res1["lng"]):
-                    return res1["lat"], res1["lng"], "photon_exact_address"
-            # Consulta por logradouro e bairro
-            q2 = f"{logr}, {bairro}, Franca, SP"
-            res2 = self.query_photon(q2)
-            if res2 and is_within_franca(res2["lat"], res2["lng"]):
-                return res2["lat"], res2["lng"], "photon_street"
+            r = (self.lookup_osm(logr, num) if num else None) or self.lookup_osm(logr, None, bairro)
+            if r and is_within_franca(r["lat"], r["lng"]) and self.same_street(logr, r["street"]):
+                return r["lat"], r["lng"], "photon_street"
 
-        # 5. Fallback por Bairro Real de Franca
+        # 7. Centro do bairro
         for b_name, b_coords in NEIGHBORHOOD_CENTROIDS.items():
-            if b_name in bairro or bairro in b_name:
+            if bairro and (b_name in bairro or bairro in b_name):
                 return b_coords[0], b_coords[1], "neighborhood_centroid"
 
-        # 6. Fallback final Centro Franca
+        # 8. Centro de Franca
         return -20.5386, -47.4009, "city_center_fallback"
 
+    def _geocode_with_progress(self, rec):
+        res = self.geocode_record(rec)
+        with self._lock:
+            self._done += 1
+            if self._done % 50 == 0 or self._done == len(self.cnpjs):
+                print(f"   [{self._done}/{len(self.cnpjs)}] geocodificados", flush=True)
+            if self._done % 200 == 0:
+                self.save_cache()
+        return res
+
     def run(self):
+        import threading
+        self._lock, self._done = threading.Lock(), 0
         self.build_reference_indexes()
         print(f"\n🚀 Iniciando geocodificação de precisão para {len(self.cnpjs)} CNPJs...")
 
@@ -243,8 +337,12 @@ class CNPJGeocoder:
         address_groups = defaultdict(list)
 
         t0 = time.time()
+        # Consultas ao Photon em paralelo (3 de cada vez); o resultado volta na ordem original.
+        from concurrent.futures import ThreadPoolExecutor
+        with ThreadPoolExecutor(max_workers=3) as pool:
+            results = list(pool.map(self._geocode_with_progress, self.cnpjs))
         for idx, rec in enumerate(self.cnpjs):
-            lat, lng, method = self.geocode_record(rec)
+            lat, lng, method = results[idx]
             stats[method] += 1
             
             # Agrupar para micro-dispersão de endereços idênticos
@@ -254,8 +352,6 @@ class CNPJGeocoder:
             rec["lng"] = lng
             rec["geocode_method"] = method
 
-            if (idx + 1) % 150 == 0 or idx == len(self.cnpjs) - 1:
-                print(f"   [{idx + 1}/{len(self.cnpjs)}] Geocodificados... (Último método: {method})")
 
         # Aplicar micro-dispersão (apenas 5 a 10 metros) quando 2 ou mais empresas estão no mesmo ponto exato
         dispersed_count = 0
@@ -265,7 +361,7 @@ class CNPJGeocoder:
                 for i, r in enumerate(group):
                     if i > 0:
                         angle = (2 * math.pi / len(group)) * i
-                        radius = 0.00012 # ~12 metros
+                        radius = 0.00012 * (1 + i // 8)  # ~12 m, abrindo em anéis quando o grupo é grande
                         r["lat"] += radius * math.sin(angle)
                         r["lng"] += radius * math.cos(angle)
                         dispersed_count += 1
@@ -293,6 +389,7 @@ class CNPJGeocoder:
         print(f"✔ Geocodificação OpenStreetMap / Photon:   {stats['photon_exact_address'] + stats['photon_street']}")
         print(f"✔ Centroide do Bairro de Franca:           {stats['neighborhood_centroid']}")
         print(f"⚠️ Centro da Cidade (fallback):            {stats['city_center_fallback']}")
+        print(f"✖ Associações a lead de outro endereço desfeitas: {self.rejected_matches}")
         print(f"📍 Empresas no mesmo prédio dispersadas:   {dispersed_count}")
         print(f"⏱️ Tempo total de processamento:           {time.time() - t0:.1f}s")
         print("=" * 65)

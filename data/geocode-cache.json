@@ -1082,5 +1082,3524 @@
   "RUA CEARA, JARDIM PIRATININGA II, Franca, SP": {
     "lat": -20.5348062,
     "lng": -47.37517
+  },
+  "photon2|RUA CAMPOS SALLES, 1975, Franca, SP, Brasil": {
+    "lat": -21.188709983561644,
+    "lng": -47.80045035479452,
+    "street": "Rua Campos Salles",
+    "housenumber": "1975"
+  },
+  "photon2|RUA JOSE MARIA JACINTHO REBELO, 5301, Franca, SP, Brasil": {
+    "lat": -20.5036726,
+    "lng": -47.4070417,
+    "street": "Rua José Maria Jacintho Rebelo",
+    "housenumber": ""
+  },
+  "photon2|AVENIDA CARLOS ROBERTO HADDAD, 1445, Franca, SP, Brasil": {
+    "lat": -20.5778679,
+    "lng": -47.3763425,
+    "street": "Avenida Carlos Roberto Haddad",
+    "housenumber": ""
+  },
+  "photon2|AVENIDA DOUTOR ABRAHAO BRICKMANN, 1810, Franca, SP, Brasil": {
+    "lat": -20.4881692,
+    "lng": -47.4288845,
+    "street": "Avenida Doutor Abrahão Brickmann",
+    "housenumber": ""
+  },
+  "photon2|AVENIDA PROFESSOR MOACIR VIEIRA COELHO, 5160, Franca, SP, Brasil": {
+    "lat": -20.5050877,
+    "lng": -47.404494,
+    "street": "Avenida Professor Moacir Vieira Coelho",
+    "housenumber": ""
+  },
+  "photon2|RUA JULITA MARTINS FERREIRA, 3251, Franca, SP, Brasil": {
+    "lat": -20.5478951,
+    "lng": -47.3871281,
+    "street": "Rua Julia Martins Ferreira",
+    "housenumber": ""
+  },
+  "photon2|AVENIDA SEGUNDO GUARALDO, 1931, Franca, SP, Brasil": {
+    "lat": -20.4790867,
+    "lng": -47.4081698,
+    "street": "Avenida Segundo Guaraldo",
+    "housenumber": ""
+  },
+  "photon2|AVENIDA ELISA VERZOLA GOSUEN, 2285, Franca, SP, Brasil": {
+    "lat": -20.5438319,
+    "lng": -47.3779345,
+    "street": "Avenida Elisa Verzola Gosuen",
+    "housenumber": ""
+  },
+  "photon2|RUA PROFESSOR CARMELINO CORREA JUNIOR, 521, Franca, SP, Brasil": {
+    "lat": -20.5350022,
+    "lng": -47.3890131,
+    "street": "Rua Professor Carmelino Correa Júnior",
+    "housenumber": ""
+  },
+  "photon2|RUA PROFESSOR GERALDO FORONI, 959, Franca, SP, Brasil": {
+    "lat": -20.5266575,
+    "lng": -47.3972917,
+    "street": "Rua Professor Geraldo Foroni",
+    "housenumber": ""
+  },
+  "photon2|RUA FRANCISCO JORGE, 2171, Franca, SP, Brasil": {
+    "lat": -20.5364877,
+    "lng": -47.3925882,
+    "street": "Rua Francisco Jorge",
+    "housenumber": ""
+  },
+  "photon2|RUA PROFESSORA AMALIA PIMENTEL, 2741, Franca, SP, Brasil": {
+    "lat": -20.5380848,
+    "lng": -47.3867762,
+    "street": "Rua Professora Amália Pimentel",
+    "housenumber": ""
+  },
+  "photon2|AVENIDA ELISA VERZOLA GOSUEN, 2960, Franca, SP, Brasil": {
+    "lat": -20.5438319,
+    "lng": -47.3779345,
+    "street": "Avenida Elisa Verzola Gosuen",
+    "housenumber": ""
+  },
+  "photon2|RUA JOAO TRENTINO ZILLER, 2351, Franca, SP, Brasil": {
+    "lat": -20.5650375,
+    "lng": -47.3957265,
+    "street": "Rua João Trentino Ziller",
+    "housenumber": ""
+  },
+  "photon2|RUA JOAO BATISTA DE ANDRADE, 5024, Franca, SP, Brasil": {
+    "lat": -20.5626836,
+    "lng": -47.370419,
+    "street": "Rua João Batista Andrade",
+    "housenumber": ""
+  },
+  "photon2|RUA DOUTOR JAIRO AMANCIO DE CASTRO, 2051, Franca, SP, Brasil": {
+    "lat": -20.5442793,
+    "lng": -47.398424,
+    "street": "Rua Doutor Jairo Amâncio de Castro",
+    "housenumber": ""
+  },
+  "photon2|RUA FRANCISCO JOEL CARNIELI, 2120, Franca, SP, Brasil": {
+    "lat": -20.4927933,
+    "lng": -47.4222875,
+    "street": "Rua Francisco Joel Carnieli",
+    "housenumber": ""
+  },
+  "photon2|AVENIDA PASTOR JOAQUIM HONORIO TOSTES, 4671, Franca, SP, Brasil": {
+    "lat": -20.4754449,
+    "lng": -47.4149894,
+    "street": "Avenida Pastor Joaquim Honório Tostes",
+    "housenumber": ""
+  },
+  "photon2|RUA MARANHAO, 1458, Franca, SP, Brasil": {
+    "lat": -20.5283945,
+    "lng": -47.3780869,
+    "street": "Rua Maranhão",
+    "housenumber": ""
+  },
+  "photon2|RUA ALCIDES GONCALVES, 1631, Franca, SP, Brasil": {
+    "lat": -20.4857784,
+    "lng": -47.4034921,
+    "street": "Rua Alcides Gonçalves",
+    "housenumber": ""
+  },
+  "photon2|AVENIDA JOAQUIM HONORIO TOSTES - PASTOR, 4541, Franca, SP, Brasil": {
+    "lat": -20.4754449,
+    "lng": -47.4149894,
+    "street": "Avenida Pastor Joaquim Honório Tostes",
+    "housenumber": ""
+  },
+  "photon2|RUA BENTO AMERICO DE PAULA, 1820, Franca, SP, Brasil": {
+    "lat": -20.4846083,
+    "lng": -47.4053126,
+    "street": "Rua Bento Américo Paulo",
+    "housenumber": ""
+  },
+  "photon2|RUA JOSE MANIEIRO, 1520, Franca, SP, Brasil": {
+    "lat": -20.5792324,
+    "lng": -47.3748473,
+    "street": "Rua Eliza Fanan Maniero",
+    "housenumber": ""
+  },
+  "photon2|RUA ZACARIAS WAGNER, 789, Franca, SP, Brasil": {
+    "lat": -20.495508,
+    "lng": -47.4034408,
+    "street": "Rua Zacarias Wagner",
+    "housenumber": ""
+  },
+  "photon2|RUA BENTO AMERICO DE PAULA, JARDIM CAMBUI, Franca, SP": {
+    "lat": -20.4846083,
+    "lng": -47.4053126,
+    "street": "Rua Bento Américo Paulo",
+    "housenumber": ""
+  },
+  "photon2|RUA JOSE MANIEIRO, PARQUE VICENTE LEPORACE I, Franca, SP": {
+    "lat": -20.5102542,
+    "lng": -47.4246318,
+    "street": "Rua Domingos Jardini",
+    "housenumber": ""
+  },
+  "photon2|RUA HERCILIO BATISTA DE AVELAR, 528, Franca, SP, Brasil": {
+    "lat": -20.5560186,
+    "lng": -47.3987829,
+    "street": "Rua Hercílio Batista de Avelar",
+    "housenumber": ""
+  },
+  "photon2|RUA HERMOGENES DE MELLO, 354, Franca, SP, Brasil": {
+    "lat": -20.5260744,
+    "lng": -47.3998027,
+    "street": "Rua Hermógenes Mello",
+    "housenumber": ""
+  },
+  "photon2|RUA EDINALDO DE OLIVEIRA, 2395, Franca, SP, Brasil": {
+    "lat": -20.5161488,
+    "lng": -47.4413211,
+    "street": "Rua Edinaldo Oliveira",
+    "housenumber": ""
+  },
+  "photon2|RUA FERNANDO GERALDO CONTINI, 3231, Franca, SP, Brasil": {
+    "lat": -20.5429411,
+    "lng": -47.3723476,
+    "street": "Rua Fernando Geraldo Contini",
+    "housenumber": ""
+  },
+  "photon2|RUA RUTH CONRADO JACINTHO, 3478, Franca, SP, Brasil": {
+    "lat": -20.5232439,
+    "lng": -47.4045584,
+    "street": "Rua Ruth Conrado Jacintho",
+    "housenumber": ""
+  },
+  "photon2|AVENIDA DOUTOR CHAFIC FACURY, 3600, Franca, SP, Brasil": {
+    "lat": -20.5430118,
+    "lng": -47.3749891,
+    "street": "Avenida Doutor Chafic Facury",
+    "housenumber": ""
+  },
+  "photon2|RUA RIO ICA, 1585, Franca, SP, Brasil": {
+    "lat": -20.5556211,
+    "lng": -47.4153653,
+    "street": "Rua Içá",
+    "housenumber": ""
+  },
+  "photon2|RUA MARIO MARTINS, 500, Franca, SP, Brasil": {
+    "lat": -20.4992016,
+    "lng": -47.4014459,
+    "street": "Rua Frei Agostinho Piedade",
+    "housenumber": "500"
+  },
+  "photon2|AVENIDA CARLOS ROBERTO HADDAD, 409, Franca, SP, Brasil": {
+    "lat": -20.5778679,
+    "lng": -47.3763425,
+    "street": "Avenida Carlos Roberto Haddad",
+    "housenumber": ""
+  },
+  "photon2|RUA COMANDANTE SALGADO, 1887, Franca, SP, Brasil": {
+    "lat": -20.5389591,
+    "lng": -47.4079718,
+    "street": "Rua Comandante Salgado",
+    "housenumber": ""
+  },
+  "photon2|AVENIDA ANTONIO LUIZ CAETANO, 2100, Franca, SP, Brasil": {
+    "lat": -20.5578648,
+    "lng": -47.3992398,
+    "street": "Avenida Antônio Luiz Caetano",
+    "housenumber": ""
+  },
+  "photon2|AVENIDA DOUTOR SEVERINO TOSTES MEIRELLES, 2400, Franca, SP, Brasil": {
+    "lat": -20.5532387,
+    "lng": -47.43531,
+    "street": "Avenida Severino Tostes Meirelles",
+    "housenumber": ""
+  },
+  "photon2|AVENIDA FLAVIO ROCHA - DR., 4731, Franca, SP, Brasil": {
+    "lat": -20.5033234,
+    "lng": -47.39907,
+    "street": "Avenida Doutor Flávio Rocha",
+    "housenumber": ""
+  },
+  "photon2|RUA CAMPOS SALLES, 1775, Franca, SP, Brasil": {
+    "lat": -21.187570254545456,
+    "lng": -47.80199067272727,
+    "street": "Rua Campos Salles",
+    "housenumber": "1775"
+  },
+  "photon2|RUA MATHEUS GARCIA ROBLES, 1466, Franca, SP, Brasil": {
+    "lat": -20.5119369,
+    "lng": -47.3878774,
+    "street": "Rua Matheus Garcia Robles",
+    "housenumber": ""
+  },
+  "photon2|RUA JOAO QUIRINO DE SOUZA, 992, Franca, SP, Brasil": {
+    "lat": -20.5466439,
+    "lng": -47.3955708,
+    "street": "Rua João Quirino Souza",
+    "housenumber": ""
+  },
+  "photon2|RUA OZORIO DE PAULA FERRO, 1600, Franca, SP, Brasil": null,
+  "photon2|RUA EFANDI SIMOES LIMA, 120, Franca, SP, Brasil": {
+    "lat": -20.4708855,
+    "lng": -47.4147981,
+    "street": "Rua Efandi Simões Silva",
+    "housenumber": ""
+  },
+  "photon2|RUA AGUA SANTA, 438, Franca, SP, Brasil": {
+    "lat": -20.5306516,
+    "lng": -47.4137734,
+    "street": "Rua Água Santa",
+    "housenumber": ""
+  },
+  "photon2|RUA EFANDI SIMOES LIMA, JARDIM PAINEIRAS, Franca, SP": {
+    "lat": -20.4708855,
+    "lng": -47.4147981,
+    "street": "Rua Efandi Simões Silva",
+    "housenumber": ""
+  },
+  "photon2|RUA OZORIO DE PAULA FERRO, JARDIM PORTINARI, Franca, SP": {
+    "lat": -20.4984975,
+    "lng": -47.4202598,
+    "street": "Rua Ozório Paula Ferro",
+    "housenumber": ""
+  },
+  "photon2|RUA MINAS GERAIS, 795, Franca, SP, Brasil": {
+    "lat": -20.5253928,
+    "lng": -47.3799689,
+    "street": "Rua Minas Gerais",
+    "housenumber": ""
+  },
+  "photon2|RUA JOAO FRANCISCO MURZI, 5641, Franca, SP, Brasil": null,
+  "photon2|RUA BELIZARIO JOSE DA SILVA, 894, Franca, SP, Brasil": null,
+  "photon2|RUA CLOVIS SCARABUCCI TEIXEIRA, 241, Franca, SP, Brasil": null,
+  "photon2|RUA JOAO FRANCISCO MURZI, JARDIM REDENTOR, Franca, SP": null,
+  "photon2|RUA ANA AYMOLA CHICARONI, 2009, Franca, SP, Brasil": null,
+  "photon2|RUA CLOVIS SCARABUCCI TEIXEIRA, POLO INDUSTRIAL ABILIO NOGUEIRA, Franca, SP": null,
+  "photon2|RUA ROMAO DE CAMPOS, 1781, Franca, SP, Brasil": null,
+  "photon2|RUA ANA AYMOLA CHICARONI, CENTRO, Franca, SP": null,
+  "photon2|AVENIDA JOSE GRANZOTTE- VEREADOR, 2584, Franca, SP, Brasil": null,
+  "photon2|RUA ROMAO DE CAMPOS, VILA SANTA RITA, Franca, SP": null,
+  "photon2|AVENIDA EMILIO PALUDETTO, 5840, Franca, SP, Brasil": null,
+  "photon2|RUA REYNALDO CHIOCA, 1150, Franca, SP, Brasil": null,
+  "photon2|AVENIDA JOSE GRANZOTTE- VEREADOR, 2560, Franca, SP, Brasil": null,
+  "photon2|RUA CEL ANTONIO B PINTO, 3871, Franca, SP, Brasil": null,
+  "photon2|RUA ELPIDIO BENEDITO PINTO, 560, Franca, SP, Brasil": null,
+  "photon2|RUA DELMIRA MARIA SILVEIRA RIBEIRO, 250, Franca, SP, Brasil": null,
+  "photon2|AVENIDA ELISA VERZOLA GOSUEN, 3574, Franca, SP, Brasil": null,
+  "photon2|RUA ELPIDIO BENEDITO PINTO, CHACARA SANTO ANTONIO, Franca, SP": null,
+  "photon2|RUA DELMIRA MARIA SILVEIRA RIBEIRO, PARQUE VICENTE LEPORACE I, Franca, SP": null,
+  "photon2|RUA JULIO HUNGARO, 3010, Franca, SP, Brasil": null,
+  "photon2|RUA EMILIO VIEIRA FRANCA, 190, Franca, SP, Brasil": null,
+  "photon2|RUA DOUTOR WASHINGTON LUIZ, 2835, Franca, SP, Brasil": null,
+  "photon2|RUA JULIO HUNGARO, DISTRITO INDUSTRIAL ANTONIO DELLA TORRE, Franca, SP": null,
+  "photon2|RUA JOAO URIAS PIMENTA, 4736, Franca, SP, Brasil": null,
+  "photon2|RUA JOAQUIM MENDES RIBEIRO MALTA, 2831, Franca, SP, Brasil": null,
+  "photon2|RUA APARECIDA DONIZETE CASSANTA, 5901, Franca, SP, Brasil": null,
+  "photon2|RUA JOAO URIAS PIMENTA, PARQUE FRANVILLE, Franca, SP": null,
+  "photon2|RUA JOAQUIM MENDES RIBEIRO MALTA, JARDIM CENTENARIO, Franca, SP": null,
+  "photon2|RUA APARECIDA DONIZETE CASSANTA, VILLA REAL, Franca, SP": null,
+  "photon2|RUA DAS MERCES, 900, Franca, SP, Brasil": null,
+  "photon2|RUA ALCIDES TOZZI, 558, Franca, SP, Brasil": null,
+  "photon2|RUA GABRIEL DE PAULA FARIA, 2010, Franca, SP, Brasil": null,
+  "photon2|RUA DAS MERCES, RESIDENCIAL PARAISO, Franca, SP": null,
+  "photon2|RUA ALCIDES TOZZI, JARDIM CALIFORNIA, Franca, SP": null,
+  "photon2|RUA GABRIEL DE PAULA FARIA, RESIDENCIAL ENGENHO QUEIMADO, Franca, SP": null,
+  "photon2|RUA ANTONIO VIEIRA DE OLIVEIRA - DR., 1225, Franca, SP, Brasil": null,
+  "photon2|RUA ARIAS DE ALMEIDA, 3020, Franca, SP, Brasil": null,
+  "photon2|RUA DAS ROSAS, 91, Franca, SP, Brasil": null,
+  "photon2|RUA ALFREDO OLIVIERI, 784, Franca, SP, Brasil": null,
+  "photon2|RUA LAFAIETE CORDEIRO SILVA, 2272, Franca, SP, Brasil": null,
+  "photon2|RUA DAS ROSAS, JARDIM FLORIDA, Franca, SP": null,
+  "photon2|RUA IRMAOS ANTUNES, 1011, Franca, SP, Brasil": null,
+  "photon2|RUA LAFAIETE CORDEIRO SILVA, JARDIM PLANALTO, Franca, SP": null,
+  "photon2|RUA RIO TROMBETAS, 1295, Franca, SP, Brasil": null,
+  "photon2|RUA FIORI DERMINIO, 1487, Franca, SP, Brasil": null,
+  "photon2|RUA LUIZ PIRES, 869, Franca, SP, Brasil": null,
+  "photon2|RUA RIO TROMBETAS, RESIDENCIAL AMAZONAS, Franca, SP": null,
+  "photon2|RUA FIORI DERMINIO, JARDIM AEROPORTO III, Franca, SP": null,
+  "photon2|AVENIDA NOE REZENDE, 4071, Franca, SP, Brasil": null,
+  "photon2|RUA REALINDO JACINTO MENDONCA, 4528, Franca, SP, Brasil": null,
+  "photon2|RUA VITORIO FERRARO, 140, Franca, SP, Brasil": null,
+  "photon2|RUA FORTALEZA, 1120, Franca, SP, Brasil": null,
+  "photon2|RUA MAJOR MENDONCA, 1643, Franca, SP, Brasil": null,
+  "photon2|RUA VITORIO FERRARO, PARQUE DAS ESMERALDAS, Franca, SP": null,
+  "photon2|RUA FORTALEZA, JD BRASILANDIA, Franca, SP": null,
+  "photon2|AVENIDA DOUTOR ABRAHAO BRICKMANN, 3035, Franca, SP, Brasil": null,
+  "photon2|RUA GERALDO GOMES DE SOUZA, 830, Franca, SP, Brasil": null,
+  "photon2|RUA OSWALDO GASPAR, 1295, Franca, SP, Brasil": null,
+  "photon2|RUA JOSE MARIA JACINTHO REBELO, 5431, Franca, SP, Brasil": null,
+  "photon2|RUA GERALDO GOMES DE SOUZA, PARQUE DO CASTELO, Franca, SP": null,
+  "photon2|RUA OSWALDO GASPAR, JARDIM SANTA LUCIA, Franca, SP": null,
+  "photon2|RUA ALMIRANTE BARROSO, 971, Franca, SP, Brasil": null,
+  "photon2|RUA CAMPOS SALLES, 2134, Franca, SP, Brasil": null,
+  "photon2|RUA TOMAZ GONZAGA, 1753, Franca, SP, Brasil": null,
+  "photon2|RUA ALMIRANTE BARROSO, JARDIM DERMINIO, Franca, SP": null,
+  "photon2|RUA VOLUNTARIOS DA FRANCA, 2290, Franca, SP, Brasil": null,
+  "photon2|RUA CAMPOS SALLES, 2159, Franca, SP, Brasil": null,
+  "photon2|AVENIDA JOSE DO NASCIMENTO VILHENA, 1645, Franca, SP, Brasil": null,
+  "photon2|RUA JOSE MANIEIRO, 1385, Franca, SP, Brasil": null,
+  "photon2|RUA ESTEVAM LEAO BOURROUL, 2302, Franca, SP, Brasil": null,
+  "photon2|AVENIDA JOSE DO NASCIMENTO VILHENA, JARDIM AEROPORTO II, Franca, SP": null,
+  "photon2|RUA JOSE MANIEIRO, CONJUNTO HABITACIONAL PARQUE VICENTE LEPORACE BIII, Franca, SP": null,
+  "photon2|RUA PAUL HARRIS, 1196, Franca, SP, Brasil": null,
+  "photon2|RUA RIO ACARAI, 1394, Franca, SP, Brasil": null,
+  "photon2|RUA CAMPOS SALLES, 1887, Franca, SP, Brasil": null,
+  "photon2|RUA PAUL HARRIS, BAIRO SANTO AGOSTINHO, Franca, SP": null,
+  "photon2|RUA RIO ACARAI, RESIDENCIAL AMAZONAS, Franca, SP": null,
+  "photon2|RUA ALFREDO TOSI, 1821, Franca, SP, Brasil": null,
+  "photon2|RUA DA LIBERDADE, 2017, Franca, SP, Brasil": null,
+  "photon2|RUA CAMPOS SALLES, 1373, Franca, SP, Brasil": null,
+  "photon2|RUA ALFREDO TOSI, NUCLEO AGRICOLA ALPHA, Franca, SP": null,
+  "photon2|RUA COUTO MAGALHAES, 2431, Franca, SP, Brasil": null,
+  "photon2|RUA FELISBINO DE LIMA, 1263, Franca, SP, Brasil": null,
+  "photon2|RUA JOSUE LEMOS, 4500, Franca, SP, Brasil": null,
+  "photon2|RUA CARMELINO CORREIA JUNIOR - PROF., 301, Franca, SP, Brasil": null,
+  "photon2|RUA JOAO FELICIANO, 1543, Franca, SP, Brasil": null,
+  "photon2|RUA JOSUE LEMOS, JARDIM PARATY, Franca, SP": null,
+  "photon2|RUA CARMELINO CORREIA JUNIOR - PROF., VILA CARRENHO, Franca, SP": null,
+  "photon2|AVENIDA CARLOS ROBERTO HADDAD, 597, Franca, SP, Brasil": null,
+  "photon2|RUA ANTONIO BERNARDES PINTO, 2588, Franca, SP, Brasil": null,
+  "photon2|RUA OSWALDO GASPAR, 1335, Franca, SP, Brasil": null,
+  "photon2|RUA MARECHAL CAXIAS, 2112, Franca, SP, Brasil": null,
+  "photon2|RUA COMENDADOR NASSIM MELLEM, 2087, Franca, SP, Brasil": null,
+  "photon2|AVENIDA SAO VICENTE, 4315, Franca, SP, Brasil": null,
+  "photon2|RUA ANTONIO ROSA, 2075, Franca, SP, Brasil": null,
+  "photon2|RUA GUANABARA, 2052, Franca, SP, Brasil": null,
+  "photon2|RUA ARGANTE BETARELLO, 147, Franca, SP, Brasil": null,
+  "photon2|RUA DO SOL, 971, Franca, SP, Brasil": null,
+  "photon2|RUA GUANABARA, JARDIM PIRATININGA II, Franca, SP": null,
+  "photon2|RUA OUVIDOR FREIRE, 599, Franca, SP, Brasil": null,
+  "photon2|RUA DO SOL, RESIDENCIAL PARAISO, Franca, SP": null,
+  "photon2|RUA ANTONIO LOUZADA, 3480, Franca, SP, Brasil": null,
+  "photon2|RUA ALEXANDRA BRANDAO RODRIGUES, 323, Franca, SP, Brasil": null,
+  "photon2|RUA JORGE ASTUN, 621, Franca, SP, Brasil": null,
+  "photon2|RUA MEXICO, 1356, Franca, SP, Brasil": null,
+  "photon2|RUA ALEXANDRA BRANDAO RODRIGUES, RECANTO ELIMAR, Franca, SP": null,
+  "photon2|RUA JORGE ASTUN, RESIDENCIAL PERES ELIAS, Franca, SP": null,
+  "photon2|RUA ANTONIO BERNARDES PINTO, 5225, Franca, SP, Brasil": null,
+  "photon2|RUA CARLOS ANTONIO PASQUINO, 2371, Franca, SP, Brasil": null,
+  "photon2|RUA ANGELO PRESOTTO - CAVALHEIRO, 164, Franca, SP, Brasil": null,
+  "photon2|RUA JUIZ DE FORA, 199, Franca, SP, Brasil": null,
+  "photon2|AVENIDA ELIAS MOTTA - MAJOR, 2028, Franca, SP, Brasil": null,
+  "photon2|RUA VICO FERRO, 160, Franca, SP, Brasil": null,
+  "photon2|RUA JUIZ DE FORA, CONJUNTO HABITACIONAL DONA YOLANDA COSTA E SILVA, Franca, SP": null,
+  "photon2|RUA LEONISIA GARCIA GRANZOTTE, 370, Franca, SP, Brasil": null,
+  "photon2|RUA ELIVELTON ANTONIO DE SOUZA, 4320, Franca, SP, Brasil": null,
+  "photon2|RUA VICO FERRO, RECANTO ELIMAR, Franca, SP": null,
+  "photon2|RUA LEONISIA GARCIA GRANZOTTE, RECANTO ELIMAR, Franca, SP": null,
+  "photon2|RUA BATATAIS, 342, Franca, SP, Brasil": null,
+  "photon2|AVENIDA SEVERINO MARCIO PEREIRA MEIRELLES - DR, 1581, Franca, SP, Brasil": null,
+  "photon2|RUA MADRE MARIA TEODORA VOIRON, 301, Franca, SP, Brasil": null,
+  "photon2|RUA ANTONIO URQUIZA MORATO FILHO, 5705, Franca, SP, Brasil": null,
+  "photon2|RUA NABI HABER, 596, Franca, SP, Brasil": null,
+  "photon2|RUA MADRE MARIA TEODORA VOIRON, VILA CHICO JULIO, Franca, SP": null,
+  "photon2|RUA CAMPOS SALLES, 1574, Franca, SP, Brasil": null,
+  "photon2|RUA JOAO BATISTA D'ELIA, 411, Franca, SP, Brasil": null,
+  "photon2|RUA FREI AGOSTINHO DE JESUS, 940, Franca, SP, Brasil": null,
+  "photon2|RUA DECIO ANDRADE DO NASCIMENTO, 1575, Franca, SP, Brasil": null,
+  "photon2|RUA JOAO BATISTA D'ELIA, PROLONGAMENTO JARDIM LIMA, Franca, SP": null,
+  "photon2|AVENIDA HUGO BETTARELLO, 3810, Franca, SP, Brasil": null,
+  "photon2|RUA DECIO ANDRADE DO NASCIMENTO, JARDIM JOAO LIPORONI, Franca, SP": null,
+  "photon2|AVENIDA ELISA VERZOLA GOSUEN, 3781, Franca, SP, Brasil": null,
+  "photon2|RUA DA JUSTICA, 600, Franca, SP, Brasil": null,
+  "photon2|RUA ORESTES FELIPPE, 1051, Franca, SP, Brasil": null,
+  "photon2|RUA MANOEL MESSIAS DA SILVA, 410, Franca, SP, Brasil": null,
+  "photon2|RUA DA JUSTICA, PARQUE DOS LIMA, Franca, SP": null,
+  "photon2|RUA DOUTOR AGNELO MORATO, 980, Franca, SP, Brasil": null,
+  "photon2|RUA ORESTES FELIPPE, VILA FORMOSA, Franca, SP": null,
+  "photon2|RUA ARNALDO DE VILHENA - VOL., 795, Franca, SP, Brasil": null,
+  "photon2|RUA ZEFERINO FERRAZ, 179, Franca, SP, Brasil": null,
+  "photon2|RUA PAULINO LIBONI, 760, Franca, SP, Brasil": null,
+  "photon2|RUA IFIGENIA MARIA DE OLIVEIRA, 4156, Franca, SP, Brasil": null,
+  "photon2|RUA EMILIA VIEIRA CALEIRO MOTA, 248, Franca, SP, Brasil": null,
+  "photon2|RUA PAULINO LIBONI, BAIRRO SAO JOAQUIM, Franca, SP": null,
+  "photon2|RUA IDALINA FERNANDES LEITE, 1989, Franca, SP, Brasil": null,
+  "photon2|RUA EMILIA VIEIRA CALEIRO MOTA, JARDIM AEROPORTO, Franca, SP": null,
+  "photon2|RUA HIPOLITO ANTONIO PINHEIRO, 4089, Franca, SP, Brasil": null,
+  "photon2|RUA IDALINA FERNANDES LEITE, PARQUE JOAO LEITE, Franca, SP": null,
+  "photon2|RUA MANOELINA PONTES CASTALDI, 3420, Franca, SP, Brasil": null,
+  "photon2|RUA DOUTOR JULIO CARDOSO, 1135, Franca, SP, Brasil": null,
+  "photon2|RUA PROFESSORA MARIA CONCEICAO TASSO, 137, Franca, SP, Brasil": null,
+  "photon2|RUA MANOELINA PONTES CASTALDI, RESIDENCIAL IRINEU ZANETTI, Franca, SP": null,
+  "photon2|RUA VOLUNTARIO JAIME DE AGUIAR BARBOSA, 1165, Franca, SP, Brasil": null,
+  "photon2|RUA PROFESSORA MARIA CONCEICAO TASSO, JARDIM SAO FRANCISCO, Franca, SP": null,
+  "photon2|RUA ROSA CANDELARIA OLER SOTO, 181, Franca, SP, Brasil": null,
+  "photon2|AVENIDA LISETE COELHO LOURENCO, 1735, Franca, SP, Brasil": null,
+  "photon2|AVENIDA LISETE COELHO LOURENCO, 3145, Franca, SP, Brasil": null,
+  "photon2|RUA MATHEUS GARCIA ROBLES, 1545, Franca, SP, Brasil": null,
+  "photon2|AVENIDA CARLOS ROBERTO HADDAD, 933, Franca, SP, Brasil": null,
+  "photon2|RUA CAMPOS SALLES, 1705, Franca, SP, Brasil": null,
+  "photon2|RUA JOAO ZANAZZI, 1948, Franca, SP, Brasil": null,
+  "photon2|RUA PRUDENTE DE MORAIS, 1874, Franca, SP, Brasil": null,
+  "photon2|RUA PADRES AGOSTINIANOS, 1275, Franca, SP, Brasil": null,
+  "photon2|RUA JOAO ZANAZZI, JARDIM LIBANO, Franca, SP": null,
+  "photon2|AVENIDA PEDRO CALANDRIA FERNANDES, 2670, Franca, SP, Brasil": null,
+  "photon2|RUA PADRES AGOSTINIANOS, SANTO AGOSTINHO, Franca, SP": null,
+  "photon2|RUA ANTONIO PIMENTA, 820, Franca, SP, Brasil": null,
+  "photon2|RUA DORVALINO REZENDE, 1657, Franca, SP, Brasil": null,
+  "photon2|RUA BENEDITO MENEZES, 580, Franca, SP, Brasil": null,
+  "photon2|RUA DORVALINO REZENDE, JARDIM ALVORADA, Franca, SP": null,
+  "photon2|RUA ANTONIO GIMENES MATEUS, 1310, Franca, SP, Brasil": null,
+  "photon2|RUA DOUTOR PLAUCIO ANGELO PRESOTTO, 2569, Franca, SP, Brasil": null,
+  "photon2|AVENIDA DOUTOR ANTONIO BARBOZA FILHO, 181, Franca, SP, Brasil": null,
+  "photon2|AVENIDA HUGO BETTARELLO, 3777, Franca, SP, Brasil": null,
+  "photon2|RUA CARLOS LEITE VIEIRA, 240, Franca, SP, Brasil": null,
+  "photon2|RUA JOSE OSMAR LEITE, 671, Franca, SP, Brasil": null,
+  "photon2|RUA ANA CAROLINA FERREIRA ARANTES, 5665, Franca, SP, Brasil": null,
+  "photon2|RUA CARLOS LEITE VIEIRA, RESIDENCIAL SAN DIEGO, Franca, SP": null,
+  "photon2|RUA JOSE OSMAR LEITE, RESIDENCIAL ITAPUA, Franca, SP": null,
+  "photon2|RUA HELVECIO SILVA ARAUJO, 480, Franca, SP, Brasil": null,
+  "photon2|RUA ANGELICA GOMES FALLEIROS, 3370, Franca, SP, Brasil": null,
+  "photon2|RUA CONCEBIDA BERANARDINA NOGUEIRA LIMA, 4590, Franca, SP, Brasil": null,
+  "photon2|RUA HELVECIO SILVA ARAUJO, PARQUE DO HORTO, Franca, SP": null,
+  "photon2|RUA CONCEBIDA BERANARDINA NOGUEIRA LIMA, VILLA SAO VICENTE, Franca, SP": null,
+  "photon2|RUA ANGELICA GOMES FALLEIROS, ESPLANADA PRIMO MENEGHETTI, Franca, SP": null,
+  "photon2|RUA JOAQUIM GONCALVES LEDO, 784, Franca, SP, Brasil": null,
+  "photon2|RUA JOSE NAVARRO GOMES, 5865, Franca, SP, Brasil": null,
+  "photon2|RUA JOSE REIS, 1161, Franca, SP, Brasil": null,
+  "photon2|AVENIDA DOUTOR ANTONIO BARBOZA FILHO, 1584, Franca, SP, Brasil": null,
+  "photon2|RUA JOSE NAVARRO GOMES, VILA REAL, Franca, SP": null,
+  "photon2|AVENIDA DOUTOR CHAFIC FACURY, 4405, Franca, SP, Brasil": null,
+  "photon2|RUA IRMA MORELLI, 361, Franca, SP, Brasil": null,
+  "photon2|RUA TRISTAO DE ALMEIDA, 4761, Franca, SP, Brasil": null,
+  "photon2|RUA ROBERTA DE SOUZA ASSIS, 3459, Franca, SP, Brasil": null,
+  "photon2|RUA IRMA MORELLI, RESIDENCIAL DORA MARIA, Franca, SP": null,
+  "photon2|RUA ROBERTA DE SOUZA ASSIS, RESIDENCIAL ZANETTI, Franca, SP": null,
+  "photon2|RODOVIA JOAO TRAFICANTE, 10, Franca, SP, Brasil": null,
+  "photon2|AVENIDA JOSE PIMENTA SOBRINHO, 300, Franca, SP, Brasil": null,
+  "photon2|RUA DOUTOR PLAUCIO ANGELO PRESOTTO, 2489, Franca, SP, Brasil": null,
+  "photon2|RODOVIA JOAO TRAFICANTE, JARDIM PALESTINA, Franca, SP": null,
+  "photon2|RUA DOUTOR CLEMENTE SEGUNDO PINHO, 1441, Franca, SP, Brasil": null,
+  "photon2|RUA LUIZ GONZAGA VIEIRA DE ANDRADE, 2910, Franca, SP, Brasil": null,
+  "photon2|ALAMEDA DAS FIGUEIRAS, 430, Franca, SP, Brasil": null,
+  "photon2|RUA DOUTOR CLEMENTE SEGUNDO PINHO, SANTO AGOSTINHO, Franca, SP": null,
+  "photon2|ALAMEDA DAS FIGUEIRAS, PARQUE DAS ARVORES, Franca, SP": null,
+  "photon2|RUA LUIZ GONZAGA VIEIRA DE ANDRADE, JARDIM PULICANO, Franca, SP": null,
+  "photon2|AVENIDA GABRIELA DE ALMEIDA PIRAJA, 205, Franca, SP, Brasil": null,
+  "photon2|RUA BENEDITO MERLINO, 921, Franca, SP, Brasil": null,
+  "photon2|RUA DOUTOR BRAULIO ANDRADE JUNQUEIRA, 3253, Franca, SP, Brasil": null,
+  "photon2|AVENIDA GABRIELA DE ALMEIDA PIRAJA, JARDIM AEROPORTO II, Franca, SP": null,
+  "photon2|AVENIDA PEDRO HENRIQUE CINTRA, 2360, Franca, SP, Brasil": null,
+  "photon2|RUA DOUTOR BRAULIO ANDRADE JUNQUEIRA, JARDIM INTEGRACAO, Franca, SP": null,
+  "photon2|RUA ANTONIO BERNARDES PINTO, 3992, Franca, SP, Brasil": null,
+  "photon2|RUA REYNALDO CHIOCA, 708, Franca, SP, Brasil": null,
+  "photon2|RUA CYRO EDUARDO ROSA FALEIROS, 1480, Franca, SP, Brasil": null,
+  "photon2|RUA DINOVAN VITORIANO, 6230, Franca, SP, Brasil": null,
+  "photon2|RUA CYRO EDUARDO ROSA FALEIROS, PROLONGAMENTO JARDIM AEROPORTO I, Franca, SP": null,
+  "photon2|RUA ARTHUR NOGUEIRA, 680, Franca, SP, Brasil": null,
+  "photon2|RUA DINOVAN VITORIANO, PARQUE DO HORTO, Franca, SP": null,
+  "photon2|AVENIDA MAGISTRADO RENATO SALLES DE ABREU, 922, Franca, SP, Brasil": null,
+  "photon2|RUA OSWALDO BORGES DE FREITAS, 2610, Franca, SP, Brasil": null,
+  "photon2|AVENIDA CARLOS ROBERTO HADDAD, 958, Franca, SP, Brasil": null,
+  "photon2|RUA OSWALDO BORGES DE FREITAS, JARDIM SAO LUIZ II, Franca, SP": null,
+  "photon2|AVENIDA MAGISTRADO RENATO SALLES DE ABREU, PROLONGAMENTO JARDIM AEROPORTO I, Franca, SP": null,
+  "photon2|RUA CORONEL JOAQUIM BARBOZA DE SALLES PINTO, 1570, Franca, SP, Brasil": null,
+  "photon2|RUA REYNALDO CHIOCA, 1200, Franca, SP, Brasil": null,
+  "photon2|AVENIDA VEREADOR JOSE GRANZOTTE, 2627, Franca, SP, Brasil": null,
+  "photon2|RUA CORONEL JOAQUIM BARBOZA DE SALLES PINTO, RESIDENCIAL MEIRELES, Franca, SP": null,
+  "photon2|AVENIDA ALBERTO PULICANO, 4645, Franca, SP, Brasil": null,
+  "photon2|RUA HIGINO PRIMON, 740, Franca, SP, Brasil": null,
+  "photon2|AVENIDA WILSON SABIO DE MELLO, 3994, Franca, SP, Brasil": null,
+  "photon2|AVENIDA ALBERTO PULICANO, DISTRITO INDUSTRIAL ANTONIO DELLA TORRE, Franca, SP": null,
+  "photon2|RUA HIGINO PRIMON, DISTRITO INDUSTRIAL ONOFRE JACOMETTI, Franca, SP": null,
+  "photon2|AVENIDA WILSON SABIO DE MELLO, 3980, Franca, SP, Brasil": null,
+  "photon2|AVENIDA MAGISTRADO RENATO SALLES ABREU, 714, Franca, SP, Brasil": null,
+  "photon2|AVENIDA JOSE GRANZOTTE- VEREADOR, 2627, Franca, SP, Brasil": null,
+  "photon2|RUA BENEDITO BARBOSA, 1200, Franca, SP, Brasil": null,
+  "photon2|AVENIDA MAGISTRADO RENATO SALLES ABREU, PROLONGAMENTO JARDIM AEROPORTO I, Franca, SP": null,
+  "photon2|AVENIDA CHAFIC FACURY - DR., 3760, Franca, SP, Brasil": null,
+  "photon2|RUA BENEDITO BARBOSA, JARDIM PAULISTANO, Franca, SP": null,
+  "photon2|AVENIDA DOUTOR ANTONIO BARBOZA FILHO, 1426, Franca, SP, Brasil": null,
+  "photon2|RUA MINAS GERAIS, 2035, Franca, SP, Brasil": null,
+  "photon2|RUA REYNALDO CHIOCA, 858, Franca, SP, Brasil": null,
+  "photon2|AVENIDA SAO VICENTE, 6221, Franca, SP, Brasil": null,
+  "photon2|AVENIDA MAGISTRADO RENATO SALLES DE ABREU, 1074, Franca, SP, Brasil": null,
+  "photon2|AVENIDA VEREADOR BERNARDINO PUCCI, 2081, Franca, SP, Brasil": null,
+  "photon2|AVENIDA ADHEMAR POLO FILHO, 2131, Franca, SP, Brasil": null,
+  "photon2|RUA NELSON JAPAULO, 2571, Franca, SP, Brasil": null,
+  "photon2|AVENIDA CARLOS ROBERTO HADDAD, 726, Franca, SP, Brasil": null,
+  "photon2|RUA DOUTOR MARREY JUNIOR, 2289, Franca, SP, Brasil": null,
+  "photon2|RUA JOAQUIM DE PAULA MARQUES, 1823, Franca, SP, Brasil": null,
+  "photon2|RUA EURIBIADES FLORENTINO MOTTA, 1145, Franca, SP, Brasil": null,
+  "photon2|AVENIDA LUIZ VASCONCELOS PELIZARO, 121, Franca, SP, Brasil": null,
+  "photon2|AVENIDA ANTONIO VIEIRA - PE, 501, Franca, SP, Brasil": null,
+  "photon2|RUA MARCOS EURIPEDES GOMES, 4273, Franca, SP, Brasil": null,
+  "photon2|RUA JOSE PEIXOTO, 1771, Franca, SP, Brasil": null,
+  "photon2|RUA ANTONIO RIBEIRO SILVA, 181, Franca, SP, Brasil": null,
+  "photon2|RUA MARCOS EURIPEDES GOMES, JARDIM SAMELLO V, Franca, SP": null,
+  "photon2|RUA JOSE PEIXOTO, JARDIM ALVORADA, Franca, SP": null,
+  "photon2|AVENIDA WILSON SABIO DE MELLO, 2730, Franca, SP, Brasil": null,
+  "photon2|AVENIDA WILSON SABIO DE MELLO, 2740, Franca, SP, Brasil": null,
+  "photon2|RUA EZIO PUCCI, 2951, Franca, SP, Brasil": null,
+  "photon2|RUA OLIVIO FENATTI, 149, Franca, SP, Brasil": null,
+  "photon2|RUA JONAS ALVES COSTA, 75, Franca, SP, Brasil": null,
+  "photon2|RUA EZIO PUCCI, DISTRITO INDUSTRIAL ANTONIO DELLA TORRE, Franca, SP": null,
+  "photon2|RUA OLIVIO FENATTI, DISTRITO INDUSTRIAL, Franca, SP": null,
+  "photon2|RUA JONAS ALVES COSTA, VILA DUQUE DE CAXIAS, Franca, SP": null,
+  "photon2|AVENIDA ANTONIO RODRIGUES NETTO, 1149, Franca, SP, Brasil": null,
+  "photon2|RUA BRODOSQUI, 571, Franca, SP, Brasil": null,
+  "photon2|RUA CEZAR SIMOES, 2973, Franca, SP, Brasil": null,
+  "photon2|RUA ELOY FRANCISCO MANTOVANI, 172, Franca, SP, Brasil": null,
+  "photon2|RUA BRODOSQUI, JARDIM FRANCANO, Franca, SP": null,
+  "photon2|RUA JOVIANO ALBANO CARVALHO SARDINHA, 4216, Franca, SP, Brasil": null,
+  "photon2|RUA CEZAR SIMOES, CHACARA SANTO ANTONIO, Franca, SP": null,
+  "photon2|RUA IRENIO GRECCO, 3770, Franca, SP, Brasil": null,
+  "photon2|RUA WELTON DE ARAUJO CINTRA, 922, Franca, SP, Brasil": null,
+  "photon2|RUA ALLAN KARDEC, 789, Franca, SP, Brasil": null,
+  "photon2|RUA LUIZ ALVES FERREIRA, 1111, Franca, SP, Brasil": null,
+  "photon2|RUA WELTON DE ARAUJO CINTRA, VILA SAO SEBASTIAO, Franca, SP": null,
+  "photon2|RUA ALCEU DE AMOROSO LIMA, 1600, Franca, SP, Brasil": null,
+  "photon2|RUA LUIZ ALVES FERREIRA, CITY PETROPOLIS, Franca, SP": null,
+  "photon2|RUA ALCEU DE AMOROSO LIMA, JARDIM AEROPORTO II, Franca, SP": null,
+  "photon2|RUA AFONSO BORGES DE FREITAS, 640, Franca, SP, Brasil": null,
+  "photon2|AVENIDA LUIZ VASCONCELOS PELIZARO, 101, Franca, SP, Brasil": null,
+  "photon2|RUA ANIZ NASSIF, 2385, Franca, SP, Brasil": null,
+  "photon2|RUA AFONSO BORGES DE FREITAS, JARDIM ADELINHA, Franca, SP": null,
+  "photon2|RUA CORONEL GERALDO MONTEIRO PAES LEME, 307, Franca, SP, Brasil": null,
+  "photon2|RUA JOSE GARCIA BARBOSA, 1820, Franca, SP, Brasil": null,
+  "photon2|RUA ALBERTO SCHIRATO, 1040, Franca, SP, Brasil": null,
+  "photon2|RUA JOSE GARCIA BARBOSA, JARDIM LUIZA, Franca, SP": null,
+  "photon2|RUA CORONEL GERALDO MONTEIRO PAES LEME, JARDIM LUIZA II, Franca, SP": null,
+  "photon2|AVENIDA HUGO BETTARELLO, 3760, Franca, SP, Brasil": null,
+  "photon2|RUA CLARAVAL, 385, Franca, SP, Brasil": null,
+  "photon2|RUA ANTONIO MESQUITA DE OLIVEIRA, 144, Franca, SP, Brasil": null,
+  "photon2|RUA THEREZA BAPTISTA AMARAL MARSON, 3387, Franca, SP, Brasil": null,
+  "photon2|RUA PRINCESA IZABEL, 701, Franca, SP, Brasil": null,
+  "photon2|RUA CLARAVAL, JARDIM FRANCANO, Franca, SP": null,
+  "photon2|RUA THEREZA BAPTISTA AMARAL MARSON, JARDIM LUIZA II, Franca, SP": null,
+  "photon2|RUA MAJOR MENDONCA, 1914, Franca, SP, Brasil": null,
+  "photon2|RUA PRINCESA IZABEL, JARDIM DERMINIO, Franca, SP": null,
+  "photon2|RUA ARTHUR FRANCHINI, 534, Franca, SP, Brasil": null,
+  "photon2|RUA MAJOR URIAS ANTONIO NASCIMENTO, 1105, Franca, SP, Brasil": null,
+  "photon2|AVENIDA MAJOR ELIAS MOTTA, 2040, Franca, SP, Brasil": null,
+  "photon2|RUA CYRO EDUARDO ROSA FALEIROS - DR., 691, Franca, SP, Brasil": null,
+  "photon2|RUA BENEVIDES BARBOSA, 2660, Franca, SP, Brasil": null,
+  "photon2|RUA ANTONIO MODENEZI, 1549, Franca, SP, Brasil": null,
+  "photon2|RUA CYRO EDUARDO ROSA FALEIROS - DR., PROL JARDIM AEROPORTO I, Franca, SP": null,
+  "photon2|RUA BENEVIDES BARBOSA, RESIDENCIAL PALERMO, Franca, SP": null,
+  "photon2|AVENIDA ELISA VERZOLA GOSUEN, 2790, Franca, SP, Brasil": null,
+  "photon2|RUA BENEDITA GABRIELA BARBOSA IGNEZ, 100, Franca, SP, Brasil": null,
+  "photon2|AVENIDA LEILA SCARABUCCI GUIMARAES, 2920, Franca, SP, Brasil": null,
+  "photon2|RUA CLAUDIO SILVEIRA, 934, Franca, SP, Brasil": null,
+  "photon2|RUA BENEDITA GABRIELA BARBOSA IGNEZ, PARQUE DAS ESMERALDAS, Franca, SP": null,
+  "photon2|AVENIDA LEILA SCARABUCCI GUIMARAES, JARDIM PALMA, Franca, SP": null,
+  "photon2|RUA CLAUDIO SILVEIRA, VILA SAO SEBASTIAO, Franca, SP": null,
+  "photon2|RUA SACRAMENTO, 765, Franca, SP, Brasil": null,
+  "photon2|RUA BRUNO CESAR PRADO NOGUEIRA, 401, Franca, SP, Brasil": null,
+  "photon2|AVENIDA CARLOS ROBERTO HADDAD, 558, Franca, SP, Brasil": null,
+  "photon2|RUA SACRAMENTO, JARDIM ROSELANDIA, Franca, SP": null,
+  "photon2|RUA BRUNO CESAR PRADO NOGUEIRA, POLO INDUSTRIAL ABILIO NOGUEIRA, Franca, SP": null,
+  "photon2|AVENIDA MINISTRO RUI BARBOSA, 1885, Franca, SP, Brasil": null,
+  "photon2|RUA REYNALDO CHIOCA, 1040, Franca, SP, Brasil": null,
+  "photon2|RUA CYRO EDUARDO ROSA FALEIROS, 619, Franca, SP, Brasil": null,
+  "photon2|RUA VITORIO FERRARO, 100, Franca, SP, Brasil": null,
+  "photon2|RUA ANA CUSTODIO PERISSE, 1140, Franca, SP, Brasil": null,
+  "photon2|RUA VITORIO FERRARO, PQ DAS ESMERALDAS, Franca, SP": null,
+  "photon2|AVENIDA DOUTOR WILLIAM AZZUZ, 250, Franca, SP, Brasil": null,
+  "photon2|RUA BARAO SANTO ANGELO, 569, Franca, SP, Brasil": null,
+  "photon2|RUA SALIM EMER, 1051, Franca, SP, Brasil": null,
+  "photon2|RUA DIOGO RODRIGUES GARCIA, 1300, Franca, SP, Brasil": null,
+  "photon2|RUA BARAO SANTO ANGELO, VILA SANTA TEREZINHA, Franca, SP": null,
+  "photon2|RUA DIOGO RODRIGUES GARCIA, JARDIM PALMA, Franca, SP": null,
+  "photon2|RUA SALIM EMER, SAO JOAQUIM, Franca, SP": null,
+  "photon2|RUA ANTONIO COVAS, 1110, Franca, SP, Brasil": null,
+  "photon2|RUA FERNANDO BEGHELLI, 961, Franca, SP, Brasil": null,
+  "photon2|RUA HERCILIO BATISTA DE AVELAR, 938, Franca, SP, Brasil": null,
+  "photon2|RUA NORBERTO BASSALO, 990, Franca, SP, Brasil": null,
+  "photon2|RUA HERCILIO BATISTA DE AVELAR, PROLONGAMENTO JARDIM LIMA, Franca, SP": null,
+  "photon2|RUA FERNANDO BEGHELLI, VILA SANTO ANTONIO, Franca, SP": null,
+  "photon2|RUA NORBERTO BASSALO, PARQUE VICENTE LEPORACE I, Franca, SP": null,
+  "photon2|RUA ORCALINA DOS SANTOS, 5797, Franca, SP, Brasil": null,
+  "photon2|RUA ALFONSO SANCHES SIMON, 741, Franca, SP, Brasil": null,
+  "photon2|RUA ALICE SOARES DE OLIVEIRA, 1921, Franca, SP, Brasil": null,
+  "photon2|RUA ALFONSO SANCHES SIMON, RECANTO ELIMAR II, Franca, SP": null,
+  "photon2|RUA ORCALINA DOS SANTOS, JARDIM PARATY, Franca, SP": null,
+  "photon2|RUA ALICE SOARES DE OLIVEIRA, JARDIM DO EDEN, Franca, SP": null,
+  "photon2|RUA PROFESSORA ANALIA ALVES TEIXEIRA, 2966, Franca, SP, Brasil": null,
+  "photon2|AVENIDA JOSE DA SILVA, 3105, Franca, SP, Brasil": null,
+  "photon2|AVENIDA ALBERTO PULICANO, 3731, Franca, SP, Brasil": null,
+  "photon2|RUA MARIA GARCIA MOLINA, 340, Franca, SP, Brasil": null,
+  "photon2|RUA PROFESSORA ANALIA ALVES TEIXEIRA, JARDIM TROPICAL, Franca, SP": null,
+  "photon2|RUA JOSE DEOCLECIANO RIBEIRO, 4680, Franca, SP, Brasil": null,
+  "photon2|RUA EDUARDO AZZUZ, 1255, Franca, SP, Brasil": null,
+  "photon2|RUA MARIA GARCIA MOLINA, RECANTO ELIMAR, Franca, SP": null,
+  "photon2|RUA JOSE DEOCLECIANO RIBEIRO, JARDIM NOEMIA, Franca, SP": null,
+  "photon2|RUA EDUARDO AZZUZ, JARDIM DO EDEN, Franca, SP": null,
+  "photon2|RUA DOS BEM-TE-VIS, 4145, Franca, SP, Brasil": null,
+  "photon2|RUA CONCEICAO DE SOUZA BARBOSA, 260, Franca, SP, Brasil": null,
+  "photon2|RUA CRISTINA TAVEIRA DE FREITAS, 6470, Franca, SP, Brasil": null,
+  "photon2|AVENIDA ARTHUR DA COSTA E SILVA, 5938, Franca, SP, Brasil": null,
+  "photon2|RUA CONCEICAO DE SOUZA BARBOSA, JARDIM ZELINDA, Franca, SP": null,
+  "photon2|AVENIDA JOAO GONCALVES, 1443, Franca, SP, Brasil": null,
+  "photon2|RUA CRISTINA TAVEIRA DE FREITAS, RESIDENCIAL ANA DOROTHEA, Franca, SP": null,
+  "photon2|RUA CEARA, 1190, Franca, SP, Brasil": null,
+  "photon2|AVENIDA HUGO BETTARELLO, 3707, Franca, SP, Brasil": null,
+  "photon2|AVENIDA ELISA VERZOLA GOSUEN, 3620, Franca, SP, Brasil": null,
+  "photon2|RUA CEARA, JARDIM PIRATININGA II, Franca, SP": null,
+  "photon2|AVENIDA HUGO BETTARELLO, 3903, Franca, SP, Brasil": null,
+  "photon2|AVENIDA HUGO BETTARELLO, 3899, Franca, SP, Brasil": null,
+  "photon2|AVENIDA DOUTOR SEVERINO MARCIO PEREIRA MEIRELLES, 2275, Franca, SP, Brasil": null,
+  "photon2|RUA CAVALHEIRO PETRAGLIA, 89, Franca, SP, Brasil": null,
+  "photon2|AVENIDA ELIAS ABRAO, 451, Franca, SP, Brasil": null,
+  "photon2|RUA HEDD LAMAR RIBEIRO, 2161, Franca, SP, Brasil": null,
+  "photon2|RUA REYNALDO CHIOCA, 1520, Franca, SP, Brasil": null,
+  "photon2|AVENIDA ELIAS ABRAO, SAO JOAQUIM, Franca, SP": null,
+  "photon2|RUA HEDD LAMAR RIBEIRO, RESIDENCIAL SAN DIEGO, Franca, SP": null,
+  "photon2|AVENIDA ELISA VERZOLA GOSUEN, 3347, Franca, SP, Brasil": null,
+  "photon2|RUA REYNALDO CHIOCA, 660, Franca, SP, Brasil": null,
+  "photon2|AVENIDA ALCINO TEIXEIRA SILVA, 1041, Franca, SP, Brasil": null,
+  "photon2|RUA JOAQUIM POUSA ARAUJO, 2755, Franca, SP, Brasil": null,
+  "photon2|AVENIDA MARGINAL, 2500, Franca, SP, Brasil": null,
+  "photon2|RUA ANTONIO TORRES PENEDO, 640, Franca, SP, Brasil": null,
+  "photon2|RUA JOAQUIM POUSA ARAUJO, PROLONGAMENTO VILA SANTA CRUZ, Franca, SP": null,
+  "photon2|RUA JOSE ABRAO DA SILVA, 2340, Franca, SP, Brasil": null,
+  "photon2|RUA JOSE MARIA JACINTHO REBELO, 5151, Franca, SP, Brasil": null,
+  "photon2|RUA VEREADOR JOSE GRANZOTTE, JARDIM PIRATININGA II, Franca, SP": null,
+  "photon2|AVENIDA CESAR MARTINS PIRAJA, 1521, Franca, SP, Brasil": null,
+  "photon2|AVENIDA ELIZA VERZOLA GOZUEN, 2635, Franca, SP, Brasil": null,
+  "photon2|AVENIDA CESAR MARTINS PIRAJA, JARDIM AEROPORTO III, Franca, SP": null,
+  "photon2|AVENIDA EMILIO PALUDETTO, 5540, Franca, SP, Brasil": null,
+  "photon2|RUA ELY JARBAS CINTRA, 1540, Franca, SP, Brasil": null,
+  "photon2|AVENIDA PEDRO CALANDRIA FERNANDES, 2751, Franca, SP, Brasil": null,
+  "photon2|AVENIDA EUCLIDES VIEIRA COELHO, 3390, Franca, SP, Brasil": null,
+  "photon2|RUA ELY JARBAS CINTRA, JARDIM DO EDEN, Franca, SP": null,
+  "photon2|AVENIDA SAO VICENTE, 4671, Franca, SP, Brasil": null,
+  "photon2|AVENIDA WANDERLEY SILVEIRA, 4351, Franca, SP, Brasil": null,
+  "photon2|RUA MARREY JUNIOR ---- DR., 2255, Franca, SP, Brasil": null,
+  "photon2|AVENIDA WILSON SABIO DE MELLO, 4460, Franca, SP, Brasil": null,
+  "photon2|AVENIDA WANDERLEY SILVEIRA, JARDIM PAINEIRA, Franca, SP": null,
+  "photon2|RUA ALFREDO CASALE, 1611, Franca, SP, Brasil": null,
+  "photon2|RUA AMELIA CORTEZ VALERINI, 1040, Franca, SP, Brasil": null,
+  "photon2|RUA SILAINE MACHADO SIMON SANCHES, 3306, Franca, SP, Brasil": null,
+  "photon2|RUA ALFREDO CASALE, VILA REZENDE, Franca, SP": null,
+  "photon2|RUA SILAINE MACHADO SIMON SANCHES, RESIDENCIAL IRINEU ZANETTI, Franca, SP": null,
+  "photon2|RUA AMELIA CORTEZ VALERINI, PROLONGAMENTO RECANTO ELIMAR, Franca, SP": null,
+  "photon2|RUA DOS JAMBOLOES, 4648, Franca, SP, Brasil": null,
+  "photon2|RUA COMANDANTE SALGADO, 1475, Franca, SP, Brasil": null,
+  "photon2|RUA ALZIRA DE CASTRO OLIVEIRA, 5125, Franca, SP, Brasil": null,
+  "photon2|RUA DOS JAMBOLOES, PARQUE DOS PINHAIS, Franca, SP": null,
+  "photon2|RUA COMANDANTE SALGADO, CENTRO, Franca, SP": null,
+  "photon2|RUA ALZIRA DE CASTRO OLIVEIRA, RESIDENCIAL SAO JERONIMO, Franca, SP": null,
+  "photon2|RUA JOSE PEREIRA LIMA, 1781, Franca, SP, Brasil": null,
+  "photon2|RUA ANTONIO PEDIGONI, 1271, Franca, SP, Brasil": null,
+  "photon2|RUA JORGE ASTUN, 311, Franca, SP, Brasil": null,
+  "photon2|RUA MARIA AMELIA JUNQUEIRA, 4095, Franca, SP, Brasil": null,
+  "photon2|RUA BELEM, 1231, Franca, SP, Brasil": null,
+  "photon2|RUA FRANCISCO CANDIDO ALVES - DR., 1171, Franca, SP, Brasil": null,
+  "photon2|RUA MARIA AMELIA JUNQUEIRA, RESIDENCIAL QUINTA D OESTE, Franca, SP": null,
+  "photon2|RUA FRANCISCO CANDIDO ALVES - DR., VILA ANTONIO DOS SANTOS, Franca, SP": null,
+  "photon2|RUA BENEDITO BERNARDES DA SILVA, 2088, Franca, SP, Brasil": null,
+  "photon2|RUA ORLANDA PENHA DA SILVA, 2181, Franca, SP, Brasil": null,
+  "photon2|RUA BENEDITO BERNARDES DA SILVA, JARDIM VENEZA, Franca, SP": null,
+  "photon2|RUA CECIM MIGUEL - DR, 2650, Franca, SP, Brasil": null,
+  "photon2|RUA ORLANDA PENHA DA SILVA, RESIDENCIAL SAN DIEGO, Franca, SP": null,
+  "photon2|AVENIDA ELIAS ABRAO, 1211, Franca, SP, Brasil": null,
+  "photon2|RUA CECIM MIGUEL - DR, PARQUE MOEMA, Franca, SP": null,
+  "photon2|RUA AVELINO ALGARTE BANHOS, 1182, Franca, SP, Brasil": null,
+  "photon2|AVENIDA JOSE ARIOVALDO MAMBRINI, 2175, Franca, SP, Brasil": null,
+  "photon2|RUA MANIF ELIAS PEDRO, 3224, Franca, SP, Brasil": null,
+  "photon2|RUA AVELINO ALGARTE BANHOS, JARDIM DO EDEN, Franca, SP": null,
+  "photon2|AVENIDA JOSE ARIOVALDO MAMBRINI, RESIDENCIAL PALERMO, Franca, SP": null,
+  "photon2|RUA PIAUI, 1921, Franca, SP, Brasil": null,
+  "photon2|RUA ANTONIO ALVES TAVEIRA, 1955, Franca, SP, Brasil": null,
+  "photon2|PRACA DAVID EWBANK, 1890, Franca, SP, Brasil": null,
+  "photon2|RUA PIAUI, PROL VILA APARECIDA, Franca, SP": null,
+  "photon2|RUA LUIS FABIANO MURARI, 4100, Franca, SP, Brasil": null,
+  "photon2|RUA JOSE FERREIRA, 2700, Franca, SP, Brasil": null,
+  "photon2|PRACA DAVID EWBANK, CENTRO, Franca, SP": null,
+  "photon2|RUA LUIS FABIANO MURARI, PARQUE FREMONT, Franca, SP": null,
+  "photon2|RUA ANGELICA GOMES FALLEIROS, 3590, Franca, SP, Brasil": null,
+  "photon2|RUA HOMERO BARBOSA SANDOVAL, 2260, Franca, SP, Brasil": null,
+  "photon2|RUA NICOLA ARCHETTI, 1105, Franca, SP, Brasil": null,
+  "photon2|RUA HOMERO BARBOSA SANDOVAL, PARQUE DOUTOR CARRAO, Franca, SP": null,
+  "photon2|RUA JOAO MARTINS DIAS, 5021, Franca, SP, Brasil": null,
+  "photon2|RUA GERALDO BOMBICINO, 2650, Franca, SP, Brasil": null,
+  "photon2|RUA MOACIR FANAN, 6310, Franca, SP, Brasil": null,
+  "photon2|RUA JOAO MARTINS DIAS, RESIDENCIAL NOSSO LAR, Franca, SP": null,
+  "photon2|RUA GERALDO BOMBICINO, VILA EUROPA, Franca, SP": null,
+  "photon2|AVENIDA RICARTE SOARES SILVA, 1060, Franca, SP, Brasil": null,
+  "photon2|RUA MOACIR FANAN, RESIDENCIAL DOURADO, Franca, SP": null,
+  "photon2|AVENIDA RICARTE SOARES SILVA, 1331, Franca, SP, Brasil": null,
+  "photon2|AVENIDA DOUTOR ABRAHAO BRICKMANN - LADO PAR, 2595, Franca, SP, Brasil": null,
+  "photon2|AVENIDA EMILIO PALUDETTO, 6240, Franca, SP, Brasil": null,
+  "photon2|RUA FERNANDO DA SILVA COSTA, 102, Franca, SP, Brasil": null,
+  "photon2|RUA MAMEDE SILVA, 2941, Franca, SP, Brasil": null,
+  "photon2|AVENIDA ANTONIO RODRIGUES NETTO, 1060, Franca, SP, Brasil": null,
+  "photon2|RUA FERNANDO DA SILVA COSTA, PARQUE DA ESMERALDAS, Franca, SP": null,
+  "photon2|RUA MAMEDE SILVA, JARDIM TROPICAL, Franca, SP": null,
+  "photon2|RUA JOSE MARIA JACINTHO REBELO, 6181, Franca, SP, Brasil": null,
+  "photon2|RUA GENERAL BERTHOLDO KLINGER, 5270, Franca, SP, Brasil": null,
+  "photon2|RUA DOS GUARANIS, 982, Franca, SP, Brasil": null,
+  "photon2|RUA ARTHUR FRANCHINI, 1693, Franca, SP, Brasil": null,
+  "photon2|AVENIDA CESAR MARTINS PIRAJA, 1619, Franca, SP, Brasil": null,
+  "photon2|AVENIDA MAGISTRADO RENATO SALLES DE ABREU, 1420, Franca, SP, Brasil": null,
+  "photon2|RUA DOS GUARANIS, JARDIM MARTINS, Franca, SP": null,
+  "photon2|AVENIDA BRASIL, 3180, Franca, SP, Brasil": null,
+  "photon2|RUA AGUA SANTA, 416, Franca, SP, Brasil": null,
+  "photon2|RUA MAJOR MOURA MATTOS, 1261, Franca, SP, Brasil": null,
+  "photon2|RUA THOMAZ GONZAGA, 2166, Franca, SP, Brasil": null,
+  "photon2|AVENIDA DOUTOR HELIO PALERMO, 6740, Franca, SP, Brasil": null,
+  "photon2|AVENIDA DOUTOR ANTONIO BARBOZA FILHO, 111, Franca, SP, Brasil": null,
+  "photon2|RUA MINAS GERAIS, 794, Franca, SP, Brasil": null,
+  "photon2|RUA ANESIO BASILIO SANTOS, 2000, Franca, SP, Brasil": null,
+  "photon2|RUA PROFESSORA SUZANA RIBEIRO SANDOVAL, 537, Franca, SP, Brasil": null,
+  "photon2|AVENIDA ELISA VERZOLA GOSUEN, 2614, Franca, SP, Brasil": null,
+  "photon2|RUA ANESIO BASILIO SANTOS, JARDIM DAS PALMEIRAS, Franca, SP": null,
+  "photon2|RUA JOANITA ALVES CARDOSO DE TOLEDO, 170, Franca, SP, Brasil": null,
+  "photon2|RUA CAVALHEIRO ANGELO PRESOTTO, 327, Franca, SP, Brasil": null,
+  "photon2|AVENIDA ZIRCONIA, 6100, Franca, SP, Brasil": {
+    "lat": -20.5399226,
+    "lng": -47.3541683,
+    "street": "Avenida Zircônia",
+    "housenumber": ""
+  },
+  "photon2|AVENIDA APPARECIDA SILVA MATTHES, 600, Franca, SP, Brasil": {
+    "lat": -20.5091173,
+    "lng": -47.4210768,
+    "street": "Avenida Aparecida Silva Matthes",
+    "housenumber": ""
+  },
+  "photon2|RUA JULIO TELLINI, 1361, Franca, SP, Brasil": {
+    "lat": -20.522632,
+    "lng": -47.3910592,
+    "street": "Rua Júlio Tellini",
+    "housenumber": ""
+  },
+  "photon2|AVENIDA APPARECIDA SILVA MATTHES, JARDIM TROPICAL II, Franca, SP": {
+    "lat": -20.5091173,
+    "lng": -47.4210768,
+    "street": "Avenida Aparecida Silva Matthes",
+    "housenumber": ""
+  },
+  "photon2|RUA JOSE OSMAR LEITE, 581, Franca, SP, Brasil": {
+    "lat": -20.5434512,
+    "lng": -47.4301313,
+    "street": "Rua José Osmar Leite",
+    "housenumber": ""
+  },
+  "photon2|RUA VITORIO FERRARO, 231, Franca, SP, Brasil": {
+    "lat": -20.5433575,
+    "lng": -47.4507522,
+    "street": "Rua Vitório Ferrari",
+    "housenumber": ""
+  },
+  "photon2|RUA NADIMO BACHUR, 940, Franca, SP, Brasil": {
+    "lat": -20.5522628,
+    "lng": -47.4414223,
+    "street": "Rua Nádimo Bachur",
+    "housenumber": ""
+  },
+  "photon2|AVENIDA FRANCISCO DELFINO DOS SANTOS, 520, Franca, SP, Brasil": {
+    "lat": -20.5218257,
+    "lng": -47.3575857,
+    "street": "Avenida Francisco Delfino Santos",
+    "housenumber": ""
+  },
+  "photon2|AVENIDA SAO FRANCISCO DE ASSIS, 1001, Franca, SP, Brasil": {
+    "lat": -20.4826963,
+    "lng": -47.4003842,
+    "street": "Avenida São Francisco de Assis",
+    "housenumber": ""
+  },
+  "photon2|RUA ADELINO SIMOES, 260, Franca, SP, Brasil": {
+    "lat": -20.5399677,
+    "lng": -47.4639266,
+    "street": "Rua Adelino Simões",
+    "housenumber": ""
+  },
+  "photon2|RUA ALCIDES MARQUES AURELIO, 110, Franca, SP, Brasil": {
+    "lat": -20.5152085,
+    "lng": -47.3510621,
+    "street": "Rua Alcides Marquês Aurélio",
+    "housenumber": ""
+  },
+  "photon2|RUA JOAQUIM DE PAULA MARQUES FONTOURA, 591, Franca, SP, Brasil": {
+    "lat": -20.5220613,
+    "lng": -47.3840721,
+    "street": "Rua Joaquim Paula Marquês Fontoura",
+    "housenumber": ""
+  },
+  "photon2|AVENIDA DOS SAPATEIROS, 1911, Franca, SP, Brasil": null,
+  "photon2|RUA MANOELINA PONTES CASTALDI, 3209, Franca, SP, Brasil": {
+    "lat": -20.5689718,
+    "lng": -47.3492915,
+    "street": "Rua Manoelina Pontes Castaldi",
+    "housenumber": ""
+  },
+  "photon2|RUA SEBASTIAO APARECIDO DA SILVA, 3174, Franca, SP, Brasil": {
+    "lat": -20.5463152,
+    "lng": -47.3748632,
+    "street": "Rua Sebastião Antônio Silva",
+    "housenumber": ""
+  },
+  "photon2|RUA BENEDITO BARBOSA, 230, Franca, SP, Brasil": {
+    "lat": -20.5266778,
+    "lng": -47.3533196,
+    "street": "Rua Benedito Barbosa",
+    "housenumber": ""
+  },
+  "photon2|RUA ROSA CANDELARIA OLER SOTO, 949, Franca, SP, Brasil": {
+    "lat": -20.55921,
+    "lng": -47.4016115,
+    "street": "Rua Rosa Candelária Oler Soto",
+    "housenumber": ""
+  },
+  "photon2|RUA SANTA CATARINA, 1685, Franca, SP, Brasil": null,
+  "photon2|RUA AVELINO ALGARTE BANHOS, 1081, Franca, SP, Brasil": null,
+  "photon2|RUA ANTONIO JOSE CANO VERGARA, 3055, Franca, SP, Brasil": null,
+  "photon2|RUA SANTA CATARINA, JARDIM BETHANIA, Franca, SP": null,
+  "photon2|RUA ANTONIO TORRES PENEDO, 850, Franca, SP, Brasil": null,
+  "photon2|AVENIDA MAGISTRADO RENATO SALLES DE ABREU, 558, Franca, SP, Brasil": null,
+  "photon2|RUA JOSE ANTONIO DOS SANTOS, 5721, Franca, SP, Brasil": null,
+  "photon2|AVENIDA ANTONIO RODRIGUES NETTO, 1147, Franca, SP, Brasil": null,
+  "photon2|RUA CUBA, 1180, Franca, SP, Brasil": null,
+  "photon2|RUA VENEZUELA, 1490, Franca, SP, Brasil": null,
+  "photon2|RUA JOAO MORITZ RUGENDAS, 651, Franca, SP, Brasil": null,
+  "photon2|RUA ANA DAMASCENO DE PADUA, 4860, Franca, SP, Brasil": null,
+  "photon2|RUA VENEZUELA, JARDIM CONSOLACAO, Franca, SP": null,
+  "photon2|RUA JOAO MORITZ RUGENDAS, PARQUE RESIDENCIAL NOVA FRANCA, Franca, SP": null,
+  "photon2|RUA ANA DAMASCENO DE PADUA, JARDIM NOEMIA, Franca, SP": null,
+  "photon2|RUA MARTIN LUTHER KING, 1597, Franca, SP, Brasil": null,
+  "photon2|RUA IRENIO GRECCO, 3210, Franca, SP, Brasil": null,
+  "photon2|RUA CARLOS EDUARDO PONCE, 1005, Franca, SP, Brasil": null,
+  "photon2|RUA MOACYR FALEIROS, 5870, Franca, SP, Brasil": null,
+  "photon2|AVENIDA LISETE COELHO LOURENCO, 1745, Franca, SP, Brasil": null,
+  "photon2|RUA CARLOS EDUARDO PONCE, JARDIM SANTA LUCIA, Franca, SP": null,
+  "photon2|RUA MOACYR FALEIROS, PROLONGAMENTO RESIDENCIAL ANA DOROTHEA, Franca, SP": null,
+  "photon2|RUA ELIAS SAMPAIO DA SILVA, 2060, Franca, SP, Brasil": null,
+  "photon2|AVENIDA MAGISTRADO RENATO SALLES DE ABREU, 2360, Franca, SP, Brasil": null,
+  "photon2|AVENIDA ELISA VERZOLA GOSUEN, 3641, Franca, SP, Brasil": null,
+  "photon2|RUA ELIAS SAMPAIO DA SILVA, POLO INDUSTRIAL SAO BERNARDO, Franca, SP": null,
+  "photon2|AVENIDA DOUTOR IVOM RODRIGUES PEREIRA, 5241, Franca, SP, Brasil": null,
+  "photon2|AVENIDA CHAFIC FACURY - DR., 4301, Franca, SP, Brasil": null,
+  "photon2|AVENIDA DOUTOR CHAFIC FACURY, 3011, Franca, SP, Brasil": null,
+  "photon2|AVENIDA DOUTOR IVOM RODRIGUES PEREIRA, PARQUE MOEMA, Franca, SP": null,
+  "photon2|RUA ALFREDO BITTAR, 3280, Franca, SP, Brasil": null,
+  "photon2|RUA VERDI VOSS DE MENEZES, 2621, Franca, SP, Brasil": null,
+  "photon2|RUA VOLUNTARIO MARIO MAZINI, 2240, Franca, SP, Brasil": null,
+  "photon2|RUA ALFREDO BITTAR, VILLA SANTA GIANNA, Franca, SP": null,
+  "photon2|RUA VERDI VOSS DE MENEZES, JARDIM BRASIL, Franca, SP": null,
+  "photon2|RUA SARGENTO ALDROVANDER BUENO MARQUES, 881, Franca, SP, Brasil": null,
+  "photon2|RUA JOAO QUIRINO DE SOUZA, 1018, Franca, SP, Brasil": null,
+  "photon2|RUA SEVERO BRAGA, 940, Franca, SP, Brasil": null,
+  "photon2|RUA SARGENTO ALDROVANDER BUENO MARQUES, VILA TOTOLI, Franca, SP": null,
+  "photon2|RUA DINAMERICO BAPTISTA PEREIRA, 1645, Franca, SP, Brasil": null,
+  "photon2|RUA SEVERO BRAGA, JARDIM PAULISTANO, Franca, SP": null,
+  "photon2|RUA DORIVALDO CHIOCA, 3159, Franca, SP, Brasil": null,
+  "photon2|AVENIDA JOAO GONCALVES, 1553, Franca, SP, Brasil": null,
+  "photon2|RUA ANA MARIA BONETI, 1021, Franca, SP, Brasil": null,
+  "photon2|RUA DORIVALDO CHIOCA, JARDIM LUIZA II, Franca, SP": null,
+  "photon2|RUA MARIA JOSE LOVO VOLPE, 6595, Franca, SP, Brasil": null,
+  "photon2|RUA DELCIDES PRESOTTO, 1369, Franca, SP, Brasil": null,
+  "photon2|RUA MARECHAL CAXIAS, 2047, Franca, SP, Brasil": null,
+  "photon2|AVENIDA SAO FRANCISCO DE ASSIS, 931, Franca, SP, Brasil": null,
+  "photon2|RUA BARAO SANTO ANGELO, 615, Franca, SP, Brasil": null,
+  "photon2|AVENIDA BRASIL, 3121, Franca, SP, Brasil": null,
+  "photon2|RUA ARLINDO JOSE FERREIRA, 1205, Franca, SP, Brasil": null,
+  "photon2|RUA PAULO CARBONI, 3136, Franca, SP, Brasil": null,
+  "photon2|AVENIDA DOUTOR ISMAEL ALONSO Y. ALONSO, 4835, Franca, SP, Brasil": null,
+  "photon2|RUA JOSE ABRAHAO MINE, 1250, Franca, SP, Brasil": null,
+  "photon2|RUA PEDRO AGUILA GARCIA, 2905, Franca, SP, Brasil": null,
+  "photon2|RUA MATHEUS GARCIA ROBLES, 2390, Franca, SP, Brasil": null,
+  "photon2|RUA JOSE ABRAHAO MINE, JARDIM PAULISTANO, Franca, SP": null,
+  "photon2|RUA JOSE OSMAR LEITE, 591, Franca, SP, Brasil": null,
+  "photon2|RUA WANDERLEI RISCOLINO DA SILVA, 1351, Franca, SP, Brasil": null,
+  "photon2|RUA EURIPEDES GONCALVES MANSO, 385, Franca, SP, Brasil": null,
+  "photon2|RUA MARIA MAURA FURTADO PRIMO RIBEIRO, 2506, Franca, SP, Brasil": null,
+  "photon2|RUA WANDERLEI RISCOLINO DA SILVA, JARDIM CAMBUI, Franca, SP": null,
+  "photon2|RUA EURIPEDES GONCALVES MANSO, JARDIM ADELINHA, Franca, SP": null,
+  "photon2|RUA MARIA MAURA FURTADO PRIMO RIBEIRO, JARDIM JOAO LIPORONI, Franca, SP": null,
+  "photon2|RUA ANTONIO DOURADO, 351, Franca, SP, Brasil": null,
+  "photon2|RUA SILVIA REGINA BARCELLOS OCHI, 1275, Franca, SP, Brasil": null,
+  "photon2|RUA ROBERTO CERQUEIRA, 125, Franca, SP, Brasil": null,
+  "photon2|AVENIDA BRASIL, 3980, Franca, SP, Brasil": null,
+  "photon2|RUA SILVIA REGINA BARCELLOS OCHI, RESIDENCIAL SAO JOAO BATISTA, Franca, SP": null,
+  "photon2|RUA ROBERTO CERQUEIRA, POLO INDUSTRIAL AMAZONAS, Franca, SP": null,
+  "photon2|RUA COMENDADOR NASSIM MELLEM, 2077, Franca, SP, Brasil": null,
+  "photon2|RUA ANTONIO ALVES TAVEIRA, 2160, Franca, SP, Brasil": null,
+  "photon2|RUA PERNAMBUCO, 1259, Franca, SP, Brasil": null,
+  "photon2|RUA ANTONIO MONTANARI, 642, Franca, SP, Brasil": null,
+  "photon2|RUA DEOLINDA MARIA SILVA, 1305, Franca, SP, Brasil": null,
+  "photon2|RUA PRIMO PIZZO, 2855, Franca, SP, Brasil": null,
+  "photon2|RUA ARTHUR PIACEZI, 2258, Franca, SP, Brasil": null,
+  "photon2|RUA JULIO TELLINI, 1187, Franca, SP, Brasil": null,
+  "photon2|AVENIDA FRANCISCO DELFINO DOS SANTOS, 1104, Franca, SP, Brasil": null,
+  "photon2|RUA SALVADOR CHICARONI, 4567, Franca, SP, Brasil": null,
+  "photon2|RUA JULIO TELLINI, CIDADE NOVA, Franca, SP": null,
+  "photon2|RUA ADELIA PEREIRA REZENDE PIRES, 4592, Franca, SP, Brasil": null,
+  "photon2|RUA SALVADOR CHICARONI, JARDIM SAO FRANCISCO, Franca, SP": null,
+  "photon2|RUA EXPEDITO CAPARELLI, 4520, Franca, SP, Brasil": null,
+  "photon2|RUA ADELIA PEREIRA REZENDE PIRES, JARDIM SAO LUIZ, Franca, SP": null,
+  "photon2|RUA JOSE MARIA JACINTHO REBELO, 5885, Franca, SP, Brasil": null,
+  "photon2|RUA EXPEDITO CAPARELLI, JARDIM CAMBUI, Franca, SP": null,
+  "photon2|RUA MATHEUS GARCIA ROBLES, 2340, Franca, SP, Brasil": null,
+  "photon2|RUA CARLOS EDUARDO PONCE, 4980, Franca, SP, Brasil": null,
+  "photon2|AVENIDA JOAO GONCALVES, 9823, Franca, SP, Brasil": null,
+  "photon2|RUA AUREA ARGERI PATERNIANI, 5093, Franca, SP, Brasil": null,
+  "photon2|RUA JOSE IGNACIO, 3567, Franca, SP, Brasil": null,
+  "photon2|AVENIDA NOSSA SENHORA DE LOURDES, 1015, Franca, SP, Brasil": null,
+  "photon2|RUA AUREA ARGERI PATERNIANI, RESIDENCIAL JARDIM VERA CRUZ, Franca, SP": null,
+  "photon2|RUA JOSE IGNACIO, PARQUE DO CASTELO, Franca, SP": null,
+  "photon2|AVENIDA NOSSA SENHORA DE LOURDES, JARDIM SAO GABRIEL, Franca, SP": null,
+  "photon2|RUA TENENTE FRANCISCO SILAS DE PAULA LOURINHO, 4585, Franca, SP, Brasil": null,
+  "photon2|RUA DAS GARDENIAS, 1161, Franca, SP, Brasil": null,
+  "photon2|RUA DOUTOR BRAULIO ANDRADE JUNQUEIRA, 3060, Franca, SP, Brasil": null,
+  "photon2|RUA TENENTE FRANCISCO SILAS DE PAULA LOURINHO, PARQUE FRANVILLE, Franca, SP": null,
+  "photon2|RUA DAS GARDENIAS, JARDIM FLORIDA, Franca, SP": null,
+  "photon2|RUA MIGUEL FERNANDO PIANURA, 2060, Franca, SP, Brasil": null,
+  "photon2|AVENIDA PROFESSOR NICOLAU DEL MONTE, 3110, Franca, SP, Brasil": null,
+  "photon2|AVENIDA PROFESSOR HILARIO GIOVANELLA, 335, Franca, SP, Brasil": null,
+  "photon2|RUA MIGUEL FERNANDO PIANURA, VILA TOTOLI, Franca, SP": null,
+  "photon2|AVENIDA PROFESSOR HILARIO GIOVANELLA, POLO INDUSTRIAL ABILIO NOGUEIRA, Franca, SP": null,
+  "photon2|RUA LOURIVAL VIEIRA, 4750, Franca, SP, Brasil": null,
+  "photon2|RUA IDALINA FERNANDES LEITE, 2020, Franca, SP, Brasil": null,
+  "photon2|RUA LOURIVAL VIEIRA, RESIDENCIAL SAO VICENTE, Franca, SP": null,
+  "photon2|RUA DOUTOR MAURICIO JOSE DA CUNHA, 4944, Franca, SP, Brasil": null,
+  "photon2|RUA CESAR NATAL, 8630, Franca, SP, Brasil": null,
+  "photon2|RUA DOUTOR MAURICIO JOSE DA CUNHA, JARDIM PIRATININGA, Franca, SP": null,
+  "photon2|RUA PEDRO GARCIA DOMENES, 6700, Franca, SP, Brasil": null,
+  "photon2|RUA CESAR NATAL, PROLONGAMENTO VILA SANTA CRUZ, Franca, SP": null,
+  "photon2|AVENIDA RENATO SALLES DE ABREU - MAGISTRADO, 2360, Franca, SP, Brasil": null,
+  "photon2|RUA CAVALHEIRO PETRAGLIA, 1127, Franca, SP, Brasil": null,
+  "photon2|RUA VENEZUELA, 959, Franca, SP, Brasil": null,
+  "photon2|AVENIDA RENATO SALLES DE ABREU - MAGISTRADO, CHACARA SANTO ANTONIO, Franca, SP": null,
+  "photon2|RUA VICENTE RICHINHO, 280, Franca, SP, Brasil": null,
+  "photon2|RUA VENEZUELA, PROL JARDIM CONSOLACAO, Franca, SP": null,
+  "photon2|RUA MANOEL MARQUES DE CARVALHO - ALF., 2231, Franca, SP, Brasil": null,
+  "photon2|AVENIDA RUI BARBOSA - MIN., 1750, Franca, SP, Brasil": null,
+  "photon2|RUA CORONEL GERALDO MONTEIRO PAES LEME, 3319, Franca, SP, Brasil": null,
+  "photon2|RUA GERALDO MONTEIRO PAES LEME-CEL., 3319, Franca, SP, Brasil": null,
+  "photon2|RUA MANOEL MARQUES DE CARVALHO - ALF., JARDIM TROPICAL II, Franca, SP": null,
+  "photon2|RUA EMILIA SCALABRINI, 5194, Franca, SP, Brasil": null,
+  "photon2|RUA GERALDO MONTEIRO PAES LEME-CEL., JARDIM LUIZA II, Franca, SP": null,
+  "photon2|RUA PARANA, 948, Franca, SP, Brasil": null,
+  "photon2|RUA EMILIA SCALABRINI, RESIDENCIAL JOSE DE CARLOS, Franca, SP": null,
+  "photon2|RUA ARNULPHO DE LIMA, 2630, Franca, SP, Brasil": null,
+  "photon2|AVENIDA ELISA VERZOLA GOSUEN, 3184, Franca, SP, Brasil": null,
+  "photon2|RUA MEXICO, 1144, Franca, SP, Brasil": null,
+  "photon2|RUA ANTONIO TOTOLI, 1599, Franca, SP, Brasil": null,
+  "photon2|RUA FRANCISCO ASSIS TOMAS DA SILVA, 2500, Franca, SP, Brasil": null,
+  "photon2|RUA LUIZ DE DEUS DA SILVA, 4800, Franca, SP, Brasil": null,
+  "photon2|RUA EMILIA SCALABRINI, 5564, Franca, SP, Brasil": null,
+  "photon2|RUA JERONIMO RODRIGUES PINTO, 2210, Franca, SP, Brasil": null,
+  "photon2|RUA MARIO MARTINS, 880, Franca, SP, Brasil": null,
+  "photon2|RUA MORCHEDE ELIAS, 4513, Franca, SP, Brasil": null,
+  "photon2|RUA JERONIMO RODRIGUES PINTO, PARQUE DOS LIMA, Franca, SP": null,
+  "photon2|RUA AGUSTINHO FERRANTE, 3159, Franca, SP, Brasil": null,
+  "photon2|RUA MORCHEDE ELIAS, JARDIM SAMELLO V, Franca, SP": null,
+  "photon2|RUA AGUSTINHO FERRANTE, RESIDENCIAL ZANETTI, Franca, SP": null,
+  "photon2|RUA ATILIO MARCONI, 880, Franca, SP, Brasil": null,
+  "photon2|RUA CESAR RIBEIRO, 473, Franca, SP, Brasil": null,
+  "photon2|RUA ATILIO MARCONI, JARDIM AEROPORTO I, Franca, SP": null,
+  "photon2|RUA IRMAO BASILIO ZAMODZKI, 2245, Franca, SP, Brasil": null,
+  "photon2|RUA CESAR RIBEIRO, JARDIM CALIFORNIA, Franca, SP": null,
+  "photon2|RUA ULYSSES GOMES PRIOR, 6782, Franca, SP, Brasil": null,
+  "photon2|RUA IRMAO BASILIO ZAMODZKI, VILA TOTOLI, Franca, SP": null,
+  "photon2|RUA ULYSSES GOMES PRIOR, FRANCA POLO CLUB, Franca, SP": null,
+  "nomi|RUA OZORIO DE PAULA FERRO|1600": {
+    "lat": -20.4984975,
+    "lng": -47.4202598,
+    "street": "Rua Ozório Paula Ferro",
+    "housenumber": ""
+  },
+  "nomi|RUA JOAO FRANCISCO MURZI|5641": {
+    "lat": -20.5028978,
+    "lng": -47.3998617,
+    "street": "Rua João Francisco Murzi",
+    "housenumber": ""
+  },
+  "nomi|RUA BELIZARIO JOSE DA SILVA|894": {
+    "lat": -20.5766733,
+    "lng": -47.3774072,
+    "street": "Rua Belizário José Silva",
+    "housenumber": ""
+  },
+  "nomi|RUA CLOVIS SCARABUCCI TEIXEIRA|241": {
+    "lat": -20.5426441,
+    "lng": -47.4381537,
+    "street": "Rua Clóvis Scarabucci Teixeira",
+    "housenumber": ""
+  },
+  "nomi|RUA ANA AYMOLA CHICARONI|2009": {
+    "lat": -20.5396393,
+    "lng": -47.3970222,
+    "street": "Rua Ana Aymola Chicaroni",
+    "housenumber": ""
+  },
+  "nomi|RUA ROMAO DE CAMPOS|1781": {
+    "lat": -20.5516203,
+    "lng": -47.3936879,
+    "street": "Rua Romão de Campos",
+    "housenumber": ""
+  },
+  "nomi|AVENIDA JOSE GRANZOTTE- VEREADOR|2584": {
+    "lat": -20.5328571,
+    "lng": -47.3762734,
+    "street": "Avenida Vereador José Granzotte",
+    "housenumber": ""
+  },
+  "nomi|AVENIDA EMILIO PALUDETTO|5840": {
+    "lat": -20.5649793,
+    "lng": -47.3647152,
+    "street": "Avenida Emílio Paludetto",
+    "housenumber": ""
+  },
+  "nomi|RUA REYNALDO CHIOCA|1150": null,
+  "nomi|AVENIDA JOSE GRANZOTTE- VEREADOR|2560": {
+    "lat": -20.5373297,
+    "lng": -47.3756648,
+    "street": "Avenida Vereador José Granzotte",
+    "housenumber": ""
+  },
+  "nomi|RUA CEL ANTONIO B PINTO|3871": null,
+  "nomi|RUA ELPIDIO BENEDITO PINTO|560": {
+    "lat": -20.5685433,
+    "lng": -47.389949,
+    "street": "Rua Elpídio Benedito Pinto",
+    "housenumber": ""
+  },
+  "nomi|RUA DELMIRA MARIA SILVEIRA RIBEIRO|250": {
+    "lat": -20.5040415,
+    "lng": -47.4112335,
+    "street": "Rua Delmira Maria Silveira Ribeiro",
+    "housenumber": ""
+  },
+  "nomi|AVENIDA ELISA VERZOLA GOSUEN|3574": {
+    "lat": -20.5438455,
+    "lng": -47.3868347,
+    "street": "Avenida Eliza Verzola Gosuen",
+    "housenumber": ""
+  },
+  "nomi|RUA JULIO HUNGARO|3010": {
+    "lat": -20.5513704,
+    "lng": -47.4331178,
+    "street": "Rua Júlio Húngaro",
+    "housenumber": ""
+  },
+  "nomi|RUA EMILIO VIEIRA FRANCA|190": {
+    "lat": -20.5160363,
+    "lng": -47.4061357,
+    "street": "Rua Emílio Vieira França",
+    "housenumber": ""
+  },
+  "nomi|RUA DOUTOR WASHINGTON LUIZ|2835": {
+    "lat": -20.5216875,
+    "lng": -47.3888061,
+    "street": "Rua Doutor Washington Luiz",
+    "housenumber": ""
+  },
+  "nomi|RUA JOAO URIAS PIMENTA|4736": {
+    "lat": -20.5410494,
+    "lng": -47.3676456,
+    "street": "Rua João Urias Pimenta",
+    "housenumber": ""
+  },
+  "nomi|RUA JOAQUIM MENDES RIBEIRO MALTA|2831": null,
+  "nomi|RUA APARECIDA DONIZETE CASSANTA|5901": {
+    "lat": -20.5705508,
+    "lng": -47.3704892,
+    "street": "Rua Aparecida Donizete Cassanta",
+    "housenumber": ""
+  },
+  "nomi|RUA DAS MERCES|900": {
+    "lat": -20.5591853,
+    "lng": -47.4041394,
+    "street": "Rua Mercês",
+    "housenumber": ""
+  },
+  "nomi|RUA JOAQUIM MENDES RIBEIRO MALTA|": {
+    "lat": -20.5396638,
+    "lng": -47.3639416,
+    "street": "Rua Joquim Mendes Ribeiro Malta",
+    "housenumber": ""
+  },
+  "nomi|RUA ALCIDES TOZZI|558": {
+    "lat": -20.5374187,
+    "lng": -47.4194845,
+    "street": "Rua Alcides Tossi",
+    "housenumber": ""
+  },
+  "nomi|RUA GABRIEL DE PAULA FARIA|2010": {
+    "lat": -20.519078,
+    "lng": -47.4365075,
+    "street": "Rua Gabriel de Paula Faria",
+    "housenumber": ""
+  },
+  "nomi|RUA ANTONIO VIEIRA DE OLIVEIRA - DR.|1225": null,
+  "nomi|RUA ARIAS DE ALMEIDA|3020": {
+    "lat": -20.5208001,
+    "lng": -47.4123143,
+    "street": "Rua Arias Almeida",
+    "housenumber": ""
+  },
+  "nomi|RUA DAS ROSAS|91": {
+    "lat": -20.5706088,
+    "lng": -47.3830672,
+    "street": "Rua Rosas",
+    "housenumber": ""
+  },
+  "nomi|RUA ALFREDO OLIVIERI|784": {
+    "lat": -20.5273547,
+    "lng": -47.425053,
+    "street": "Rua Alfredo Olivieri",
+    "housenumber": ""
+  },
+  "nomi|RUA LAFAIETE CORDEIRO SILVA|2272": {
+    "lat": -20.51769,
+    "lng": -47.3855199,
+    "street": "Rua Lafaiete Cordeiro Silva",
+    "housenumber": ""
+  },
+  "nomi|RUA IRMAOS ANTUNES|1011": {
+    "lat": -20.5173214,
+    "lng": -47.4116066,
+    "street": "Rua Irmãos Antunes",
+    "housenumber": ""
+  },
+  "nomi|RUA RIO TROMBETAS|1295": {
+    "lat": -20.552529,
+    "lng": -47.41615,
+    "street": "Rua Rio Trombetas",
+    "housenumber": ""
+  },
+  "nomi|RUA FIORI DERMINIO|1487": {
+    "lat": -20.5848574,
+    "lng": -47.3726991,
+    "street": "Rua Fiori Dermínio",
+    "housenumber": ""
+  },
+  "nomi|RUA LUIZ PIRES|869": {
+    "lat": -20.5043964,
+    "lng": -47.4032681,
+    "street": "Rua Luiz Pires",
+    "housenumber": ""
+  },
+  "nomi|AVENIDA NOE REZENDE|4071": {
+    "lat": -20.5583191,
+    "lng": -47.3798584,
+    "street": "Avenida São Vicente",
+    "housenumber": ""
+  },
+  "nomi|RUA REALINDO JACINTO MENDONCA|4528": {
+    "lat": -20.5151292,
+    "lng": -47.4026037,
+    "street": "Rua Realindo Jacinto Mendonça",
+    "housenumber": ""
+  },
+  "nomi|RUA VITORIO FERRARO|140": {
+    "lat": -20.5433575,
+    "lng": -47.4507522,
+    "street": "Rua Vitório Ferrari",
+    "housenumber": ""
+  },
+  "nomi|RUA FORTALEZA|1120": {
+    "lat": -20.5220525,
+    "lng": -47.3678638,
+    "street": "Rua Fortaleza",
+    "housenumber": ""
+  },
+  "nomi|RUA MAJOR MENDONCA|1643": {
+    "lat": -20.5292836,
+    "lng": -47.3895419,
+    "street": "Rua Major Mendonça",
+    "housenumber": ""
+  },
+  "nomi|AVENIDA DOUTOR ABRAHAO BRICKMANN|3035": {
+    "lat": -20.4913979,
+    "lng": -47.4286253,
+    "street": "Avenida Doutor Abrahão Brickmann",
+    "housenumber": ""
+  },
+  "nomi|RUA GERALDO GOMES DE SOUZA|830": null,
+  "nomi|RUA OSWALDO GASPAR|1295": {
+    "lat": -20.5614012,
+    "lng": -47.3875152,
+    "street": "Rua Oswaldo Gaspar",
+    "housenumber": ""
+  },
+  "nomi|RUA JOSE MARIA JACINTHO REBELO|5431": {
+    "lat": -20.4985804,
+    "lng": -47.4048287,
+    "street": "Rua José Maria Jacintho Rebelo",
+    "housenumber": ""
+  },
+  "nomi|RUA GERALDO GOMES DE SOUZA|": null,
+  "nomi|RUA ALMIRANTE BARROSO|971": {
+    "lat": -20.5297171,
+    "lng": -47.4326319,
+    "street": "Rua Almirante Barroso",
+    "housenumber": ""
+  },
+  "nomi|RUA CAMPOS SALLES|2134": {
+    "lat": -20.5409765,
+    "lng": -47.4004603,
+    "street": "Rua Campos Salles",
+    "housenumber": ""
+  },
+  "nomi|RUA TOMAZ GONZAGA|1753": {
+    "lat": -20.5350669,
+    "lng": -47.3967392,
+    "street": "Rua Thomaz Gonzaga",
+    "housenumber": ""
+  },
+  "nomi|RUA VOLUNTARIOS DA FRANCA|2290": {
+    "lat": -20.5353341,
+    "lng": -47.4063955,
+    "street": "Rua Voluntários da Franca",
+    "housenumber": ""
+  },
+  "nomi|RUA CAMPOS SALLES|2159": {
+    "lat": -20.5409765,
+    "lng": -47.4004603,
+    "street": "Rua Campos Salles",
+    "housenumber": ""
+  },
+  "nomi|AVENIDA JOSE DO NASCIMENTO VILHENA|1645": null,
+  "nomi|RUA JOSE MANIEIRO|1385": null,
+  "nomi|RUA ESTEVAM LEAO BOURROUL|2302": null,
+  "nomi|AVENIDA JOSE DO NASCIMENTO VILHENA|": {
+    "lat": -20.5794531,
+    "lng": -47.3656596,
+    "street": "Avenida José Nascimento Vilhena",
+    "housenumber": ""
+  },
+  "nomi|RUA JOSE MANIEIRO|": null,
+  "nomi|RUA PAUL HARRIS|1196": {
+    "lat": -20.5336627,
+    "lng": -47.3787674,
+    "street": "Rua Paul Harris",
+    "housenumber": ""
+  },
+  "nomi|RUA RIO ACARAI|1394": {
+    "lat": -20.5527019,
+    "lng": -47.4207858,
+    "street": "Rua Rio Acaraí",
+    "housenumber": ""
+  },
+  "nomi|RUA CAMPOS SALLES|1887": {
+    "lat": -20.5409765,
+    "lng": -47.4004603,
+    "street": "Rua Campos Salles",
+    "housenumber": ""
+  },
+  "nomi|RUA ALFREDO TOSI|1821": {
+    "lat": -20.5639267,
+    "lng": -47.406157,
+    "street": "Rua Alfredo Tosi",
+    "housenumber": ""
+  },
+  "nomi|RUA DA LIBERDADE|2017": null,
+  "nomi|RUA CAMPOS SALLES|1373": {
+    "lat": -20.5331119,
+    "lng": -47.3988735,
+    "street": "Rua Campos Salles",
+    "housenumber": ""
+  },
+  "nomi|RUA COUTO MAGALHAES|2431": {
+    "lat": -20.5380361,
+    "lng": -47.4043271,
+    "street": "Rua Couto Magalhães",
+    "housenumber": ""
+  },
+  "nomi|RUA FELISBINO DE LIMA|1263": {
+    "lat": -20.5303715,
+    "lng": -47.3953788,
+    "street": "Rua Felisbino Lima",
+    "housenumber": ""
+  },
+  "nomi|RUA JOSUE LEMOS|4500": {
+    "lat": -20.5538928,
+    "lng": -47.3606488,
+    "street": "Rua Josué Lemos",
+    "housenumber": ""
+  },
+  "nomi|RUA CARMELINO CORREIA JUNIOR - PROF.|301": {
+    "lat": -20.5350022,
+    "lng": -47.3890131,
+    "street": "Rua Professor Carmelino Correa Júnior",
+    "housenumber": ""
+  },
+  "nomi|RUA JOAO FELICIANO|1543": {
+    "lat": -20.5247958,
+    "lng": -47.3926981,
+    "street": "Rua João Feliciano",
+    "housenumber": ""
+  },
+  "nomi|AVENIDA CARLOS ROBERTO HADDAD|597": {
+    "lat": -20.5778679,
+    "lng": -47.3763425,
+    "street": "Avenida Carlos Roberto Haddad",
+    "housenumber": ""
+  },
+  "nomi|RUA ANTONIO BERNARDES PINTO|2588": {
+    "lat": -20.5225168,
+    "lng": -47.409226,
+    "street": "Rua Antônio Bernardes Pinto",
+    "housenumber": ""
+  },
+  "nomi|RUA OSWALDO GASPAR|1335": {
+    "lat": -20.5614012,
+    "lng": -47.3875152,
+    "street": "Rua Oswaldo Gaspar",
+    "housenumber": ""
+  },
+  "nomi|RUA MARECHAL CAXIAS|2112": {
+    "lat": -20.5322802,
+    "lng": -47.4032033,
+    "street": "Rua Marechal Caxias",
+    "housenumber": ""
+  },
+  "nomi|RUA COMENDADOR NASSIM MELLEM|2087": {
+    "lat": -20.5352152,
+    "lng": -47.3917566,
+    "street": "Rua Comendador Nassim Mellem",
+    "housenumber": ""
+  },
+  "nomi|AVENIDA SAO VICENTE|4315": {
+    "lat": -20.5571426,
+    "lng": -47.3819503,
+    "street": "Avenida São Vicente",
+    "housenumber": "4315"
+  },
+  "nomi|RUA ANTONIO ROSA|2075": {
+    "lat": -20.5175711,
+    "lng": -47.373867,
+    "street": "Rua Antônio Rosa",
+    "housenumber": ""
+  },
+  "nomi|RUA GUANABARA|2052": {
+    "lat": -20.5264424,
+    "lng": -47.3717407,
+    "street": "Rua Guanabara",
+    "housenumber": ""
+  },
+  "nomi|RUA ARGANTE BETARELLO|147": null,
+  "nomi|RUA DO SOL|971": {
+    "lat": -20.5599787,
+    "lng": -47.4038236,
+    "street": "Rua Sol",
+    "housenumber": ""
+  },
+  "nomi|RUA OUVIDOR FREIRE|599": {
+    "lat": -20.5328173,
+    "lng": -47.4017546,
+    "street": "Rua Ouvidor Freire",
+    "housenumber": ""
+  },
+  "nomi|RUA ANTONIO LOUZADA|3480": {
+    "lat": -20.545977,
+    "lng": -47.372274,
+    "street": "Rua Antônio Louzada",
+    "housenumber": ""
+  },
+  "nomi|RUA ALEXANDRA BRANDAO RODRIGUES|323": {
+    "lat": -20.5706681,
+    "lng": -47.3758035,
+    "street": "Rua Alexandra Brandão Rodrigues",
+    "housenumber": ""
+  },
+  "nomi|RUA JORGE ASTUN|621": {
+    "lat": -20.5362269,
+    "lng": -47.4570867,
+    "street": "Rua Jorge Astun",
+    "housenumber": ""
+  },
+  "nomi|RUA MEXICO|1356": {
+    "lat": -20.5480655,
+    "lng": -47.4062695,
+    "street": "Rua México",
+    "housenumber": ""
+  },
+  "nomi|RUA ANTONIO BERNARDES PINTO|5225": {
+    "lat": -20.5225168,
+    "lng": -47.409226,
+    "street": "Rua Antônio Bernardes Pinto",
+    "housenumber": ""
+  },
+  "nomi|RUA CARLOS ANTONIO PASQUINO|2371": {
+    "lat": -20.5385268,
+    "lng": -47.37062,
+    "street": "Rua Carlos Antônio Pasquino",
+    "housenumber": ""
+  },
+  "nomi|RUA ANGELO PRESOTTO - CAVALHEIRO|164": {
+    "lat": -20.5361285,
+    "lng": -47.3916265,
+    "street": "Rua Cavalheiro Ângelo Presotto",
+    "housenumber": ""
+  },
+  "nomi|RUA JUIZ DE FORA|199": {
+    "lat": -20.5285694,
+    "lng": -47.3676346,
+    "street": "Rua Juíz de Fora",
+    "housenumber": ""
+  },
+  "nomi|AVENIDA ELIAS MOTTA - MAJOR|2028": {
+    "lat": -20.5313867,
+    "lng": -47.3639705,
+    "street": "Avenida Major Elias Motta",
+    "housenumber": ""
+  },
+  "nomi|RUA VICO FERRO|160": {
+    "lat": -20.5705863,
+    "lng": -47.3763063,
+    "street": "Rua Vico Ferro",
+    "housenumber": ""
+  },
+  "nomi|RUA LEONISIA GARCIA GRANZOTTE|370": {
+    "lat": -20.5688118,
+    "lng": -47.3780952,
+    "street": "Rua Leonísia Garcia Granzotte",
+    "housenumber": ""
+  },
+  "nomi|RUA ELIVELTON ANTONIO DE SOUZA|4320": {
+    "lat": -20.555287,
+    "lng": -47.3810624,
+    "street": "Rua Elivelton Antônio Souza",
+    "housenumber": ""
+  },
+  "nomi|AVENIDA SEVERINO MARCIO PEREIRA MEIRELLES - DR|1581": null,
+  "nomi|RUA BATATAIS|342": {
+    "lat": -20.5419959,
+    "lng": -47.4071923,
+    "street": "Rua Batatais",
+    "housenumber": ""
+  },
+  "nomi|RUA MADRE MARIA TEODORA VOIRON|301": {
+    "lat": -20.526502,
+    "lng": -47.4086596,
+    "street": "Rua Madre Maria Teodora Voiron",
+    "housenumber": ""
+  },
+  "nomi|RUA ANTONIO URQUIZA MORATO FILHO|5705": null,
+  "nomi|RUA NABI HABER|596": {
+    "lat": -20.5360821,
+    "lng": -47.3880806,
+    "street": "Rua Nabi Haber",
+    "housenumber": ""
+  },
+  "nomi|RUA CAMPOS SALLES|1574": {
+    "lat": -20.5409765,
+    "lng": -47.4004603,
+    "street": "Rua Campos Salles",
+    "housenumber": ""
+  },
+  "nomi|RUA JOAO BATISTA D'ELIA|411": {
+    "lat": -20.5622714,
+    "lng": -47.3985835,
+    "street": "Rua João Batista D'Élia",
+    "housenumber": ""
+  },
+  "nomi|RUA FREI AGOSTINHO DE JESUS|940": {
+    "lat": -20.4985212,
+    "lng": -47.4039359,
+    "street": "Rua Frei Agostinho Jesus",
+    "housenumber": ""
+  },
+  "nomi|RUA DECIO ANDRADE DO NASCIMENTO|1575": null,
+  "nomi|AVENIDA HUGO BETTARELLO|3810": {
+    "lat": -20.5404099,
+    "lng": -47.3677804,
+    "street": "Avenida Hugo Betarello",
+    "housenumber": ""
+  },
+  "nomi|AVENIDA ELISA VERZOLA GOSUEN|3781": {
+    "lat": -20.5441166,
+    "lng": -47.3727959,
+    "street": "Avenida Eliza Verzola Gosuen",
+    "housenumber": ""
+  },
+  "nomi|RUA DECIO ANDRADE DO NASCIMENTO|": null,
+  "nomi|RUA DA JUSTICA|600": {
+    "lat": -20.55483,
+    "lng": -47.406459,
+    "street": "Rua Justiça",
+    "housenumber": ""
+  },
+  "nomi|RUA ORESTES FELIPPE|1051": {
+    "lat": -20.5243966,
+    "lng": -47.4025575,
+    "street": "Rua Orestes Felippe",
+    "housenumber": ""
+  },
+  "nomi|RUA MANOEL MESSIAS DA SILVA|410": null,
+  "nomi|RUA DOUTOR AGNELO MORATO|980": {
+    "lat": -20.5645376,
+    "lng": -47.3860604,
+    "street": "Rua Doutor Agnelo Morato",
+    "housenumber": ""
+  },
+  "nomi|RUA ARNALDO DE VILHENA - VOL.|795": null,
+  "nomi|RUA PAULINO LIBONI|760": {
+    "lat": -20.5408289,
+    "lng": -47.428977,
+    "street": "Rua Paulino Liboni",
+    "housenumber": ""
+  },
+  "nomi|RUA ZEFERINO FERRAZ|179": {
+    "lat": -20.5019403,
+    "lng": -47.4031033,
+    "street": "Rua Zeferino Ferraz",
+    "housenumber": ""
+  },
+  "nomi|RUA IFIGENIA MARIA DE OLIVEIRA|4156": {
+    "lat": -20.5396466,
+    "lng": -47.3709631,
+    "street": "Rua Ifigênia Maria Oliveira",
+    "housenumber": ""
+  },
+  "nomi|RUA EMILIA VIEIRA CALEIRO MOTA|248": {
+    "lat": -20.5772946,
+    "lng": -47.3826519,
+    "street": "Rua Emília Vieira Caleiro Mota",
+    "housenumber": ""
+  },
+  "nomi|RUA IDALINA FERNANDES LEITE|1989": {
+    "lat": -20.524596,
+    "lng": -47.4165305,
+    "street": "Rua Idalina Fernandes Leite",
+    "housenumber": ""
+  },
+  "nomi|RUA HIPOLITO ANTONIO PINHEIRO|4089": {
+    "lat": -20.5201239,
+    "lng": -47.4133481,
+    "street": "Rua Hipólito Antônio Pinheiro",
+    "housenumber": ""
+  },
+  "nomi|RUA MANOELINA PONTES CASTALDI|3420": {
+    "lat": -20.566572,
+    "lng": -47.3493043,
+    "street": "Rua Manoelina Pontes Castaldi",
+    "housenumber": ""
+  },
+  "nomi|RUA DOUTOR JULIO CARDOSO|1135": {
+    "lat": -20.5322882,
+    "lng": -47.3974286,
+    "street": "Rua Doutor Júlio Cardoso",
+    "housenumber": ""
+  },
+  "nomi|RUA PROFESSORA MARIA CONCEICAO TASSO|137": {
+    "lat": -20.5152707,
+    "lng": -47.3494154,
+    "street": "Rua Professora Maria Conconceição Tasso",
+    "housenumber": ""
+  },
+  "nomi|RUA VOLUNTARIO JAIME DE AGUIAR BARBOSA|1165": null,
+  "nomi|RUA ROSA CANDELARIA OLER SOTO|181": {
+    "lat": -20.556694,
+    "lng": -47.4021547,
+    "street": "Rua Rosa Candelária Oler Soto",
+    "housenumber": ""
+  },
+  "nomi|AVENIDA LISETE COELHO LOURENCO|1735": {
+    "lat": -20.5131125,
+    "lng": -47.4260868,
+    "street": "Avenida Lisete Coelho Lourenço",
+    "housenumber": ""
+  },
+  "nomi|AVENIDA LISETE COELHO LOURENCO|3145": {
+    "lat": -20.5131125,
+    "lng": -47.4260868,
+    "street": "Avenida Lisete Coelho Lourenço",
+    "housenumber": ""
+  },
+  "nomi|RUA MATHEUS GARCIA ROBLES|1545": {
+    "lat": -20.5140986,
+    "lng": -47.3900894,
+    "street": "Rua Matheus Garcia Robles",
+    "housenumber": ""
+  },
+  "nomi|AVENIDA CARLOS ROBERTO HADDAD|933": {
+    "lat": -20.5780041,
+    "lng": -47.3765438,
+    "street": "Avenida Carlos Roberto Haddad",
+    "housenumber": ""
+  },
+  "nomi|RUA CAMPOS SALLES|1705": {
+    "lat": -20.5331119,
+    "lng": -47.3988735,
+    "street": "Rua Campos Salles",
+    "housenumber": ""
+  },
+  "nomi|RUA PRUDENTE DE MORAIS|1874": {
+    "lat": -20.5259004,
+    "lng": -47.3917944,
+    "street": "Rua Prudente Morais",
+    "housenumber": ""
+  },
+  "nomi|RUA JOAO ZANAZZI|1948": null,
+  "nomi|RUA PADRES AGOSTINIANOS|1275": {
+    "lat": -20.5291844,
+    "lng": -47.3723937,
+    "street": "Rua Padres Agostinianos",
+    "housenumber": ""
+  },
+  "nomi|AVENIDA PEDRO CALANDRIA FERNANDES|2670": {
+    "lat": -20.4913407,
+    "lng": -47.4157955,
+    "street": "Avenida Pedro Calandria Fernandes",
+    "housenumber": ""
+  },
+  "nomi|RUA JOAO ZANAZZI|": null,
+  "nomi|RUA ANTONIO PIMENTA|820": {
+    "lat": -20.5305984,
+    "lng": -47.3855812,
+    "street": "Rua Antônio Pimenta",
+    "housenumber": ""
+  },
+  "nomi|RUA DORVALINO REZENDE|1657": {
+    "lat": -20.5634698,
+    "lng": -47.3980382,
+    "street": "Rua Dorvalino Rezende",
+    "housenumber": ""
+  },
+  "nomi|RUA BENEDITO MENEZES|580": {
+    "lat": -20.5180666,
+    "lng": -47.3842362,
+    "street": "Rua Benedito Menezes",
+    "housenumber": ""
+  },
+  "nomi|RUA ANTONIO GIMENES MATEUS|1310": {
+    "lat": -20.4946557,
+    "lng": -47.4170433,
+    "street": "Rua Antônio Gimenes Mateus",
+    "housenumber": ""
+  },
+  "nomi|AVENIDA DOUTOR ANTONIO BARBOZA FILHO|181": null,
+  "nomi|RUA DOUTOR PLAUCIO ANGELO PRESOTTO|2569": {
+    "lat": -20.5411429,
+    "lng": -47.3871673,
+    "street": "Rua Doutor Pláucio Ângelo Presotto",
+    "housenumber": ""
+  },
+  "nomi|AVENIDA HUGO BETTARELLO|3777": {
+    "lat": -20.5404099,
+    "lng": -47.3677804,
+    "street": "Avenida Hugo Betarello",
+    "housenumber": ""
+  },
+  "nomi|RUA CARLOS LEITE VIEIRA|240": {
+    "lat": -20.5673325,
+    "lng": -47.398718,
+    "street": "Rua Carlos Leite Vieira",
+    "housenumber": ""
+  },
+  "nomi|RUA JOSE OSMAR LEITE|671": {
+    "lat": -20.5434512,
+    "lng": -47.4301313,
+    "street": "Rua José Osmar Leite",
+    "housenumber": ""
+  },
+  "nomi|RUA ANA CAROLINA FERREIRA ARANTES|5665": {
+    "lat": -20.5656125,
+    "lng": -47.3721359,
+    "street": "Rua Ana Carolina Ferreira Arantes",
+    "housenumber": ""
+  },
+  "nomi|RUA HELVECIO SILVA ARAUJO|480": {
+    "lat": -20.4872262,
+    "lng": -47.4065385,
+    "street": "Rua Helvécio Silva Araújo",
+    "housenumber": ""
+  },
+  "nomi|RUA ANGELICA GOMES FALLEIROS|3370": null,
+  "nomi|RUA CONCEBIDA BERANARDINA NOGUEIRA LIMA|4590": null,
+  "nomi|RUA JOAQUIM GONCALVES LEDO|784": {
+    "lat": -20.5210775,
+    "lng": -47.4154065,
+    "street": "Rua Joaquim Gonçalves Lêdo",
+    "housenumber": ""
+  },
+  "nomi|RUA ANGELICA GOMES FALLEIROS|": null,
+  "nomi|RUA CONCEBIDA BERANARDINA NOGUEIRA LIMA|": null,
+  "nomi|RUA JOSE NAVARRO GOMES|5865": {
+    "lat": -20.5701314,
+    "lng": -47.3696093,
+    "street": "Rua José Navarro Gomes",
+    "housenumber": ""
+  },
+  "nomi|RUA JOSE REIS|1161": {
+    "lat": -20.5226597,
+    "lng": -47.3560446,
+    "street": "Rua José Reis",
+    "housenumber": ""
+  },
+  "nomi|AVENIDA DOUTOR ANTONIO BARBOZA FILHO|1584": null,
+  "nomi|AVENIDA DOUTOR CHAFIC FACURY|4405": {
+    "lat": -20.5513757,
+    "lng": -47.3721107,
+    "street": "Avenida Doutor Chafic Facury",
+    "housenumber": ""
+  },
+  "nomi|RUA IRMA MORELLI|361": {
+    "lat": -20.4870049,
+    "lng": -47.3997776,
+    "street": "Rua João Capistrano Neto",
+    "housenumber": ""
+  },
+  "nomi|RUA ROBERTA DE SOUZA ASSIS|3459": {
+    "lat": -20.5633536,
+    "lng": -47.355978,
+    "street": "Rua Roberta Souza Assis",
+    "housenumber": ""
+  },
+  "nomi|RUA TRISTAO DE ALMEIDA|4761": {
+    "lat": -20.5463519,
+    "lng": -47.4510833,
+    "street": "Avenida Wilson Sábio de Mello",
+    "housenumber": ""
+  },
+  "nomi|RODOVIA JOAO TRAFICANTE|10": {
+    "lat": -20.5400983,
+    "lng": -47.3591866,
+    "street": "Rodovia João Traficante",
+    "housenumber": ""
+  },
+  "nomi|AVENIDA JOSE PIMENTA SOBRINHO|300": {
+    "lat": -20.5421392,
+    "lng": -47.4525004,
+    "street": "Avenida José Pimenta Sobrinho",
+    "housenumber": ""
+  },
+  "nomi|RUA DOUTOR PLAUCIO ANGELO PRESOTTO|2489": {
+    "lat": -20.5411429,
+    "lng": -47.3871673,
+    "street": "Rua Doutor Pláucio Ângelo Presotto",
+    "housenumber": ""
+  },
+  "nomi|RUA DOUTOR CLEMENTE SEGUNDO PINHO|1441": null,
+  "nomi|RUA LUIZ GONZAGA VIEIRA DE ANDRADE|2910": {
+    "lat": -20.5142276,
+    "lng": -47.4436091,
+    "street": "Rua Luiz Gonzaga Vieira Andrade",
+    "housenumber": ""
+  },
+  "nomi|ALAMEDA DAS FIGUEIRAS|430": {
+    "lat": -20.5741444,
+    "lng": -47.3826322,
+    "street": "Alameda Figueiras",
+    "housenumber": ""
+  },
+  "nomi|RUA DOUTOR CLEMENTE SEGUNDO PINHO|": null,
+  "nomi|AVENIDA GABRIELA DE ALMEIDA PIRAJA|205": {
+    "lat": -20.5819486,
+    "lng": -47.3681529,
+    "street": "Avenida Gabriela Almeida Pirajá",
+    "housenumber": ""
+  },
+  "nomi|RUA BENEDITO MERLINO|921": {
+    "lat": -20.5146177,
+    "lng": -47.4153594,
+    "street": "Rua Benedito Merlino",
+    "housenumber": ""
+  },
+  "nomi|RUA DOUTOR BRAULIO ANDRADE JUNQUEIRA|3253": null,
+  "nomi|AVENIDA PEDRO HENRIQUE CINTRA|2360": {
+    "lat": -20.5120492,
+    "lng": -47.4139746,
+    "street": "Avenida Pedro Henrique Cintra",
+    "housenumber": ""
+  },
+  "nomi|RUA ANTONIO BERNARDES PINTO|3992": {
+    "lat": -20.5225168,
+    "lng": -47.409226,
+    "street": "Rua Antônio Bernardes Pinto",
+    "housenumber": ""
+  },
+  "nomi|RUA DOUTOR BRAULIO ANDRADE JUNQUEIRA|": {
+    "lat": -20.5215929,
+    "lng": -47.4106466,
+    "street": "Rua Doutor Antônio Bráulio Andrade Junqueira",
+    "housenumber": ""
+  },
+  "nomi|RUA CYRO EDUARDO ROSA FALEIROS|1480": {
+    "lat": -20.5768608,
+    "lng": -47.3640597,
+    "street": "Rua Cyro Eduardo Rosa Faleiros",
+    "housenumber": ""
+  },
+  "nomi|RUA REYNALDO CHIOCA|708": null,
+  "nomi|RUA DINOVAN VITORIANO|6230": {
+    "lat": -20.4931471,
+    "lng": -47.4035813,
+    "street": "Rua Dinovan Vitoriano",
+    "housenumber": ""
+  },
+  "nomi|RUA ARTHUR NOGUEIRA|680": {
+    "lat": -20.5502992,
+    "lng": -47.3973821,
+    "street": "Rua Arhur Nogueira",
+    "housenumber": ""
+  },
+  "nomi|AVENIDA MAGISTRADO RENATO SALLES DE ABREU|922": {
+    "lat": -20.5768396,
+    "lng": -47.3632229,
+    "street": "Avenida Magistrado Renato Salles Abreu",
+    "housenumber": ""
+  },
+  "nomi|RUA OSWALDO BORGES DE FREITAS|2610": {
+    "lat": -20.5363202,
+    "lng": -47.3613982,
+    "street": "Rua Oswaldo Borges Freitas",
+    "housenumber": ""
+  },
+  "nomi|AVENIDA CARLOS ROBERTO HADDAD|958": {
+    "lat": -20.5778679,
+    "lng": -47.3763425,
+    "street": "Avenida Carlos Roberto Haddad",
+    "housenumber": ""
+  },
+  "nomi|RUA CORONEL JOAQUIM BARBOZA DE SALLES PINTO|1570": {
+    "lat": -20.5115181,
+    "lng": -47.4268321,
+    "street": "Rua Coronel Joaquim Barboza Salles Pinto",
+    "housenumber": ""
+  },
+  "nomi|RUA REYNALDO CHIOCA|1200": null,
+  "nomi|AVENIDA VEREADOR JOSE GRANZOTTE|2627": {
+    "lat": -20.5373297,
+    "lng": -47.3756648,
+    "street": "Avenida Vereador José Granzotte",
+    "housenumber": ""
+  },
+  "nomi|AVENIDA ALBERTO PULICANO|4645": {
+    "lat": -20.5492749,
+    "lng": -47.4515349,
+    "street": "Avenida Alberto Pulicano",
+    "housenumber": ""
+  },
+  "nomi|RUA HIGINO PRIMON|740": {
+    "lat": -20.5373449,
+    "lng": -47.4643806,
+    "street": "Rua Higino Primon",
+    "housenumber": ""
+  },
+  "nomi|AVENIDA WILSON SABIO DE MELLO|3994": {
+    "lat": -20.5457783,
+    "lng": -47.4301042,
+    "street": "Avenida Wilson Sábio de Mello",
+    "housenumber": ""
+  },
+  "nomi|AVENIDA WILSON SABIO DE MELLO|3980": {
+    "lat": -20.5498447,
+    "lng": -47.4432274,
+    "street": "Avenida Wilson Sábio de Mello",
+    "housenumber": ""
+  },
+  "nomi|AVENIDA MAGISTRADO RENATO SALLES ABREU|714": {
+    "lat": -20.5728614,
+    "lng": -47.3789871,
+    "street": "Avenida Magistrado Renato Salles Abreu",
+    "housenumber": ""
+  },
+  "nomi|AVENIDA JOSE GRANZOTTE- VEREADOR|2627": {
+    "lat": -20.5373297,
+    "lng": -47.3756648,
+    "street": "Avenida Vereador José Granzotte",
+    "housenumber": ""
+  },
+  "nomi|RUA BENEDITO BARBOSA|1200": {
+    "lat": -20.5271093,
+    "lng": -47.3592981,
+    "street": "Rua Benedito Barbosa",
+    "housenumber": ""
+  },
+  "nomi|AVENIDA CHAFIC FACURY - DR.|3760": {
+    "lat": -20.5513757,
+    "lng": -47.3721107,
+    "street": "Avenida Doutor Chafic Facury",
+    "housenumber": ""
+  },
+  "nomi|AVENIDA DOUTOR ANTONIO BARBOZA FILHO|1426": null,
+  "nomi|RUA MINAS GERAIS|2035": {
+    "lat": -20.5253928,
+    "lng": -47.3799689,
+    "street": "Rua Minas Gerais",
+    "housenumber": ""
+  },
+  "nomi|RUA REYNALDO CHIOCA|858": null,
+  "nomi|AVENIDA MAGISTRADO RENATO SALLES DE ABREU|1074": {
+    "lat": -20.5728614,
+    "lng": -47.3789871,
+    "street": "Avenida Magistrado Renato Salles Abreu",
+    "housenumber": ""
+  },
+  "nomi|AVENIDA SAO VICENTE|6221": {
+    "lat": -20.558116,
+    "lng": -47.3797167,
+    "street": "Avenida São Vicente",
+    "housenumber": ""
+  },
+  "nomi|AVENIDA VEREADOR BERNARDINO PUCCI|2081": null,
+  "nomi|AVENIDA ADHEMAR POLO FILHO|2131": {
+    "lat": -20.5519232,
+    "lng": -47.3990536,
+    "street": "Avenida Adhemar Polo FIlho",
+    "housenumber": ""
+  },
+  "nomi|RUA NELSON JAPAULO|2571": null,
+  "nomi|AVENIDA CARLOS ROBERTO HADDAD|726": {
+    "lat": -20.5778679,
+    "lng": -47.3763425,
+    "street": "Avenida Carlos Roberto Haddad",
+    "housenumber": ""
+  },
+  "nomi|RUA JOAQUIM DE PAULA MARQUES|1823": {
+    "lat": -20.5951425,
+    "lng": -47.370208,
+    "street": "Rua Joaquim Paula Marquês",
+    "housenumber": ""
+  },
+  "nomi|RUA DOUTOR MARREY JUNIOR|2289": {
+    "lat": -20.5378984,
+    "lng": -47.3929511,
+    "street": "Rua Marrey Júnior",
+    "housenumber": ""
+  },
+  "nomi|RUA EURIBIADES FLORENTINO MOTTA|1145": {
+    "lat": -20.4734065,
+    "lng": -47.3965056,
+    "street": "Rua Euríbades Florentino Motta",
+    "housenumber": ""
+  },
+  "nomi|AVENIDA LUIZ VASCONCELOS PELIZARO|121": {
+    "lat": -20.5437686,
+    "lng": -47.4497938,
+    "street": "Avenida Luiz Vasconcelos Pelizaro",
+    "housenumber": ""
+  },
+  "nomi|AVENIDA ANTONIO VIEIRA - PE|501": {
+    "lat": -20.5031949,
+    "lng": -47.3904652,
+    "street": "Avenida Antônio Vieira",
+    "housenumber": ""
+  },
+  "nomi|RUA MARCOS EURIPEDES GOMES|4273": {
+    "lat": -20.5028522,
+    "lng": -47.3710615,
+    "street": "Rua Marcos Eurípedes Gomes",
+    "housenumber": ""
+  },
+  "nomi|RUA JOSE PEIXOTO|1771": {
+    "lat": -20.5656599,
+    "lng": -47.3953444,
+    "street": "Rua José Peixoto",
+    "housenumber": ""
+  },
+  "nomi|RUA ANTONIO RIBEIRO SILVA|181": {
+    "lat": -20.5038388,
+    "lng": -47.4104062,
+    "street": "Rua Antônio Ribeiro Silva",
+    "housenumber": ""
+  },
+  "nomi|AVENIDA WILSON SABIO DE MELLO|2730": {
+    "lat": -20.5428148,
+    "lng": -47.4223948,
+    "street": "Avenida Wilson Sábio de Mello",
+    "housenumber": ""
+  },
+  "nomi|AVENIDA WILSON SABIO DE MELLO|2740": {
+    "lat": -20.5428148,
+    "lng": -47.4223948,
+    "street": "Avenida Wilson Sábio de Mello",
+    "housenumber": ""
+  },
+  "nomi|RUA EZIO PUCCI|2951": {
+    "lat": -20.5484933,
+    "lng": -47.4372091,
+    "street": "Rua Ézio Pucci",
+    "housenumber": ""
+  },
+  "nomi|RUA OLIVIO FENATTI|149": {
+    "lat": -20.5492103,
+    "lng": -47.4333675,
+    "street": "Rua Olívio Fenatti",
+    "housenumber": ""
+  },
+  "nomi|RUA JONAS ALVES COSTA|75": {
+    "lat": -20.5286412,
+    "lng": -47.4011794,
+    "street": "Rua Jonas Alves Costa",
+    "housenumber": ""
+  },
+  "nomi|AVENIDA ANTONIO RODRIGUES NETTO|1149": {
+    "lat": -20.5235185,
+    "lng": -47.3950612,
+    "street": "Avenida Antônio Rodrigues Netto",
+    "housenumber": ""
+  },
+  "nomi|RUA BRODOSQUI|571": {
+    "lat": -20.5396894,
+    "lng": -47.4124042,
+    "street": "Rua Brodowski",
+    "housenumber": ""
+  },
+  "nomi|RUA CEZAR SIMOES|2973": {
+    "lat": -20.5730639,
+    "lng": -47.3854638,
+    "street": "Rua Cezar Simões",
+    "housenumber": ""
+  },
+  "nomi|RUA ELOY FRANCISCO MANTOVANI|172": {
+    "lat": -20.4783336,
+    "lng": -47.39094,
+    "street": "Rua Eloy Francisco Mantovani",
+    "housenumber": ""
+  },
+  "nomi|RUA JOVIANO ALBANO CARVALHO SARDINHA|4216": {
+    "lat": -20.555418,
+    "lng": -47.3819621,
+    "street": "Rua Joviano Albano Carvalho",
+    "housenumber": ""
+  },
+  "nomi|RUA IRENIO GRECCO|3770": {
+    "lat": -20.5130818,
+    "lng": -47.3990395,
+    "street": "Rua Irênio Grecco",
+    "housenumber": ""
+  },
+  "nomi|RUA ALLAN KARDEC|789": {
+    "lat": -20.5270659,
+    "lng": -47.4158573,
+    "street": "Rua Allan Kardec",
+    "housenumber": ""
+  },
+  "nomi|RUA WELTON DE ARAUJO CINTRA|922": {
+    "lat": -20.5250535,
+    "lng": -47.4275975,
+    "street": "Rua Welton Araújo Cintra",
+    "housenumber": ""
+  },
+  "nomi|RUA LUIZ ALVES FERREIRA|1111": {
+    "lat": -20.4760254,
+    "lng": -47.3918396,
+    "street": "Rua Luiz Alves Lima",
+    "housenumber": ""
+  },
+  "nomi|RUA ALCEU DE AMOROSO LIMA|1600": {
+    "lat": -20.577507,
+    "lng": -47.3651461,
+    "street": "Rua Alceu de Amoroso Lima",
+    "housenumber": ""
+  },
+  "nomi|RUA AFONSO BORGES DE FREITAS|640": {
+    "lat": -20.5292807,
+    "lng": -47.4546382,
+    "street": "Rua Afonso Borges de Freitas",
+    "housenumber": ""
+  },
+  "nomi|AVENIDA LUIZ VASCONCELOS PELIZARO|101": {
+    "lat": -20.5437686,
+    "lng": -47.4497938,
+    "street": "Avenida Luiz Vasconcelos Pelizaro",
+    "housenumber": ""
+  },
+  "nomi|RUA ANIZ NASSIF|2385": {
+    "lat": -20.5146202,
+    "lng": -47.3978133,
+    "street": "Rua Aniz Nassif",
+    "housenumber": ""
+  },
+  "nomi|RUA JOSE GARCIA BARBOSA|1820": {
+    "lat": -20.4877095,
+    "lng": -47.4213133,
+    "street": "Rua José Garcia Barbosa",
+    "housenumber": ""
+  },
+  "nomi|RUA CORONEL GERALDO MONTEIRO PAES LEME|307": null,
+  "nomi|RUA ALBERTO SCHIRATO|1040": {
+    "lat": -20.5607251,
+    "lng": -47.3994936,
+    "street": "Rua Alberto Schirato",
+    "housenumber": ""
+  },
+  "nomi|AVENIDA HUGO BETTARELLO|3760": {
+    "lat": -20.5404099,
+    "lng": -47.3677804,
+    "street": "Avenida Hugo Betarello",
+    "housenumber": ""
+  },
+  "nomi|RUA CORONEL GERALDO MONTEIRO PAES LEME|": null,
+  "nomi|RUA ANTONIO MESQUITA DE OLIVEIRA|144": null,
+  "nomi|RUA CLARAVAL|385": {
+    "lat": -20.5393517,
+    "lng": -47.41417,
+    "street": "Rua Claraval",
+    "housenumber": ""
+  },
+  "nomi|RUA THEREZA BAPTISTA AMARAL MARSON|3387": {
+    "lat": -20.4844994,
+    "lng": -47.4282257,
+    "street": "Rua Thereza Baptista Amaral Marson",
+    "housenumber": ""
+  },
+  "nomi|RUA PRINCESA IZABEL|701": null,
+  "nomi|RUA MAJOR MENDONCA|1914": {
+    "lat": -20.5292836,
+    "lng": -47.3895419,
+    "street": "Rua Major Mendonça",
+    "housenumber": ""
+  },
+  "nomi|RUA ARTHUR FRANCHINI|534": {
+    "lat": -20.5323169,
+    "lng": -47.4271093,
+    "street": "Rua Arthur Franchini",
+    "housenumber": ""
+  },
+  "nomi|RUA PRINCESA IZABEL|": null,
+  "nomi|AVENIDA MAJOR ELIAS MOTTA|2040": {
+    "lat": -20.5313867,
+    "lng": -47.3639705,
+    "street": "Avenida Major Elias Motta",
+    "housenumber": ""
+  },
+  "nomi|RUA MAJOR URIAS ANTONIO NASCIMENTO|1105": {
+    "lat": -20.5360199,
+    "lng": -47.4210368,
+    "street": "Rua Major Urias Antônio Nascimento",
+    "housenumber": ""
+  },
+  "nomi|RUA CYRO EDUARDO ROSA FALEIROS - DR.|691": null,
+  "nomi|RUA BENEVIDES BARBOSA|2660": {
+    "lat": -20.5123211,
+    "lng": -47.4383727,
+    "street": "Rua Benevides Barbosa",
+    "housenumber": ""
+  },
+  "nomi|RUA ANTONIO MODENEZI|1549": {
+    "lat": -20.5373315,
+    "lng": -47.4293682,
+    "street": "Rua Antônio Mondenezi",
+    "housenumber": ""
+  },
+  "nomi|RUA CYRO EDUARDO ROSA FALEIROS - DR.|": {
+    "lat": -20.5740684,
+    "lng": -47.3750218,
+    "street": "Rua Cyro Eduardo Rosa Faleiros",
+    "housenumber": ""
+  },
+  "nomi|AVENIDA ELISA VERZOLA GOSUEN|2790": {
+    "lat": -20.5441166,
+    "lng": -47.3727959,
+    "street": "Avenida Eliza Verzola Gosuen",
+    "housenumber": ""
+  },
+  "nomi|RUA BENEDITA GABRIELA BARBOSA IGNEZ|100": {
+    "lat": -20.5441161,
+    "lng": -47.4551348,
+    "street": "Rua Benedita Gabriela Barbosa Ignez",
+    "housenumber": ""
+  },
+  "nomi|RUA CLAUDIO SILVEIRA|934": {
+    "lat": -20.5245241,
+    "lng": -47.4274543,
+    "street": "Rua Cláudio Silveira",
+    "housenumber": ""
+  },
+  "nomi|AVENIDA LEILA SCARABUCCI GUIMARAES|2920": {
+    "lat": -20.5157787,
+    "lng": -47.3689124,
+    "street": "Avenida Leila Scarabucci Guimarães",
+    "housenumber": ""
+  },
+  "nomi|RUA SACRAMENTO|765": {
+    "lat": -20.5462325,
+    "lng": -47.4138763,
+    "street": "Rua Sacramento",
+    "housenumber": ""
+  },
+  "nomi|RUA BRUNO CESAR PRADO NOGUEIRA|401": {
+    "lat": -20.5439807,
+    "lng": -47.439002,
+    "street": "Rua Bruno César Prado Nogueira",
+    "housenumber": ""
+  },
+  "nomi|AVENIDA CARLOS ROBERTO HADDAD|558": {
+    "lat": -20.5780041,
+    "lng": -47.3765438,
+    "street": "Avenida Carlos Roberto Haddad",
+    "housenumber": ""
+  },
+  "nomi|AVENIDA MINISTRO RUI BARBOSA|1885": {
+    "lat": -20.5274013,
+    "lng": -47.438884,
+    "street": "Avenida Ministro Rui Barbosa",
+    "housenumber": ""
+  },
+  "nomi|RUA REYNALDO CHIOCA|1040": null,
+  "nomi|RUA CYRO EDUARDO ROSA FALEIROS|619": {
+    "lat": -20.5749655,
+    "lng": -47.3693708,
+    "street": "Rua Cyro Eduardo Rosa Faleiros",
+    "housenumber": ""
+  },
+  "nomi|RUA VITORIO FERRARO|100": {
+    "lat": -20.545871,
+    "lng": -47.4517493,
+    "street": "Rua Vitório Ferrari",
+    "housenumber": "100"
+  },
+  "nomi|RUA ANA CUSTODIO PERISSE|1140": {
+    "lat": -20.542704,
+    "lng": -47.4261713,
+    "street": "Rua Ana Custódio Perisse",
+    "housenumber": ""
+  },
+  "nomi|AVENIDA DOUTOR WILLIAM AZZUZ|250": null,
+  "nomi|RUA BARAO SANTO ANGELO|569": {
+    "lat": -20.5008534,
+    "lng": -47.4026711,
+    "street": "Rua Barão Santo Ângelo",
+    "housenumber": ""
+  },
+  "nomi|RUA DIOGO RODRIGUES GARCIA|1300": {
+    "lat": -20.5153101,
+    "lng": -47.3711244,
+    "street": "Rua Diogo Rodrigues Garcia",
+    "housenumber": ""
+  },
+  "nomi|RUA SALIM EMER|1051": {
+    "lat": -20.540583,
+    "lng": -47.4282308,
+    "street": "Rua Salim Emer",
+    "housenumber": ""
+  },
+  "nomi|RUA ANTONIO COVAS|1110": {
+    "lat": -20.5598842,
+    "lng": -47.4008643,
+    "street": "Rua Antônio Covas",
+    "housenumber": ""
+  },
+  "nomi|RUA FERNANDO BEGHELLI|961": {
+    "lat": -20.5255597,
+    "lng": -47.3923553,
+    "street": "Rua Fernando Beghelli",
+    "housenumber": ""
+  },
+  "nomi|RUA HERCILIO BATISTA DE AVELAR|938": {
+    "lat": -20.5560186,
+    "lng": -47.3987829,
+    "street": "Rua Hercílio Batista de Avelar",
+    "housenumber": ""
+  },
+  "nomi|RUA NORBERTO BASSALO|990": {
+    "lat": -20.4986494,
+    "lng": -47.4158814,
+    "street": "Rua Norberto Bassalo",
+    "housenumber": ""
+  },
+  "nomi|RUA ALFONSO SANCHES SIMON|741": {
+    "lat": -20.5661886,
+    "lng": -47.3799041,
+    "street": "Rua Alfonso Sanches Simão",
+    "housenumber": ""
+  },
+  "nomi|RUA ORCALINA DOS SANTOS|5797": {
+    "lat": -20.5565089,
+    "lng": -47.3649289,
+    "street": "Rua Orcalina Santos",
+    "housenumber": ""
+  },
+  "nomi|RUA ALICE SOARES DE OLIVEIRA|1921": {
+    "lat": -20.5108083,
+    "lng": -47.3704979,
+    "street": "Rua Alice Soares Oliveira",
+    "housenumber": ""
+  },
+  "nomi|RUA PROFESSORA ANALIA ALVES TEIXEIRA|2966": {
+    "lat": -20.5051661,
+    "lng": -47.4154942,
+    "street": "Rua Professora Anália Alves Teixeira",
+    "housenumber": ""
+  },
+  "nomi|AVENIDA JOSE DA SILVA|3105": {
+    "lat": -20.5209922,
+    "lng": -47.4097322,
+    "street": "Avenida José Silva",
+    "housenumber": ""
+  },
+  "nomi|AVENIDA ALBERTO PULICANO|3731": {
+    "lat": -20.5492749,
+    "lng": -47.4515349,
+    "street": "Avenida Alberto Pulicano",
+    "housenumber": ""
+  },
+  "nomi|RUA MARIA GARCIA MOLINA|340": {
+    "lat": -20.5704866,
+    "lng": -47.3768318,
+    "street": "Rua Maria Garcia Molina",
+    "housenumber": ""
+  },
+  "nomi|RUA JOSE DEOCLECIANO RIBEIRO|4680": {
+    "lat": -20.5551752,
+    "lng": -47.3736741,
+    "street": "Rua José Deocleciano Ribeiro",
+    "housenumber": ""
+  },
+  "nomi|RUA EDUARDO AZZUZ|1255": {
+    "lat": -20.5161253,
+    "lng": -47.3720422,
+    "street": "Rua Eduardo Azzuz",
+    "housenumber": ""
+  },
+  "nomi|RUA DOS BEM-TE-VIS|4145": {
+    "lat": -20.5800409,
+    "lng": -47.3851984,
+    "street": "Rua Bem-Te-Vis",
+    "housenumber": ""
+  },
+  "nomi|RUA CONCEICAO DE SOUZA BARBOSA|260": {
+    "lat": -20.5344718,
+    "lng": -47.4581984,
+    "street": "Rua Conceição Souza Barbosa",
+    "housenumber": ""
+  },
+  "nomi|AVENIDA ARTHUR DA COSTA E SILVA|5938": null,
+  "nomi|RUA CRISTINA TAVEIRA DE FREITAS|6470": null,
+  "nomi|AVENIDA JOAO GONCALVES|1443": {
+    "lat": -20.4880969,
+    "lng": -47.412748,
+    "street": "Avenida João Gonçalves",
+    "housenumber": ""
+  },
+  "nomi|RUA CEARA|1190": {
+    "lat": -20.5264529,
+    "lng": -47.3724305,
+    "street": "Rua Ceará",
+    "housenumber": ""
+  },
+  "nomi|RUA CRISTINA TAVEIRA DE FREITAS|": null,
+  "nomi|AVENIDA ELISA VERZOLA GOSUEN|3620": {
+    "lat": -20.5441166,
+    "lng": -47.3727959,
+    "street": "Avenida Eliza Verzola Gosuen",
+    "housenumber": ""
+  },
+  "nomi|AVENIDA HUGO BETTARELLO|3707": {
+    "lat": -20.5404099,
+    "lng": -47.3677804,
+    "street": "Avenida Hugo Betarello",
+    "housenumber": ""
+  },
+  "nomi|AVENIDA HUGO BETTARELLO|3899": {
+    "lat": -20.5404099,
+    "lng": -47.3677804,
+    "street": "Avenida Hugo Betarello",
+    "housenumber": ""
+  },
+  "nomi|AVENIDA HUGO BETTARELLO|3903": {
+    "lat": -20.5404099,
+    "lng": -47.3677804,
+    "street": "Avenida Hugo Betarello",
+    "housenumber": ""
+  },
+  "nomi|AVENIDA DOUTOR SEVERINO MARCIO PEREIRA MEIRELLES|2275": {
+    "lat": -20.5062485,
+    "lng": -47.4337054,
+    "street": "Avenida Doutor Severino Marcio Pereira Meirelles",
+    "housenumber": ""
+  },
+  "nomi|RUA CAVALHEIRO PETRAGLIA|89": {
+    "lat": -20.5361236,
+    "lng": -47.4188818,
+    "street": "Rua Cavalheiro Petráglia",
+    "housenumber": ""
+  },
+  "nomi|AVENIDA ELIAS ABRAO|451": {
+    "lat": -20.5397574,
+    "lng": -47.4224639,
+    "street": "Avenida Elias Abrão",
+    "housenumber": ""
+  },
+  "nomi|RUA HEDD LAMAR RIBEIRO|2161": {
+    "lat": -20.5680652,
+    "lng": -47.3976784,
+    "street": "Rua Hedd Lamar Ribeiro",
+    "housenumber": ""
+  },
+  "nomi|RUA REYNALDO CHIOCA|1520": null,
+  "nomi|AVENIDA ELISA VERZOLA GOSUEN|3347": {
+    "lat": -20.5438455,
+    "lng": -47.3868347,
+    "street": "Avenida Eliza Verzola Gosuen",
+    "housenumber": ""
+  },
+  "nomi|RUA REYNALDO CHIOCA|660": null,
+  "nomi|AVENIDA ALCINO TEIXEIRA SILVA|1041": {
+    "lat": -20.5116304,
+    "lng": -47.4230135,
+    "street": "Avenida Alcino Teixeira da Silva",
+    "housenumber": ""
+  },
+  "nomi|AVENIDA MARGINAL|2500": {
+    "lat": -20.5225722,
+    "lng": -47.4188017,
+    "street": "Avenida Marginal",
+    "housenumber": ""
+  },
+  "nomi|RUA JOAQUIM POUSA ARAUJO|2755": {
+    "lat": -20.5437741,
+    "lng": -47.3902925,
+    "street": "Rua Joaquim Pousa Araújo",
+    "housenumber": ""
+  },
+  "nomi|RUA ANTONIO TORRES PENEDO|640": {
+    "lat": -20.5375837,
+    "lng": -47.428321,
+    "street": "Rua Antônio Torres Penedo",
+    "housenumber": ""
+  },
+  "nomi|RUA JOSE ABRAO DA SILVA|2340": null,
+  "nomi|RUA JOSE MARIA JACINTHO REBELO|5151": {
+    "lat": -20.4985804,
+    "lng": -47.4048287,
+    "street": "Rua José Maria Jacintho Rebelo",
+    "housenumber": ""
+  },
+  "nomi|RUA VEREADOR JOSE GRANZOTTE|": null,
+  "nomi|AVENIDA CESAR MARTINS PIRAJA|1521": {
+    "lat": -20.5866431,
+    "lng": -47.3731456,
+    "street": "Avenida César Martins Pirajá",
+    "housenumber": ""
+  },
+  "nomi|AVENIDA ELIZA VERZOLA GOZUEN|2635": null,
+  "nomi|AVENIDA EMILIO PALUDETTO|5540": {
+    "lat": -20.5649793,
+    "lng": -47.3647152,
+    "street": "Avenida Emílio Paludetto",
+    "housenumber": ""
+  },
+  "nomi|RUA ELY JARBAS CINTRA|1540": {
+    "lat": -20.5140663,
+    "lng": -47.3737482,
+    "street": "Rua Ely Jarbas Cintra",
+    "housenumber": ""
+  },
+  "nomi|AVENIDA PEDRO CALANDRIA FERNANDES|2751": {
+    "lat": -20.4884216,
+    "lng": -47.4153529,
+    "street": "Avenida Pedro Calandria Fernandes",
+    "housenumber": ""
+  },
+  "nomi|AVENIDA EUCLIDES VIEIRA COELHO|3390": {
+    "lat": -20.5728976,
+    "lng": -47.3884397,
+    "street": "Avenida Euclides Vieira Coelho",
+    "housenumber": ""
+  },
+  "nomi|AVENIDA SAO VICENTE|4671": {
+    "lat": -20.558116,
+    "lng": -47.3797167,
+    "street": "Avenida São Vicente",
+    "housenumber": ""
+  },
+  "nomi|AVENIDA WANDERLEY SILVEIRA|4351": {
+    "lat": -20.4737007,
+    "lng": -47.4127071,
+    "street": "Avenida Wanderlei Silveira",
+    "housenumber": ""
+  },
+  "nomi|RUA MARREY JUNIOR ---- DR.|2255": {
+    "lat": -20.5378984,
+    "lng": -47.3929511,
+    "street": "Rua Marrey Júnior",
+    "housenumber": ""
+  },
+  "nomi|AVENIDA WILSON SABIO DE MELLO|4460": {
+    "lat": -20.5488672,
+    "lng": -47.44015,
+    "street": "Avenida Wilson Sábio de Mello",
+    "housenumber": ""
+  },
+  "nomi|RUA ALFREDO CASALE|1611": {
+    "lat": -20.5303658,
+    "lng": -47.431953,
+    "street": "Rua Alfredo Casale",
+    "housenumber": ""
+  },
+  "nomi|RUA AMELIA CORTEZ VALERINI|1040": {
+    "lat": -20.5656046,
+    "lng": -47.3743814,
+    "street": "Rua Amélia Cortez Valerini",
+    "housenumber": ""
+  },
+  "nomi|RUA SILAINE MACHADO SIMON SANCHES|3306": {
+    "lat": -20.5675507,
+    "lng": -47.3475677,
+    "street": "Rua Silâine Machado Simon Sanches",
+    "housenumber": ""
+  },
+  "nomi|RUA DOS JAMBOLOES|4648": {
+    "lat": -20.5111929,
+    "lng": -47.4038454,
+    "street": "Rua Jambolões",
+    "housenumber": ""
+  },
+  "nomi|RUA ALZIRA DE CASTRO OLIVEIRA|5125": {
+    "lat": -20.5492308,
+    "lng": -47.3543515,
+    "street": "Rua Alzira de Castro Oliveira",
+    "housenumber": ""
+  },
+  "nomi|RUA COMANDANTE SALGADO|1475": {
+    "lat": -20.5389811,
+    "lng": -47.4078715,
+    "street": "Rua Comandante Salgado",
+    "housenumber": ""
+  },
+  "nomi|RUA JOSE PEREIRA LIMA|1781": {
+    "lat": -20.4979818,
+    "lng": -47.419972,
+    "street": "Rua José Pereira Lima",
+    "housenumber": ""
+  },
+  "nomi|RUA ANTONIO PEDIGONI|1271": {
+    "lat": -20.5185389,
+    "lng": -47.3532478,
+    "street": "Rua Antônio Pedigoni",
+    "housenumber": ""
+  },
+  "nomi|RUA JORGE ASTUN|311": {
+    "lat": -20.5362269,
+    "lng": -47.4570867,
+    "street": "Rua Jorge Astun",
+    "housenumber": ""
+  },
+  "nomi|RUA MARIA AMELIA JUNQUEIRA|4095": null,
+  "nomi|RUA FRANCISCO CANDIDO ALVES - DR.|1171": null,
+  "nomi|RUA BELEM|1231": {
+    "lat": -20.5254505,
+    "lng": -47.366369,
+    "street": "Rua Belém",
+    "housenumber": ""
+  },
+  "nomi|RUA MARIA AMELIA JUNQUEIRA|": null,
+  "nomi|RUA FRANCISCO CANDIDO ALVES - DR.|": {
+    "lat": -20.5299213,
+    "lng": -47.4186431,
+    "street": "Rua Doutor Francisco Cândido Alves",
+    "housenumber": ""
+  },
+  "nomi|RUA BENEDITO BERNARDES DA SILVA|2088": {
+    "lat": -20.5501011,
+    "lng": -47.4019441,
+    "street": "Rua Benedito Bernardes SIlva",
+    "housenumber": ""
+  },
+  "nomi|RUA ORLANDA PENHA DA SILVA|2181": null,
+  "nomi|RUA CECIM MIGUEL - DR|2650": {
+    "lat": -20.5085118,
+    "lng": -47.3963116,
+    "street": "Rua Doutor Cecim MIguel",
+    "housenumber": ""
+  },
+  "nomi|AVENIDA ELIAS ABRAO|1211": {
+    "lat": -20.5397574,
+    "lng": -47.4224639,
+    "street": "Avenida Elias Abrão",
+    "housenumber": ""
+  },
+  "nomi|RUA ORLANDA PENHA DA SILVA|": null,
+  "nomi|RUA AVELINO ALGARTE BANHOS|1182": {
+    "lat": -20.5155546,
+    "lng": -47.3716813,
+    "street": "Rua Avelino Algarte Banhos",
+    "housenumber": ""
+  },
+  "nomi|AVENIDA JOSE ARIOVALDO MAMBRINI|2175": {
+    "lat": -20.5095513,
+    "lng": -47.4386457,
+    "street": "Avenida José Ariovaldo Mambrini",
+    "housenumber": ""
+  },
+  "nomi|RUA MANIF ELIAS PEDRO|3224": {
+    "lat": -20.5477226,
+    "lng": -47.3803798,
+    "street": "Rua Manif Elias Pedro",
+    "housenumber": ""
+  },
+  "nomi|RUA PIAUI|1921": {
+    "lat": -20.5315461,
+    "lng": -47.3679846,
+    "street": "Rua Piauí",
+    "housenumber": ""
+  },
+  "nomi|RUA ANTONIO ALVES TAVEIRA|1955": {
+    "lat": -20.5159482,
+    "lng": -47.3953809,
+    "street": "Rua Antônio Alves Taveira",
+    "housenumber": ""
+  },
+  "nomi|PRACA DAVID EWBANK|1890": null,
+  "nomi|RUA LUIS FABIANO MURARI|4100": null,
+  "nomi|RUA JOSE FERREIRA|2700": {
+    "lat": -20.5349572,
+    "lng": -47.3629204,
+    "street": "Rua José Ferreira",
+    "housenumber": ""
+  },
+  "nomi|PRACA DAVID EWBANK|": null,
+  "nomi|RUA LUIS FABIANO MURARI|": null,
+  "nomi|RUA HOMERO BARBOSA SANDOVAL|2260": {
+    "lat": -20.511569,
+    "lng": -47.3967056,
+    "street": "Rua Homero Barbosa Sandoval",
+    "housenumber": ""
+  },
+  "nomi|RUA ANGELICA GOMES FALLEIROS|3590": null,
+  "nomi|RUA NICOLA ARCHETTI|1105": {
+    "lat": -20.5254733,
+    "lng": -47.3906994,
+    "street": "Rua Nicola Archetti",
+    "housenumber": ""
+  },
+  "nomi|RUA JOAO MARTINS DIAS|5021": {
+    "lat": -20.5041753,
+    "lng": -47.4082557,
+    "street": "Rua João Martins Dias",
+    "housenumber": ""
+  },
+  "nomi|RUA GERALDO BOMBICINO|2650": {
+    "lat": -20.5593709,
+    "lng": -47.3941031,
+    "street": "Rua Geraldo Bombicino",
+    "housenumber": ""
+  },
+  "nomi|RUA MOACIR FANAN|6310": {
+    "lat": -20.5714295,
+    "lng": -47.3726529,
+    "street": "Rua Moacir Fanan",
+    "housenumber": ""
+  },
+  "nomi|AVENIDA RICARTE SOARES SILVA|1060": {
+    "lat": -20.4829498,
+    "lng": -47.4021493,
+    "street": "Avenida Ricarte Soares SIlva",
+    "housenumber": ""
+  },
+  "nomi|AVENIDA RICARTE SOARES SILVA|1331": {
+    "lat": -20.4833716,
+    "lng": -47.401465,
+    "street": "Avenida Ricarte Soares SIlva",
+    "housenumber": ""
+  },
+  "nomi|AVENIDA EMILIO PALUDETTO|6240": {
+    "lat": -20.5723195,
+    "lng": -47.3699127,
+    "street": "Avenida Emílio Paludetto",
+    "housenumber": ""
+  },
+  "nomi|AVENIDA DOUTOR ABRAHAO BRICKMANN - LADO PAR|2595": null,
+  "nomi|RUA FERNANDO DA SILVA COSTA|102": {
+    "lat": -20.5426261,
+    "lng": -47.4515565,
+    "street": "Rua Fernando Silva Costa",
+    "housenumber": ""
+  },
+  "nomi|RUA MAMEDE SILVA|2941": {
+    "lat": -20.5085456,
+    "lng": -47.4151186,
+    "street": "Rua Mamede Silva",
+    "housenumber": ""
+  },
+  "nomi|AVENIDA ANTONIO RODRIGUES NETTO|1060": {
+    "lat": -20.5230392,
+    "lng": -47.3948225,
+    "street": "Avenida Antônio Rodrigues Netto",
+    "housenumber": ""
+  },
+  "nomi|RUA JOSE MARIA JACINTHO REBELO|6181": {
+    "lat": -20.4985804,
+    "lng": -47.4048287,
+    "street": "Rua José Maria Jacintho Rebelo",
+    "housenumber": ""
+  },
+  "nomi|RUA GENERAL BERTHOLDO KLINGER|5270": null,
+  "nomi|RUA DOS GUARANIS|982": {
+    "lat": -20.5205256,
+    "lng": -47.4322149,
+    "street": "Rua dos Guaranis",
+    "housenumber": ""
+  },
+  "nomi|RUA ARTHUR FRANCHINI|1693": {
+    "lat": -20.5323169,
+    "lng": -47.4271093,
+    "street": "Rua Arthur Franchini",
+    "housenumber": ""
+  },
+  "nomi|AVENIDA CESAR MARTINS PIRAJA|1619": {
+    "lat": -20.592779,
+    "lng": -47.3679377,
+    "street": "Avenida César Martins Pirajá",
+    "housenumber": ""
+  },
+  "nomi|AVENIDA MAGISTRADO RENATO SALLES DE ABREU|1420": {
+    "lat": -20.5728614,
+    "lng": -47.3789871,
+    "street": "Avenida Magistrado Renato Salles Abreu",
+    "housenumber": ""
+  },
+  "nomi|AVENIDA BRASIL|3180": {
+    "lat": -20.5249167,
+    "lng": -47.3594525,
+    "street": "Avenida Brasil",
+    "housenumber": ""
+  },
+  "nomi|RUA AGUA SANTA|416": {
+    "lat": -20.5277558,
+    "lng": -47.4256155,
+    "street": "Rua Água Santa",
+    "housenumber": ""
+  },
+  "nomi|RUA MAJOR MOURA MATTOS|1261": {
+    "lat": -20.5274822,
+    "lng": -47.4336712,
+    "street": "Rua Major Moura Mattos",
+    "housenumber": ""
+  },
+  "nomi|RUA THOMAZ GONZAGA|2166": {
+    "lat": -20.5336099,
+    "lng": -47.401961,
+    "street": "Rua Thomaz Gonzaga",
+    "housenumber": ""
+  },
+  "nomi|AVENIDA DOUTOR ANTONIO BARBOZA FILHO|111": null,
+  "nomi|AVENIDA DOUTOR HELIO PALERMO|6740": {
+    "lat": -20.5212713,
+    "lng": -47.3991421,
+    "street": "Avenida Doutor Hélio Palermo",
+    "housenumber": ""
+  },
+  "nomi|RUA MINAS GERAIS|794": {
+    "lat": -20.5253928,
+    "lng": -47.3799689,
+    "street": "Rua Minas Gerais",
+    "housenumber": ""
+  },
+  "nomi|RUA PROFESSORA SUZANA RIBEIRO SANDOVAL|537": {
+    "lat": -20.5491681,
+    "lng": -47.4035899,
+    "street": "Rua Professora Suzana Ribeiro Sandoval",
+    "housenumber": ""
+  },
+  "nomi|RUA ANESIO BASILIO SANTOS|2000": {
+    "lat": -20.5206443,
+    "lng": -47.440513,
+    "street": "Rua Anésio Basílio Santos",
+    "housenumber": ""
+  },
+  "nomi|AVENIDA ELISA VERZOLA GOSUEN|2614": {
+    "lat": -20.5441166,
+    "lng": -47.3727959,
+    "street": "Avenida Eliza Verzola Gosuen",
+    "housenumber": ""
+  },
+  "nomi|RUA JOANITA ALVES CARDOSO DE TOLEDO|170": {
+    "lat": -20.5199453,
+    "lng": -47.4069323,
+    "street": "Rua Joanita Alves Cardoso Toledo",
+    "housenumber": ""
+  },
+  "nomi|RUA CAVALHEIRO ANGELO PRESOTTO|327": {
+    "lat": -20.5361285,
+    "lng": -47.3916265,
+    "street": "Rua Cavalheiro Ângelo Presotto",
+    "housenumber": ""
+  },
+  "nomi|AVENIDA DOS SAPATEIROS|1911": {
+    "lat": -20.5668013,
+    "lng": -47.4041136,
+    "street": "Avenida dos Sapateiros",
+    "housenumber": ""
+  },
+  "nomi|RUA SANTA CATARINA|1685": {
+    "lat": -20.5286549,
+    "lng": -47.3807883,
+    "street": "Rua Santa Catarina",
+    "housenumber": ""
+  },
+  "nomi|RUA AVELINO ALGARTE BANHOS|1081": {
+    "lat": -20.5155546,
+    "lng": -47.3716813,
+    "street": "Rua Avelino Algarte Banhos",
+    "housenumber": ""
+  },
+  "nomi|RUA ANTONIO JOSE CANO VERGARA|3055": {
+    "lat": -20.56563,
+    "lng": -47.3504968,
+    "street": "Rua Antônio José Cano Vergara",
+    "housenumber": ""
+  },
+  "nomi|RUA ANTONIO TORRES PENEDO|850": {
+    "lat": -20.5429907,
+    "lng": -47.4225973,
+    "street": "Rua Antônio Torres Penedo",
+    "housenumber": ""
+  },
+  "nomi|AVENIDA MAGISTRADO RENATO SALLES DE ABREU|558": {
+    "lat": -20.5768396,
+    "lng": -47.3632229,
+    "street": "Avenida Magistrado Renato Salles Abreu",
+    "housenumber": ""
+  },
+  "nomi|RUA JOSE ANTONIO DOS SANTOS|5721": {
+    "lat": -20.5701499,
+    "lng": -47.3761974,
+    "street": "Rua José Antônio Santos",
+    "housenumber": ""
+  },
+  "nomi|AVENIDA ANTONIO RODRIGUES NETTO|1147": {
+    "lat": -20.5230392,
+    "lng": -47.3948225,
+    "street": "Avenida Antônio Rodrigues Netto",
+    "housenumber": ""
+  },
+  "nomi|RUA CUBA|1180": {
+    "lat": -20.5492837,
+    "lng": -47.4067456,
+    "street": "Rua Cuba",
+    "housenumber": ""
+  },
+  "nomi|RUA VENEZUELA|1490": {
+    "lat": -20.550671,
+    "lng": -47.4039607,
+    "street": "Rua Venezuela",
+    "housenumber": ""
+  },
+  "nomi|RUA JOAO MORITZ RUGENDAS|651": {
+    "lat": -20.5058981,
+    "lng": -47.3944259,
+    "street": "Rua João Moritz Rugendas",
+    "housenumber": ""
+  },
+  "nomi|RUA ANA DAMASCENO DE PADUA|4860": {
+    "lat": -20.5573837,
+    "lng": -47.3711001,
+    "street": "Rua Ana Damasceno Pádua",
+    "housenumber": ""
+  },
+  "nomi|RUA MARTIN LUTHER KING|1597": {
+    "lat": -20.5468642,
+    "lng": -47.3947672,
+    "street": "Rua Martin Luther King",
+    "housenumber": ""
+  },
+  "nomi|RUA IRENIO GRECCO|3210": {
+    "lat": -20.5235106,
+    "lng": -47.4064991,
+    "street": "Rua Irênio Grecco",
+    "housenumber": ""
+  },
+  "nomi|RUA CARLOS EDUARDO PONCE|1005": {
+    "lat": -20.5656548,
+    "lng": -47.3862992,
+    "street": "Rua Carlos Eduardo Ponce",
+    "housenumber": ""
+  },
+  "nomi|RUA MOACYR FALEIROS|5870": {
+    "lat": -20.5418659,
+    "lng": -47.3581561,
+    "street": "Rua Antônio Urquizza Moratto Filho",
+    "housenumber": ""
+  },
+  "nomi|AVENIDA LISETE COELHO LOURENCO|1745": {
+    "lat": -20.511196,
+    "lng": -47.4218871,
+    "street": "Avenida Lisete Coelho Lourenço",
+    "housenumber": ""
+  },
+  "nomi|RUA ELIAS SAMPAIO DA SILVA|2060": {
+    "lat": -20.5488715,
+    "lng": -47.4286852,
+    "street": "Rua Elias Sampaio Silva",
+    "housenumber": ""
+  },
+  "nomi|AVENIDA MAGISTRADO RENATO SALLES DE ABREU|2360": {
+    "lat": -20.5728614,
+    "lng": -47.3789871,
+    "street": "Avenida Magistrado Renato Salles Abreu",
+    "housenumber": ""
+  },
+  "nomi|AVENIDA ELISA VERZOLA GOSUEN|3641": {
+    "lat": -20.5439127,
+    "lng": -47.3779343,
+    "street": "Avenida Elisa Verzola Gosuen",
+    "housenumber": ""
+  },
+  "nomi|AVENIDA DOUTOR IVOM RODRIGUES PEREIRA|5241": null,
+  "nomi|AVENIDA CHAFIC FACURY - DR.|4301": {
+    "lat": -20.5513757,
+    "lng": -47.3721107,
+    "street": "Avenida Doutor Chafic Facury",
+    "housenumber": ""
+  },
+  "nomi|AVENIDA DOUTOR CHAFIC FACURY|3011": {
+    "lat": -20.5513757,
+    "lng": -47.3721107,
+    "street": "Avenida Doutor Chafic Facury",
+    "housenumber": ""
+  },
+  "nomi|AVENIDA DOUTOR IVOM RODRIGUES PEREIRA|": null,
+  "nomi|RUA ALFREDO BITTAR|3280": {
+    "lat": -20.5414479,
+    "lng": -47.3619905,
+    "street": "Rua Alfredo Bittar",
+    "housenumber": ""
+  },
+  "nomi|RUA VERDI VOSS DE MENEZES|2621": {
+    "lat": -20.538322,
+    "lng": -47.3671461,
+    "street": "Rua Verdi Voss de Menezes",
+    "housenumber": ""
+  },
+  "nomi|RUA VOLUNTARIO MARIO MAZINI|2240": {
+    "lat": -20.5387178,
+    "lng": -47.4095627,
+    "street": "Rua Voluntário Mário Mazini",
+    "housenumber": ""
+  },
+  "nomi|RUA SARGENTO ALDROVANDER BUENO MARQUES|881": {
+    "lat": -20.5163505,
+    "lng": -47.3939251,
+    "street": "Rua Sargento Aldrovander Bueno Marquês",
+    "housenumber": ""
+  },
+  "nomi|RUA JOAO QUIRINO DE SOUZA|1018": {
+    "lat": -20.5466439,
+    "lng": -47.3955708,
+    "street": "Rua João Quirino Souza",
+    "housenumber": ""
+  },
+  "nomi|RUA SEVERO BRAGA|940": {
+    "lat": -20.5251769,
+    "lng": -47.3536806,
+    "street": "Rua Severo Braga",
+    "housenumber": ""
+  },
+  "nomi|RUA DINAMERICO BAPTISTA PEREIRA|1645": {
+    "lat": -20.5120543,
+    "lng": -47.4266009,
+    "street": "Rua Dinamérico Baptista Pereira",
+    "housenumber": ""
+  },
+  "nomi|RUA DORIVALDO CHIOCA|3159": null,
+  "nomi|AVENIDA JOAO GONCALVES|1553": {
+    "lat": -20.4880969,
+    "lng": -47.412748,
+    "street": "Avenida João Gonçalves",
+    "housenumber": ""
+  },
+  "nomi|RUA ANA MARIA BONETI|1021": {
+    "lat": -20.4837515,
+    "lng": -47.402844,
+    "street": "Rua Ana Maria Boneti",
+    "housenumber": ""
+  },
+  "nomi|RUA DORIVALDO CHIOCA|": null,
+  "nomi|RUA MARIA JOSE LOVO VOLPE|6595": {
+    "lat": -20.567689,
+    "lng": -47.3590093,
+    "street": "Rua Maria José Lovo Volpe",
+    "housenumber": ""
+  },
+  "nomi|RUA DELCIDES PRESOTTO|1369": {
+    "lat": -20.5219952,
+    "lng": -47.392936,
+    "street": "Rua Delcídes Presotto",
+    "housenumber": ""
+  },
+  "nomi|RUA MARECHAL CAXIAS|2047": {
+    "lat": -20.5322802,
+    "lng": -47.4032033,
+    "street": "Rua Marechal Caxias",
+    "housenumber": ""
+  },
+  "nomi|AVENIDA SAO FRANCISCO DE ASSIS|931": {
+    "lat": -20.4825727,
+    "lng": -47.4004104,
+    "street": "Avenida São Francisco de Assis",
+    "housenumber": ""
+  },
+  "nomi|RUA BARAO SANTO ANGELO|615": {
+    "lat": -20.5008534,
+    "lng": -47.4026711,
+    "street": "Rua Barão Santo Ângelo",
+    "housenumber": ""
+  },
+  "nomi|AVENIDA BRASIL|3121": {
+    "lat": -20.5269781,
+    "lng": -47.3870701,
+    "street": "Avenida Brasil",
+    "housenumber": ""
+  },
+  "nomi|RUA ARLINDO JOSE FERREIRA|1205": {
+    "lat": -20.5224058,
+    "lng": -47.3925257,
+    "street": "Rua Arlindo José Ferreira",
+    "housenumber": ""
+  },
+  "nomi|RUA PAULO CARBONI|3136": {
+    "lat": -20.5629513,
+    "lng": -47.3516851,
+    "street": "Rua Paulo Carboni",
+    "housenumber": ""
+  },
+  "nomi|AVENIDA DOUTOR ISMAEL ALONSO Y. ALONSO|4835": {
+    "lat": -20.5436669,
+    "lng": -47.3969456,
+    "street": "Avenida Doutor Ismael Alonso Y Alonso",
+    "housenumber": ""
+  },
+  "nomi|RUA JOSE ABRAHAO MINE|1250": {
+    "lat": -20.5239156,
+    "lng": -47.3631582,
+    "street": "Rua Abrão Mine",
+    "housenumber": ""
+  },
+  "nomi|RUA PEDRO AGUILA GARCIA|2905": {
+    "lat": -20.5240316,
+    "lng": -47.4481087,
+    "street": "Rua Pedro Aguila Garcia",
+    "housenumber": ""
+  },
+  "nomi|RUA MATHEUS GARCIA ROBLES|2390": {
+    "lat": -20.5119369,
+    "lng": -47.3878774,
+    "street": "Rua Matheus Garcia Robles",
+    "housenumber": ""
+  },
+  "nomi|RUA JOSE OSMAR LEITE|591": {
+    "lat": -20.5434512,
+    "lng": -47.4301313,
+    "street": "Rua José Osmar Leite",
+    "housenumber": ""
+  },
+  "nomi|RUA WANDERLEI RISCOLINO DA SILVA|1351": {
+    "lat": -20.4835272,
+    "lng": -47.4023866,
+    "street": "Rua Wanderlei Riscolino Silva",
+    "housenumber": ""
+  },
+  "nomi|RUA EURIPEDES GONCALVES MANSO|385": {
+    "lat": -20.5294953,
+    "lng": -47.4551924,
+    "street": "Rua Eurípedes Gonçalves Manso",
+    "housenumber": ""
+  },
+  "nomi|RUA MARIA MAURA FURTADO PRIMO RIBEIRO|2506": {
+    "lat": -20.5072365,
+    "lng": -47.429426,
+    "street": "Rua Maria Maura Furtado Primo Ribeiro",
+    "housenumber": ""
+  },
+  "nomi|RUA ANTONIO DOURADO|351": {
+    "lat": -20.5160767,
+    "lng": -47.3589078,
+    "street": "Rua Antônio Dourado",
+    "housenumber": ""
+  },
+  "nomi|RUA SILVIA REGINA BARCELLOS OCHI|1275": null,
+  "nomi|RUA ROBERTO CERQUEIRA|125": {
+    "lat": -20.5449543,
+    "lng": -47.4333653,
+    "street": "Rua Roberto Cerqueira",
+    "housenumber": ""
+  },
+  "nomi|AVENIDA BRASIL|3980": {
+    "lat": -20.5261187,
+    "lng": -47.3751065,
+    "street": "Avenida Brasil",
+    "housenumber": ""
+  },
+  "nomi|RUA SILVIA REGINA BARCELLOS OCHI|": null,
+  "nomi|RUA COMENDADOR NASSIM MELLEM|2077": {
+    "lat": -20.5351439,
+    "lng": -47.3929196,
+    "street": "Rua Comendador Nassim Mellem",
+    "housenumber": ""
+  },
+  "nomi|RUA ANTONIO ALVES TAVEIRA|2160": {
+    "lat": -20.5106112,
+    "lng": -47.3899261,
+    "street": "Rua Antônio Alves Taveira",
+    "housenumber": ""
+  },
+  "nomi|RUA PERNAMBUCO|1259": {
+    "lat": -20.5269057,
+    "lng": -47.3862899,
+    "street": "Rua Pernambuco",
+    "housenumber": ""
+  },
+  "nomi|RUA ANTONIO MONTANARI|642": {
+    "lat": -20.4815898,
+    "lng": -47.3965547,
+    "street": "Rua Antônio Montanari",
+    "housenumber": ""
+  },
+  "nomi|RUA DEOLINDA MARIA SILVA|1305": {
+    "lat": -20.5125606,
+    "lng": -47.390221,
+    "street": "Rua Deolinda Maria Silva",
+    "housenumber": ""
+  },
+  "nomi|RUA PRIMO PIZZO|2855": {
+    "lat": -20.5112064,
+    "lng": -47.4369268,
+    "street": "Rua Primo Pizzo",
+    "housenumber": ""
+  },
+  "nomi|RUA ARTHUR PIACEZI|2258": {
+    "lat": -20.5289871,
+    "lng": -47.3688776,
+    "street": "Rua Arthur Piacezi",
+    "housenumber": ""
+  },
+  "nomi|RUA JULIO TELLINI|1187": {
+    "lat": -20.522632,
+    "lng": -47.3910592,
+    "street": "Rua Júlio Tellini",
+    "housenumber": ""
+  },
+  "nomi|AVENIDA FRANCISCO DELFINO DOS SANTOS|1104": {
+    "lat": -20.5218257,
+    "lng": -47.3575857,
+    "street": "Avenida Francisco Delfino Santos",
+    "housenumber": ""
+  },
+  "nomi|RUA SALVADOR CHICARONI|4567": {
+    "lat": -20.5160553,
+    "lng": -47.3491488,
+    "street": "Rua Salvador Chicaroni",
+    "housenumber": ""
+  },
+  "nomi|RUA ADELIA PEREIRA REZENDE PIRES|4592": {
+    "lat": -20.5327512,
+    "lng": -47.3644914,
+    "street": "Rua Adélia Pereira Rezende Pires",
+    "housenumber": ""
+  },
+  "nomi|RUA EXPEDITO CAPARELLI|4520": {
+    "lat": -20.4838235,
+    "lng": -47.4059316,
+    "street": "Rua Expedito Caparelli",
+    "housenumber": ""
+  },
+  "nomi|RUA JOSE MARIA JACINTHO REBELO|5885": {
+    "lat": -20.4985804,
+    "lng": -47.4048287,
+    "street": "Rua José Maria Jacintho Rebelo",
+    "housenumber": ""
+  },
+  "nomi|RUA MATHEUS GARCIA ROBLES|2340": {
+    "lat": -20.5119369,
+    "lng": -47.3878774,
+    "street": "Rua Matheus Garcia Robles",
+    "housenumber": ""
+  },
+  "nomi|RUA CARLOS EDUARDO PONCE|4980": {
+    "lat": -20.5656548,
+    "lng": -47.3862992,
+    "street": "Rua Carlos Eduardo Ponce",
+    "housenumber": ""
+  },
+  "nomi|AVENIDA JOAO GONCALVES|9823": {
+    "lat": -20.4880969,
+    "lng": -47.412748,
+    "street": "Avenida João Gonçalves",
+    "housenumber": ""
+  },
+  "nomi|RUA AUREA ARGERI PATERNIANI|5093": {
+    "lat": -20.4864476,
+    "lng": -47.4142426,
+    "street": "Rua Áurea Argeri Paterniani",
+    "housenumber": ""
+  },
+  "nomi|RUA JOSE IGNACIO|3567": {
+    "lat": -20.5583983,
+    "lng": -47.3943305,
+    "street": "Rua José Ignácio",
+    "housenumber": ""
+  },
+  "nomi|AVENIDA NOSSA SENHORA DE LOURDES|1015": {
+    "lat": -20.5295228,
+    "lng": -47.4436047,
+    "street": "Avenida Nossa Senhora de Lourdes",
+    "housenumber": ""
+  },
+  "nomi|RUA TENENTE FRANCISCO SILAS DE PAULA LOURINHO|4585": {
+    "lat": -20.5416189,
+    "lng": -47.3683027,
+    "street": "Rua Tenente Francisco Silas Paula Lourinho",
+    "housenumber": ""
+  },
+  "nomi|RUA DAS GARDENIAS|1161": {
+    "lat": -20.5690078,
+    "lng": -47.3834916,
+    "street": "Rua Gardênias",
+    "housenumber": ""
+  },
+  "nomi|RUA DOUTOR BRAULIO ANDRADE JUNQUEIRA|3060": null,
+  "nomi|RUA MIGUEL FERNANDO PIANURA|2060": {
+    "lat": -20.5151279,
+    "lng": -47.3937039,
+    "street": "Rua Miguel Fernando Pianura",
+    "housenumber": ""
+  },
+  "nomi|AVENIDA PROFESSOR NICOLAU DEL MONTE|3110": {
+    "lat": -20.5193485,
+    "lng": -47.4144013,
+    "street": "Avenida Professor Nicolau del Monte",
+    "housenumber": ""
+  },
+  "nomi|AVENIDA PROFESSOR HILARIO GIOVANELLA|335": {
+    "lat": -20.5436743,
+    "lng": -47.4354795,
+    "street": "Avenida Professor Hilário Giovanella",
+    "housenumber": ""
+  },
+  "nomi|RUA LOURIVAL VIEIRA|4750": {
+    "lat": -20.5083002,
+    "lng": -47.4039583,
+    "street": "Rua Lourival Vieira",
+    "housenumber": ""
+  },
+  "nomi|RUA IDALINA FERNANDES LEITE|2020": {
+    "lat": -20.524596,
+    "lng": -47.4165305,
+    "street": "Rua Idalina Fernandes Leite",
+    "housenumber": ""
+  },
+  "nomi|RUA DOUTOR MAURICIO JOSE DA CUNHA|4944": null,
+  "nomi|RUA CESAR NATAL|8630": {
+    "lat": -20.5433867,
+    "lng": -47.3891933,
+    "street": "Rua Alexandre Dau",
+    "housenumber": ""
+  },
+  "nomi|RUA PEDRO GARCIA DOMENES|6700": {
+    "lat": -20.5039536,
+    "lng": -47.4297032,
+    "street": "Rua Pedro Garcia Domenes",
+    "housenumber": ""
+  },
+  "nomi|RUA DOUTOR MAURICIO JOSE DA CUNHA|": {
+    "lat": -20.5391419,
+    "lng": -47.3711731,
+    "street": "Rua Doutor Maurício José Cunha",
+    "housenumber": ""
+  },
+  "nomi|RUA CAVALHEIRO PETRAGLIA|1127": {
+    "lat": -20.5361236,
+    "lng": -47.4188818,
+    "street": "Rua Cavalheiro Petráglia",
+    "housenumber": ""
+  },
+  "nomi|AVENIDA RENATO SALLES DE ABREU - MAGISTRADO|2360": null,
+  "nomi|RUA VENEZUELA|959": {
+    "lat": -20.5494772,
+    "lng": -47.4037313,
+    "street": "Rua Venezuela",
+    "housenumber": ""
+  },
+  "nomi|RUA VICENTE RICHINHO|280": {
+    "lat": -20.547813,
+    "lng": -47.4289645,
+    "street": "Rua Vicente Richinho",
+    "housenumber": "280"
+  },
+  "nomi|AVENIDA RENATO SALLES DE ABREU - MAGISTRADO|": {
+    "lat": -20.5768396,
+    "lng": -47.3632229,
+    "street": "Avenida Magistrado Renato Salles Abreu",
+    "housenumber": ""
+  },
+  "nomi|AVENIDA RUI BARBOSA - MIN.|1750": null,
+  "nomi|RUA MANOEL MARQUES DE CARVALHO - ALF.|2231": null,
+  "nomi|RUA CORONEL GERALDO MONTEIRO PAES LEME|3319": null,
+  "nomi|RUA GERALDO MONTEIRO PAES LEME-CEL.|3319": null,
+  "nomi|RUA MANOEL MARQUES DE CARVALHO - ALF.|": null,
+  "nomi|RUA GERALDO MONTEIRO PAES LEME-CEL.|": null,
+  "nomi|RUA EMILIA SCALABRINI|5194": {
+    "lat": -20.5647313,
+    "lng": -47.3707162,
+    "street": "Rua Emília Scalaprini",
+    "housenumber": ""
+  },
+  "nomi|RUA PARANA|948": {
+    "lat": -20.521417,
+    "lng": -47.3830281,
+    "street": "Rua Orestes Ravagnani",
+    "housenumber": ""
+  },
+  "nomi|RUA ARNULPHO DE LIMA|2630": {
+    "lat": -20.5394091,
+    "lng": -47.3823562,
+    "street": "Rua Arnulfo Lima",
+    "housenumber": ""
+  },
+  "nomi|RUA MEXICO|1144": {
+    "lat": -20.5480655,
+    "lng": -47.4062695,
+    "street": "Rua México",
+    "housenumber": ""
+  },
+  "nomi|AVENIDA ELISA VERZOLA GOSUEN|3184": {
+    "lat": -20.5438455,
+    "lng": -47.3868347,
+    "street": "Avenida Eliza Verzola Gosuen",
+    "housenumber": ""
+  },
+  "nomi|RUA ANTONIO TOTOLI|1599": {
+    "lat": -20.5418486,
+    "lng": -47.4284074,
+    "street": "Rua Antônio Tótoli",
+    "housenumber": ""
+  },
+  "nomi|RUA FRANCISCO ASSIS TOMAS DA SILVA|2500": {
+    "lat": -20.549572,
+    "lng": -47.435149,
+    "street": "Rua Francisco Assis Tomás Silva",
+    "housenumber": ""
+  },
+  "nomi|RUA LUIZ DE DEUS DA SILVA|4800": {
+    "lat": -20.5587704,
+    "lng": -47.3683544,
+    "street": "Rua Luís Deus Silva",
+    "housenumber": ""
+  },
+  "nomi|RUA EMILIA SCALABRINI|5564": {
+    "lat": -20.5647313,
+    "lng": -47.3707162,
+    "street": "Rua Emília Scalaprini",
+    "housenumber": ""
+  },
+  "nomi|RUA MARIO MARTINS|880": {
+    "lat": -20.522913,
+    "lng": -47.3588784,
+    "street": "Rua Mário Martins",
+    "housenumber": ""
+  },
+  "nomi|RUA JERONIMO RODRIGUES PINTO|2210": {
+    "lat": -20.5535836,
+    "lng": -47.4031158,
+    "street": "Rua Jerônimo Rodrigues Pinto",
+    "housenumber": ""
+  },
+  "nomi|RUA MORCHEDE ELIAS|4513": {
+    "lat": -20.502768,
+    "lng": -47.3704412,
+    "street": "Rua Morchede Elias",
+    "housenumber": ""
+  },
+  "nomi|RUA AGUSTINHO FERRANTE|3159": {
+    "lat": -20.5628989,
+    "lng": -47.3510763,
+    "street": "Rua Agustinho Ferrante",
+    "housenumber": ""
+  },
+  "nomi|RUA ATILIO MARCONI|880": {
+    "lat": -20.5759203,
+    "lng": -47.3786741,
+    "street": "Rua Atílio Marconi",
+    "housenumber": ""
+  },
+  "nomi|RUA CESAR RIBEIRO|473": {
+    "lat": -20.5389613,
+    "lng": -47.4166342,
+    "street": "Rua César Ribeiro",
+    "housenumber": ""
+  },
+  "nomi|RUA IRMAO BASILIO ZAMODZKI|2245": null,
+  "nomi|RUA ULYSSES GOMES PRIOR|6782": {
+    "lat": -20.5681205,
+    "lng": -47.3606052,
+    "street": "Rua Ulysses Gomes Prior",
+    "housenumber": ""
+  },
+  "nomi|RUA IRMAO BASILIO ZAMODZKI|": null,
+  "nomi|RUA PAULO DONIZETE PEREIRA|1341": {
+    "lat": -20.5906333,
+    "lng": -47.3763637,
+    "street": "Rua Paulo Donizete Pereira",
+    "housenumber": ""
+  },
+  "nomi|AVENIDA ANGELO PEDRO|2301": {
+    "lat": -20.5430449,
+    "lng": -47.3939053,
+    "street": "Rua Ângelo Pedro",
+    "housenumber": ""
+  },
+  "nomi|AVENIDA CLAUDIO DA CRUZ RIBEIRO|2800": {
+    "lat": -20.5555525,
+    "lng": -47.3873005,
+    "street": "Avenida Cláudio da Cruz Ribeiro",
+    "housenumber": ""
+  },
+  "nomi|RUA ANTONIO URQUIZA MORATO FILHO|": null,
+  "nomi|RUA PAULO CESAR PACHECO|655": {
+    "lat": -20.5366601,
+    "lng": -47.388031,
+    "street": "Rua Paulo César Pacheco",
+    "housenumber": ""
+  },
+  "nomi|AVENIDA SAO PEDRO|500": {
+    "lat": -20.4739625,
+    "lng": -47.394695,
+    "street": "Avenida São Pedro",
+    "housenumber": ""
+  },
+  "nomi|RUA SAO FRANCISCO|1431": {
+    "lat": -20.5475194,
+    "lng": -47.3915353,
+    "street": "Rua São Francisco",
+    "housenumber": ""
+  },
+  "nomi|RUA ANTONIO MESQUITA DE OLIVEIRA|": null,
+  "nomi|AVENIDA PAULO ROBERTO CAVALHEIRO COELHO|1831": {
+    "lat": -20.5707847,
+    "lng": -47.3884178,
+    "street": "Avenida Paulo Roberto Cavalheiro Coelho",
+    "housenumber": ""
+  },
+  "nomi|AVENIDA SANTA CRUZ|1923": {
+    "lat": -20.5419485,
+    "lng": -47.3813018,
+    "street": "Avenida Santa Cruz",
+    "housenumber": ""
+  },
+  "nomi|AVENIDA SAO PEDRO|578": {
+    "lat": -20.4739625,
+    "lng": -47.394695,
+    "street": "Avenida São Pedro",
+    "housenumber": ""
+  },
+  "nomi|AVENIDA CLAUDIO DA CRUZ RIBEIRO|3000": {
+    "lat": -20.5555525,
+    "lng": -47.3873005,
+    "street": "Avenida Cláudio da Cruz Ribeiro",
+    "housenumber": ""
+  },
+  "nomi|AVENIDA DR ISMAEL ALON Y ALONSO|1116": null,
+  "nomi|RUA DOUTOR PEDRO DE TOLEDO|1241": {
+    "lat": -20.5702314,
+    "lng": -47.4038457,
+    "street": "Rua Doutor Pedro de Toledo",
+    "housenumber": ""
+  },
+  "nomi|RUA HORTENCIO MENDONCA RIBEIRO|1110": {
+    "lat": -20.5608907,
+    "lng": -47.3982764,
+    "street": "Rua Hortêncio Mendonça Ribeiro",
+    "housenumber": ""
+  },
+  "nomi|RUA HORTENCIO MENDONCA RIBEIRO|1130": {
+    "lat": -20.5608907,
+    "lng": -47.3982764,
+    "street": "Rua Hortêncio Mendonça Ribeiro",
+    "housenumber": ""
+  },
+  "nomi|RUA ANTONIO COVAS|948": {
+    "lat": -20.5598842,
+    "lng": -47.4008643,
+    "street": "Rua Antônio Covas",
+    "housenumber": ""
   }
 }

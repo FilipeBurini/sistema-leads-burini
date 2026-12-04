@@ -60,7 +60,8 @@ const CAPITAL_RANGES = [
   ['micro', 'Até 10 mil', 0.01, 10000], ['small', '10–50 mil', 10000.01, 50000], ['medium', '50–100 mil', 50000.01, 100000],
   ['high', '100–500 mil', 100000.01, 500000], ['top', '500 mil+', 500000.01, Infinity]
 ];
-const APPROX_GEOCODE = ['neighborhood_centroid', 'city_center_fallback'];
+const APPROX_GEOCODE = ['neighborhood_centroid', 'city_center_fallback', 'cep_block_match', 'street_point_match', 'photon_street'];
+const APPROX_LABEL = { city_center_fallback: 'endereço não encontrado; não aparece no mapa', neighborhood_centroid: 'centro do bairro', cep_block_match: 'pelo CEP', street_point_match: 'pela rua', photon_street: 'pela rua' };
 const CHAIN_RE = /savegnago|tonin|atacad[aã]o|carrefour|p[aã]o de a[cç][uú]car|assai|assaí|tenda|ti[aã]ozinho|big compra|serv[\s-]?bem|irm[aã]os patroc[ií]nio|sebasti[aã]o lopes|supermercado lider|mcdonald|burger king|subway|habib|chilli beans|cacau show|c&a|renner|riachuelo|ortobom|drogasil|droga raia|pague menos/i;
 
 /* =========================================================
@@ -264,6 +265,22 @@ function overlayLocal(map) {
     } else map.set(sp.id, sp);
   });
 }
+// Palavras que identificam a rua, tolerando abreviações ("R. Mal. Deodoro" x "RUA MARECHAL DEODORO")
+const STREET_STOP = new Set(['rua', 'avenida', 'av', 'r', 'doutor', 'dr', 'praca', 'travessa', 'rodovia', 'alameda', 'professor', 'professora', 'prof', 'coronel', 'cel', 'padre', 'pe',
+  'de', 'da', 'do', 'das', 'dos', 'e', 'y', 'jardim', 'vila', 'parque', 'marechal', 'mal', 'presidente', 'pres', 'general', 'major', 'capitao']);
+function streetTokens(s) {
+  return new Set(norm(s).replace(/[^a-z0-9 ]/g, ' ').split(/\s+/).filter(t => t.length >= 3 && !STREET_STOP.has(t) && !/^\d+$/.test(t)));
+}
+function placeStreet(addr) {
+  for (const pt of String(addr || '').split(' - ')) { const m = pt.match(/^\s*(.+?),\s*\d{1,5}/); if (m) return m[1]; }
+  return '';
+}
+function sameStreet(a, b) {
+  const ta = streetTokens(a), tb = streetTokens(b); if (!ta.size || !tb.size) return false;
+  const [small, big] = ta.size <= tb.size ? [ta, tb] : [tb, ta];
+  const common = [...small].filter(t => big.has(t)).length;
+  return common > 0 && common === small.size && (small.size >= 2 || big.size <= 2);
+}
 function mergeCnpj() {
   const list = Array.isArray(window.DEFAULT_CNPJ_DATA) ? window.DEFAULT_CNPJ_DATA : [];
   const byName = new Map();
@@ -278,7 +295,10 @@ function mergeCnpj() {
       simples: c.simples_nacional, naturezaJuridica: c.natureza_juridica, email: c.email,
       isGhostSuspect: !!c.is_ghost_suspect, ghostReason: c.ghost_reason || '', ghostCount: c.ghost_count_at_address || 1
     };
+    // Só junta o CNPJ a um local existente se for na mesma rua: redes e filiais têm o mesmo nome em endereços diferentes.
     let match = (c.matched_lead_id && S.byId.get(c.matched_lead_id)) || byName.get(norm(c.nome_fantasia).trim()) || byName.get(norm(c.razao_social).trim());
+    if (match && !(c.logradouro && sameStreet(c.logradouro, placeStreet(match.address)))) match = null;
+    if (match && match.isFromCnpj && match.cnpj && match.cnpj !== fmt) match = null;
     if (match) {
       Object.assign(match, dossier, { isFromCnpj: true });
       indexSearch(match);
@@ -293,6 +313,7 @@ function mergeCnpj() {
       address: c.endereco_completo || `${c.logradouro || ''}, ${c.numero || 'S/N'} - ${c.bairro || ''}, Franca - SP`,
       neighborhood: c.bairro || '', lat: hasCoords ? c.lat : CITY_CENTER[0], lng: hasCoords ? c.lng : CITY_CENTER[1],
       geoApprox: !hasCoords || APPROX_GEOCODE.includes(c.geocode_method), geocodeMethod: c.geocode_method,
+      noMap: !hasCoords || c.geocode_method === 'city_center_fallback',
       phone: c.telefone || '', whatsapp: (c.telefone || '').replace(/\D/g, ''),
       commercialSegment: segmentFromCnae(c.cnae_principal) || undefined,
       crmStage: 'lead', visited: false, tags: ['Receita Federal'], ...dossier
@@ -686,7 +707,8 @@ function renderMarkers(arr) {
   if (sig !== markerSig) {
     markerSig = sig;
     cluster.clearLayers(); markers.clear();
-    const ms = arr.map(p => {
+    // CNPJs sem endereço localizável ficam só na lista (antes empilhavam no centro da cidade)
+    const ms = arr.filter(p => !p.noMap).map(p => {
       const m = L.marker(pos(p), { icon: pinIcon(p), title: p.name, zIndexOffset: S.route.includes(p.id) ? 500 : 0 });
       m.on('click', () => select(p.id, false));
       markers.set(p.id, m);
@@ -838,9 +860,9 @@ function renderDetail(p) {
     </div>
     <div class="sec">
       <div class="sec-t">Contato e endereço</div>
-      ${p.geoApprox ? `<div class="warnbox"><i class="ri-error-warning-line"></i><span>Localização aproximada (${p.geocodeMethod === 'city_center_fallback' ? 'centro da cidade' : 'centro do bairro'}). Confirme o endereço antes de ir.</span></div>` : ''}
+      ${p.geoApprox ? `<div class="warnbox"><i class="ri-error-warning-line"></i><span>Localização aproximada (${APPROX_LABEL[p.geocodeMethod] || 'sem número exato'}). Confirme o endereço antes de ir; o "Como chegar" usa o endereço escrito.</span></div>` : ''}
       <dl class="kv">
-        <dt>Endereço</dt><dd>${esc(p.address || '—')} <a href="https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lng}" target="_blank" rel="noopener" style="color:var(--brand);font-weight:600;white-space:nowrap">Como chegar ›</a></dd>
+        <dt>Endereço</dt><dd>${esc(p.address || '—')} <a href="https://www.google.com/maps/dir/?api=1&destination=${p.geoApprox && p.address ? encodeURIComponent(p.address) : p.lat + ',' + p.lng}" target="_blank" rel="noopener" style="color:var(--brand);font-weight:600;white-space:nowrap">Como chegar ›</a></dd>
         ${p.phone ? `<dt>Telefone</dt><dd>${esc(p.phone)}</dd>` : ''}
         ${p.email ? `<dt>E-mail</dt><dd>${esc(p.email)}</dd>` : ''}
         ${links.map(([i, n, u]) => `<dt>${n}</dt><dd><a href="${esc(u)}" target="_blank" rel="noopener" style="color:var(--brand)"><i class="${i}"></i> ${esc(u.replace(/^https?:\/\/(www\.)?/, '').slice(0, 40))}</a></dd>`).join('')}
