@@ -216,10 +216,10 @@ input,select,textarea{font:inherit;color:inherit}
 .detail.open{transform:none}
 .d-head{padding:18px 20px 14px;border-bottom:1px solid var(--line-2)}
 .d-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
-.d-top>div{min-width:0}
-.d-head h2{font-size:18px;font-weight:700;letter-spacing:-.02em;line-height:1.25}
+.d-top>div:first-child{flex:1;min-width:0}
+.d-head h2{font-size:18px;font-weight:700;letter-spacing:-.02em;line-height:1.25;overflow-wrap:anywhere}
 .d-head .sub{color:var(--ink-2);font-size:13px;margin-top:3px}
-.d-head .btns{display:flex;gap:6px}
+.d-head .btns{display:flex;gap:6px;flex:none}
 .d-tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
 .actions{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:14px}
 .act{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 4px;border-radius:10px;border:1px solid var(--line);font-size:11px;font-weight:600;color:var(--ink-2)}
