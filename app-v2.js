@@ -698,6 +698,7 @@ function renderMarkers(arr) {
   if (S.radius) radiusCircle = L.circle(S.me, { radius: S.radius * 1000, color: '#0284c7', weight: 1.5, fillOpacity: .04, dashArray: '4 4', interactive: false }).addTo(map);
 }
 function refreshPin(id) { const m = markers.get(id), p = S.byId.get(id); if (m && p) m.setIcon(pinIcon(p)); }
+function isMobile() { return window.innerWidth <= 900; }
 function renderRadius() {
   const opts = [[null, 'Cidade'], [0.5, '500 m'], [1, '1 km'], [2, '2 km'], [5, '5 km']];
   $('#radiusCtl').innerHTML = '<i class="ri-radar-line" title="Raio a partir de você"></i>' + opts.map(([v, n]) => `<button class="${S.radius === v ? 'on' : ''}" data-r="${v}">${n}</button>`).join('');
@@ -1287,6 +1288,10 @@ function bind() {
   });
 
   $('#radiusCtl').onclick = e => {
+    const ctl = $('#radiusCtl');
+    // No celular o raio fica recolhido (só o valor atual); o primeiro toque abre as opções.
+    if (isMobile() && !ctl.classList.contains('open')) { ctl.classList.add('open'); return; }
+    ctl.classList.remove('open');
     const b = e.target.closest('button'); if (!b) return;
     S.radius = b.dataset.r === 'null' ? null : +b.dataset.r; S.listLimit = 80; savePrefs(); renderAll();
     if (radiusCircle) map.fitBounds(radiusCircle.getBounds(), { padding: [30, 30] });
@@ -1395,8 +1400,21 @@ function bind() {
   };
 
   // Mobile: gaveta da lista
-  $('#grab').onclick = () => { const lp = $('#listPanel'); lp.classList.toggle('full'); lp.classList.remove('mini'); };
-  map.on('dragstart', () => { if (window.innerWidth <= 900) { $('#listPanel').classList.remove('full'); $('#listPanel').classList.add('mini'); } });
+  // Começa recolhida para deixar o mapa livre; o puxador alterna recolhida -> metade -> tela cheia.
+  if (isMobile()) $('#listPanel').classList.add('mini');
+  $('#grab').onclick = e => {
+    e.stopPropagation();
+    const lp = $('#listPanel');
+    if (lp.classList.contains('mini')) lp.classList.remove('mini');
+    else if (lp.classList.contains('full')) { lp.classList.remove('full'); lp.classList.add('mini'); }
+    else lp.classList.add('full');
+  };
+  map.on('dragstart', () => {
+    if (!isMobile()) return;
+    $('#listPanel').classList.remove('full'); $('#listPanel').classList.add('mini');
+    $('#radiusCtl').classList.remove('open');
+  });
+  map.on('click', () => { if (isMobile()) $('#radiusCtl').classList.remove('open'); });
   $('#listPanel').addEventListener('click', e => { if (e.target.closest('.list-head') && $('#listPanel').classList.contains('mini')) $('#listPanel').classList.remove('mini'); });
 
   window.addEventListener('resize', debounce(() => map.invalidateSize(), 200));

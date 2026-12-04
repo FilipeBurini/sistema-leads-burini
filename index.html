@@ -195,6 +195,7 @@ input,select,textarea{font:inherit;color:inherit}
 
 /* route bar */
 .routebar{position:absolute;left:50%;bottom:16px;transform:translateX(-50%) translateY(220%);z-index:600;background:var(--ink);color:var(--surface);border-radius:14px;box-shadow:var(--shadow-lg);display:flex;align-items:center;gap:12px;padding:10px 10px 10px 16px;transition:transform .25s,left .25s;white-space:nowrap}
+.routebar:not(.show){opacity:0;visibility:hidden;pointer-events:none}
 .routebar.show{transform:translateX(-50%)}
 .routebar .rb-ic{font-size:20px;color:var(--brand)}
 .routebar small{display:block;opacity:.6;font-size:11px}
@@ -395,16 +396,33 @@ input,select,textarea{font:inherit;color:inherit}
   #view-map{position:relative;overflow:hidden}
   .list-panel{position:absolute;inset:auto 0 0 0;height:44%;z-index:650;border-right:0;border-top:1px solid var(--line);border-radius:18px 18px 0 0;box-shadow:var(--shadow-lg);transition:height .25s}
   .list-panel.full{height:calc(100% - 6px)}
-  .list-panel.mini{height:118px}
-  .grab{display:block}
+  .list-panel.mini{height:84px}
+  .list-panel.mini .list-head{border-bottom:0;padding-bottom:12px}
+  .list-panel.mini .chips,.list-panel.mini .list-meta,.list-panel.mini .list{display:none}
+  .list-head{padding:10px 12px 8px;gap:8px}
+  .grab{display:block;width:100%;height:20px;margin:0;background:none;position:relative}
+  .grab::before{content:"";position:absolute;left:50%;top:8px;width:40px;height:5px;margin-left:-20px;border-radius:3px;background:var(--line)}
   .map-area{position:absolute;inset:0}
+  /* altura ocupada pela gaveta, para a barra de rota e os créditos do mapa ficarem logo acima */
+  #view-map{--sheet:44%}
+  #view-map:has(.list-panel.mini){--sheet:84px}
+  #view-map:has(.list-panel.full){--sheet:100%}
+  .leaflet-bottom{bottom:var(--sheet);transition:bottom .25s}
+  .leaflet-control-attribution{font-size:9px;opacity:.7}
   .leaflet-control-zoom{display:none}
-  .map-float.tl{right:64px}
+  .map-float.tl{top:10px;left:10px;right:auto}
+  .map-float.tr{top:10px;right:10px;gap:6px}
+  .fab{width:38px;height:38px;font-size:17px}
+  .radius-ctl{padding:2px}
   .radius-ctl button{padding:6px 8px}
+  .radius-ctl:not(.open) button:not(.on){display:none}
+  .radius-ctl:not(.open) i{padding:0 4px 0 6px}
   .detail{top:auto;height:90%;border-radius:18px 18px 0 0;transform:translateY(105%);border-left:0}
   .detail.open{transform:none}
   .map-area:has(.detail.open) .map-float.tr{right:14px}
-  .routebar{bottom:calc(44% + 12px);left:50%!important;gap:8px;padding:8px 8px 8px 12px}
+  .routebar{bottom:calc(var(--sheet) + 10px);left:50%!important;gap:6px;padding:6px 6px 6px 10px;max-width:calc(100% - 20px);transition:transform .25s,bottom .25s,opacity .2s}
+  .routebar .rb-ic{display:none}
+  .routebar small{font-size:10px}
   .routebar .lbl{display:none}
   .kpis{grid-template-columns:1fr 1fr}
   .panels{grid-template-columns:1fr}
@@ -625,6 +643,6 @@ input,select,textarea{font:inherit;color:inherit}
 <script src="supabase-config.js?v=3.1"></script>
 <script src="supabase-client.js?v=3.1"></script>
 
-<script src="app-v2.js?v=3.1"></script>
+<script src="app-v2.js?v=3.2"></script>
 </body>
 </html>
