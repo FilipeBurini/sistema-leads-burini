@@ -1,1266 +1,630 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="pt-BR" data-theme="light">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>CityMap Hub - Mapeador Urbano Interativo</title>
-  <meta name="description" content="Mapeador de locais comerciais, turísticos e de serviços da cidade com pins interativos, rotas e contato direto.">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#0d9488">
+<title>CityMap Hub</title>
 
-  <!-- Google Fonts: Plus Jakarta Sans & Outfit -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-
-  <!-- RemixIcon (Modern Icons) -->
-  <link href="https://cdn.jsdelivr.net/npm/remixicon@4.2.0/fonts/remixicon.css" rel="stylesheet">
-
-  <!-- Leaflet CSS -->
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
-
-  <!-- Leaflet MarkerCluster CSS -->
-  <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css" />
-  <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css" />
-
-  <!-- Custom Styles -->
-  <link rel="stylesheet" href="style.css?v=2.9">
-
-  <!-- Auth Guard: Exige autenticação antes de abrir o mapa -->
-  <script>
-    (function() {
-      let hasToken = false;
-      for (let i = 0; i < localStorage.length; i++) {
-        const key = localStorage.key(i);
-        if (key && key.startsWith('sb-') && key.endsWith('-auth-token')) {
-          const val = localStorage.getItem(key);
-          if (val && val.includes('"access_token"')) {
-            hasToken = true;
-            break;
-          }
-        }
+<!-- Auth Guard (mesma regra da versão clássica, classico.html) -->
+<script>
+  (function () {
+    let hasToken = false;
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (k && k.startsWith('sb-') && k.endsWith('-auth-token')) {
+        const v = localStorage.getItem(k);
+        if (v && v.includes('"access_token"')) { hasToken = true; break; }
       }
-      if (!hasToken && !window.location.search.includes('guest=true')) {
-        window.location.href = 'login.html';
-      }
-    })();
-  </script>
+    }
+    if (!hasToken && !location.search.includes('guest=true')) location.href = 'login.html';
+    try { const t = localStorage.getItem('citymap_v2_theme'); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+  })();
+</script>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/remixicon@4.2.0/fonts/remixicon.css" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+<link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css">
+
+<style>
+/* =========================================================
+   TOKENS
+   ========================================================= */
+:root{
+  --bg:#f4f5f7; --surface:#ffffff; --surface-2:#f8f9fb; --line:#e5e7eb; --line-2:#eef0f3;
+  --ink:#0f172a; --ink-2:#475569; --ink-3:#94a3b8;
+  --brand:#0d9488; --brand-ink:#ffffff; --brand-soft:#ccfbf1;
+  --lead:#64748b; --lead-soft:#f1f5f9;
+  --neg:#d97706; --neg-soft:#fef3c7;
+  --won:#059669; --won-soft:#d1fae5;
+  --lost:#e11d48; --lost-soft:#ffe4e6;
+  --fu:#0284c7; --fu-soft:#e0f2fe;
+  --r:12px; --r-lg:16px;
+  --shadow:0 1px 2px rgba(15,23,42,.05),0 4px 16px rgba(15,23,42,.06);
+  --shadow-lg:0 12px 40px rgba(15,23,42,.18);
+  --rail:64px; --list:380px; --detail:410px;
+  font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;
+}
+[data-theme="dark"]{
+  --bg:#0b0f14; --surface:#121820; --surface-2:#171f29; --line:#232d3a; --line-2:#1c2430;
+  --ink:#e6edf5; --ink-2:#9fb0c3; --ink-3:#64748b;
+  --brand:#2dd4bf; --brand-ink:#042f2e; --brand-soft:rgba(45,212,191,.14);
+  --lead-soft:rgba(100,116,139,.2); --neg-soft:rgba(217,119,6,.18); --won-soft:rgba(5,150,105,.2);
+  --lost-soft:rgba(225,29,72,.18); --fu-soft:rgba(2,132,199,.2);
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 4px 16px rgba(0,0,0,.3);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:var(--bg);color:var(--ink);font-size:14px;line-height:1.45;-webkit-font-smoothing:antialiased;overflow:hidden}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+a{color:inherit;text-decoration:none}
+input,select,textarea{font:inherit;color:inherit}
+.mono{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:12px}
+.muted{color:var(--ink-2)} .faint{color:var(--ink-3)}
+:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+[hidden]{display:none!important}
+
+/* =========================================================
+   LAYOUT
+   ========================================================= */
+.app{display:grid;grid-template-columns:var(--rail) 1fr;height:100dvh}
+.rail{background:var(--surface);border-right:1px solid var(--line);display:flex;flex-direction:column;align-items:center;padding:14px 0;gap:6px;z-index:900}
+.logo{width:38px;height:38px;border-radius:11px;background:var(--brand);color:var(--brand-ink);display:grid;place-items:center;font-size:20px;margin-bottom:14px}
+.nav-btn{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-size:20px;color:var(--ink-2);position:relative;transition:.15s}
+.nav-btn:hover{background:var(--surface-2);color:var(--ink)}
+.nav-btn.active{background:var(--brand-soft);color:var(--brand)}
+.nav-btn .dot{position:absolute;top:7px;right:6px;min-width:16px;height:16px;padding:0 4px;border-radius:8px;background:var(--lost);color:#fff;font-size:10px;font-weight:700;display:grid;place-items:center;border:2px solid var(--surface)}
+.nav-btn .tip{position:absolute;left:54px;background:var(--ink);color:var(--surface);font-size:12px;padding:4px 8px;border-radius:6px;white-space:nowrap;opacity:0;pointer-events:none;transition:.15s;z-index:5}
+.nav-btn:hover .tip{opacity:1}
+.rail .spacer{flex:1}
+.avatar{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#0d9488,#0284c7);color:#fff;display:grid;place-items:center;font-weight:600;font-size:13px;position:relative}
+.avatar .sync{position:absolute;right:-2px;bottom:-2px;width:11px;height:11px;border-radius:50%;border:2px solid var(--surface);background:var(--ink-3)}
+.avatar .sync.on{background:var(--won)} .avatar .sync.busy{background:var(--neg)}
+
+.main{display:flex;flex-direction:column;min-width:0;min-height:0}
+.topbar{height:60px;flex:none;background:var(--surface);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:16px;padding:0 20px}
+.topbar h1{font-size:16px;font-weight:600;letter-spacing:-.01em;white-space:nowrap}
+.cmdk{flex:1;max-width:460px;display:flex;align-items:center;gap:8px;height:38px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface-2);color:var(--ink-3)}
+.cmdk:focus-within{border-color:var(--brand)}
+.cmdk input{flex:1;min-width:0;border:0;background:transparent;outline:0;color:var(--ink)}
+.kbd{font-size:11px;border:1px solid var(--line);border-radius:5px;padding:1px 5px;color:var(--ink-3);background:var(--surface)}
+.today{display:flex;gap:8px;margin-left:auto}
+.pill{display:flex;align-items:center;gap:8px;height:36px;padding:0 12px;border-radius:10px;border:1px solid var(--line);background:var(--surface);font-weight:500;font-size:13px;white-space:nowrap}
+.pill i{font-size:16px}
+.pill b{font-weight:700}
+.pill.warn{border-color:transparent;background:var(--fu-soft);color:var(--fu)}
+.pill.warn.late{background:var(--lost-soft);color:var(--lost)}
+.meter{width:60px;height:6px;border-radius:3px;background:var(--line);overflow:hidden}
+.meter span{display:block;height:100%;background:var(--brand);border-radius:3px;transition:width .4s}
+.icon-btn{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;font-size:18px;color:var(--ink-2);border:1px solid var(--line);background:var(--surface);flex:none}
+.icon-btn:hover{color:var(--ink);background:var(--surface-2)}
+
+.view{flex:1;min-height:0;display:none}
+.view.active{display:flex}
+
+/* =========================================================
+   LISTA
+   ========================================================= */
+.list-panel{width:var(--list);flex:none;background:var(--surface);border-right:1px solid var(--line);display:flex;flex-direction:column;min-height:0}
+.seg{display:flex;gap:2px;padding:3px;background:var(--surface-2);border:1px solid var(--line);border-radius:10px}
+.seg button{flex:1;padding:5px 2px;border-radius:7px;font-size:11.5px;font-weight:500;color:var(--ink-2);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;white-space:nowrap;min-width:0;line-height:1.25}
+.seg button.on{background:var(--surface);color:var(--ink);box-shadow:var(--shadow)}
+.seg .n{font-size:11px;color:var(--ink-3);font-weight:700}
+.seg button.on .n{color:var(--brand)}
+.list-head{padding:14px 16px 10px;display:flex;flex-direction:column;gap:10px;border-bottom:1px solid var(--line-2)}
+.chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{display:inline-flex;align-items:center;gap:5px;height:28px;padding:0 10px;border-radius:14px;border:1px solid var(--line);font-size:12px;font-weight:500;color:var(--ink-2);white-space:nowrap;background:var(--surface);flex:none}
+.chip:hover{border-color:var(--ink-3)}
+.chip.on{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+.chip.filter{border-style:dashed}
+.chip .x{opacity:.6}
+.chip b{font-weight:600;opacity:.6;font-size:11px}
+.list-meta{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:var(--ink-3)}
+.list-meta select{border:0;background:transparent;color:var(--ink-2);font-size:12px;font-weight:500;cursor:pointer;outline:0}
+.list{flex:1;overflow-y:auto;padding:8px}
+.card{display:grid;grid-template-columns:auto 1fr auto;gap:12px;padding:12px;border-radius:var(--r);cursor:pointer;border:1px solid transparent;transition:background .12s}
+.card:hover{background:var(--surface-2)}
+.card.sel{background:var(--brand-soft);border-color:color-mix(in srgb,var(--brand) 30%,transparent)}
+.card .ic{width:40px;height:40px;border-radius:10px;display:grid;place-items:center;font-size:18px;background:var(--surface-2);border:1px solid var(--line);overflow:hidden}
+.card .ic img{width:100%;height:100%;object-fit:cover}
+.card h3{font-size:14px;font-weight:600;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card .sub{font-size:12px;color:var(--ink-2);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.card .row{display:flex;gap:5px;align-items:center;margin-top:6px;flex-wrap:wrap}
+.card .right{display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.more-btn{display:block;width:100%;padding:12px;margin-top:4px;border-radius:10px;border:1px dashed var(--line);color:var(--ink-2);font-weight:500;font-size:13px}
+.more-btn:hover{background:var(--surface-2)}
+.tag{display:inline-flex;align-items:center;gap:4px;height:20px;padding:0 7px;border-radius:6px;font-size:11px;font-weight:600;white-space:nowrap}
+.st-lead{background:var(--lead-soft);color:var(--lead)} .st-negotiating{background:var(--neg-soft);color:var(--neg)}
+.st-closed{background:var(--won-soft);color:var(--won)} .st-rejected{background:var(--lost-soft);color:var(--lost)}
+.st-fu{background:var(--fu-soft);color:var(--fu)}
+.tag.ghost{background:var(--surface-2);color:var(--ink-2);border:1px solid var(--line)}
+.score{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700;background:conic-gradient(var(--c) calc(var(--v)*1%),var(--line) 0);position:relative;flex:none}
+.score::before{content:"";position:absolute;inset:3px;border-radius:50%;background:var(--surface)}
+.score span{position:relative}
+.score.sm{width:28px;height:28px;font-size:11px}
+.dist{font-size:11px;color:var(--ink-3);font-weight:500;white-space:nowrap}
+.empty{text-align:center;padding:48px 24px;color:var(--ink-3)}
+.empty i{font-size:36px;display:block;margin-bottom:8px}
+.loading{display:flex;flex-direction:column;align-items:center;gap:10px;padding:48px;color:var(--ink-3)}
+.spin{animation:spin 1s linear infinite;display:inline-block}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* =========================================================
+   MAPA
+   ========================================================= */
+.map-area{flex:1;position:relative;min-width:0;overflow:hidden}
+#map{position:absolute;inset:0;background:var(--surface-2)}
+.map-float{position:absolute;z-index:500;display:flex;gap:8px}
+.map-float.tr{top:14px;right:14px;flex-direction:column;transition:right .25s}
+.map-float.tl{top:14px;left:14px;right:80px;flex-wrap:wrap}
+.fab{width:40px;height:40px;border-radius:10px;background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow);display:grid;place-items:center;font-size:18px;color:var(--ink-2);position:relative}
+.fab:hover{color:var(--ink)}
+.fab.on{color:var(--brand)}
+.fab.pulse::after{content:"";position:absolute;inset:-1px;border-radius:10px;border:2px solid var(--brand);animation:pulse 1.6s infinite}
+@keyframes pulse{0%{opacity:1;transform:scale(1)}100%{opacity:0;transform:scale(1.35)}}
+.radius-ctl{display:flex;align-items:center;gap:2px;background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow);border-radius:10px;padding:3px}
+.radius-ctl button{padding:6px 10px;border-radius:7px;font-size:12px;font-weight:600;color:var(--ink-2);white-space:nowrap}
+.radius-ctl button.on{background:var(--ink);color:var(--surface)}
+.radius-ctl i{padding:0 6px 0 8px;color:var(--fu)}
+.legend{position:absolute;left:14px;bottom:14px;z-index:500;background:var(--surface);border:1px solid var(--line);border-radius:10px;box-shadow:var(--shadow);padding:8px 12px;display:flex;gap:12px;font-size:12px;color:var(--ink-2)}
+.legend span{display:flex;align-items:center;gap:6px;white-space:nowrap}
+.legend i{width:9px;height:9px;border-radius:50%;display:block}
+.map-area:has(.detail.open) .leaflet-bottom.leaflet-right{right:var(--detail)}
+.map-area:has(.detail.open) .map-float.tr{right:calc(var(--detail) + 14px)}
+.map-area:has(.detail.open) .routebar{left:calc(50% - var(--detail)/2)}
+.leaflet-container{font-family:inherit}
+.soft-tiles{filter:saturate(.4) brightness(1.03) contrast(.96)}
+[data-theme="dark"] .soft-tiles{filter:brightness(.75) invert(1) hue-rotate(180deg) saturate(.5) contrast(.9)}
+
+/* pins */
+.pin{width:26px;height:26px;border-radius:50% 50% 50% 4px;transform:rotate(-45deg);display:grid;place-items:center;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.25);position:relative}
+.pin i{transform:rotate(45deg);color:#fff;font-size:13px}
+.pin.sel{width:34px;height:34px;box-shadow:0 0 0 4px color-mix(in srgb,var(--brand) 45%,transparent),0 4px 10px rgba(0,0,0,.3)}
+.pin.approx{border-style:dashed}
+.pin .n{position:absolute;top:-9px;right:-9px;transform:rotate(45deg);background:var(--ink);color:var(--surface);font-size:10px;font-weight:700;min-width:17px;height:17px;padding:0 3px;border-radius:9px;display:grid;place-items:center;border:2px solid var(--surface)}
+.pin .fu{position:absolute;bottom:-6px;left:-6px;transform:rotate(45deg);width:12px;height:12px;border-radius:50%;background:var(--fu);border:2px solid #fff}
+.pin .fu.late{background:var(--lost)}
+.me{width:16px;height:16px;border-radius:50%;background:#0284c7;border:3px solid #fff;box-shadow:0 0 0 6px rgba(2,132,199,.25)}
+.cl{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:12px;color:#fff;background:var(--ink);border:3px solid var(--surface);box-shadow:0 2px 8px rgba(0,0,0,.25)}
+.cl.md{width:44px;height:44px;font-size:13px}
+.cl.lg{width:52px;height:52px;font-size:14px}
+
+/* route bar */
+.routebar{position:absolute;left:50%;bottom:16px;transform:translateX(-50%) translateY(220%);z-index:600;background:var(--ink);color:var(--surface);border-radius:14px;box-shadow:var(--shadow-lg);display:flex;align-items:center;gap:12px;padding:10px 10px 10px 16px;transition:transform .25s,left .25s;white-space:nowrap}
+.routebar.show{transform:translateX(-50%)}
+.routebar .rb-ic{font-size:20px;color:var(--brand)}
+.routebar small{display:block;opacity:.6;font-size:11px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;height:38px;padding:0 14px;border-radius:10px;font-weight:600;font-size:13px;border:1px solid var(--line);background:var(--surface);color:var(--ink);white-space:nowrap}
+.btn:hover{background:var(--surface-2)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn.primary{background:var(--brand);color:var(--brand-ink);border-color:transparent}
+.btn.primary:hover{filter:brightness(1.06)}
+.btn.danger{color:var(--lost)}
+.btn.dark{background:rgba(255,255,255,.12);border-color:transparent;color:inherit}
+.btn.dark:hover{background:rgba(255,255,255,.2)}
+.btn.sm{height:32px;padding:0 10px;font-size:12px}
+.btn.block{width:100%}
+
+/* =========================================================
+   DETALHE
+   ========================================================= */
+.detail{position:absolute;top:0;right:0;bottom:0;width:var(--detail);background:var(--surface);border-left:1px solid var(--line);box-shadow:var(--shadow-lg);z-index:700;transform:translateX(105%);transition:transform .25s cubic-bezier(.2,.8,.2,1);display:flex;flex-direction:column}
+.detail.open{transform:none}
+.d-head{padding:18px 20px 14px;border-bottom:1px solid var(--line-2)}
+.d-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+.d-top>div{min-width:0}
+.d-head h2{font-size:18px;font-weight:700;letter-spacing:-.02em;line-height:1.25}
+.d-head .sub{color:var(--ink-2);font-size:13px;margin-top:3px}
+.d-head .btns{display:flex;gap:6px}
+.d-tags{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.actions{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:14px}
+.act{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 4px;border-radius:10px;border:1px solid var(--line);font-size:11px;font-weight:600;color:var(--ink-2)}
+.act i{font-size:18px;color:var(--ink)}
+.act:hover{background:var(--surface-2)}
+.act.wa i{color:#16a34a}
+.act.on{background:var(--brand-soft);border-color:transparent;color:var(--brand)}
+.act.on i{color:var(--brand)}
+.act.off{opacity:.4;pointer-events:none}
+.d-body{flex:1;overflow-y:auto;padding:4px 20px 24px}
+.sec{padding:16px 0;border-bottom:1px solid var(--line-2)}
+.sec:last-child{border:0}
+.sec-t{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-3);margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.sec-t .faint{text-transform:none;letter-spacing:0;font-weight:500}
+.stages{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.stages button{padding:8px 4px;border-radius:9px;border:1px solid var(--line);font-size:12px;font-weight:600;color:var(--ink-2);display:flex;flex-direction:column;align-items:center;gap:3px}
+.stages button i{font-size:16px}
+.stages button:hover{background:var(--surface-2)}
+.stages button.on.lead{background:var(--lead-soft);color:var(--lead);border-color:var(--lead)}
+.stages button.on.negotiating{background:var(--neg-soft);color:var(--neg);border-color:var(--neg)}
+.stages button.on.closed{background:var(--won-soft);color:var(--won);border-color:var(--won)}
+.stages button.on.rejected{background:var(--lost-soft);color:var(--lost);border-color:var(--lost)}
+.lost-reason{margin-top:10px;display:flex;gap:6px;flex-wrap:wrap}
+.lost-reason .lbl{width:100%;font-size:12px;color:var(--ink-3)}
+.next{display:flex;gap:6px;flex-wrap:wrap}
+.next-current{display:flex;align-items:center;gap:10px;padding:8px 8px 8px 12px;border-radius:10px;background:var(--fu-soft);color:var(--fu);font-weight:600;font-size:13px;margin-bottom:10px}
+.next-current.late{background:var(--lost-soft);color:var(--lost)}
+.next-current .btn{margin-left:auto}
+.kv{display:grid;grid-template-columns:120px 1fr;gap:7px 12px;font-size:13px}
+.kv dt{color:var(--ink-3)}
+.kv dd{font-weight:500;min-width:0;overflow-wrap:anywhere}
+.warnbox{display:flex;gap:10px;padding:10px 12px;border-radius:10px;background:var(--neg-soft);color:var(--neg);font-size:12px;font-weight:500;margin-bottom:12px}
+.warnbox i{font-size:16px;flex:none}
+.field{display:flex;flex-direction:column;gap:5px;min-width:0}
+.field label{font-size:12px;color:var(--ink-3);font-weight:500}
+.field select,.field input,.field textarea{height:38px;border:1px solid var(--line);border-radius:9px;padding:0 10px;background:var(--surface);outline:0;width:100%}
+.field textarea{height:auto;padding:9px 10px;resize:vertical}
+.field select:focus,.field input:focus,.field textarea:focus{border-color:var(--brand)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.note-box{display:flex;gap:8px;margin-bottom:14px;align-items:flex-end}
+.note-box textarea{flex:1;min-height:40px;max-height:140px;resize:vertical;border:1px solid var(--line);border-radius:10px;padding:9px 11px;background:var(--surface);outline:0;font-size:13px}
+.note-box textarea:focus{border-color:var(--brand)}
+.timeline{position:relative;padding-left:22px}
+.timeline::before{content:"";position:absolute;left:7px;top:4px;bottom:4px;width:2px;background:var(--line)}
+.ev{position:relative;padding-bottom:14px}
+.ev::before{content:"";position:absolute;left:-19px;top:4px;width:10px;height:10px;border-radius:50%;background:var(--surface);border:2px solid var(--c,var(--ink-3))}
+.ev .t{font-size:13px;font-weight:500}
+.ev .m{font-size:11px;color:var(--ink-3);margin-top:1px}
+.ev .body{font-size:13px;color:var(--ink-2);margin-top:4px;background:var(--surface-2);border-radius:8px;padding:8px 10px;white-space:pre-wrap;overflow-wrap:anywhere}
+.socio{display:flex;align-items:center;gap:10px;padding:6px 0;font-size:13px}
+.socio .av{width:28px;height:28px;border-radius:50%;background:var(--surface-2);border:1px solid var(--line);display:grid;place-items:center;font-size:11px;font-weight:700;color:var(--ink-2);flex:none}
+.photo{width:100%;height:140px;object-fit:cover;border-radius:12px;margin-top:12px;background:var(--surface-2)}
+
+/* =========================================================
+   FUNIL
+   ========================================================= */
+.board{flex:1;display:grid;grid-template-columns:repeat(4,minmax(260px,1fr));gap:14px;padding:20px;overflow-x:auto}
+.col{background:var(--surface-2);border:1px solid var(--line);border-radius:var(--r-lg);display:flex;flex-direction:column;min-height:0}
+.col-h{padding:14px 14px 10px;display:flex;align-items:center;gap:8px;font-weight:600}
+.col-h .bar{width:4px;height:16px;border-radius:2px;flex:none}
+.col-h .n{margin-left:auto;font-size:12px;color:var(--ink-3);font-weight:600}
+.col-h small{display:block;font-size:11px;color:var(--ink-3);font-weight:500}
+.col-b{flex:1;overflow-y:auto;padding:4px 10px 10px;display:flex;flex-direction:column;gap:8px}
+.col.over{outline:2px dashed var(--brand);outline-offset:-4px}
+.kcard{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:12px;cursor:grab}
+.kcard:hover{border-color:var(--ink-3)}
+.kcard.dragging{opacity:.4}
+.kcard h4{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kcard .sub{font-size:12px;color:var(--ink-2);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.kcard .row{display:flex;justify-content:space-between;align-items:center;margin-top:10px;font-size:11px;color:var(--ink-3);gap:6px}
+.col-more{text-align:center;font-size:12px;color:var(--ink-3);padding:8px}
+
+/* =========================================================
+   PÁGINAS (agenda, rotas, desempenho)
+   ========================================================= */
+.page{flex:1;overflow-y:auto;padding:24px}
+.page-inner{max-width:1080px;margin:0 auto}
+.page h2{font-size:22px;font-weight:700;letter-spacing:-.02em}
+.page .lede{color:var(--ink-2);margin-top:4px;margin-bottom:20px}
+.ag-group{margin-bottom:22px}
+.ag-group h3{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-3);margin-bottom:8px;display:flex;gap:8px;align-items:center}
+.ag-group.late h3{color:var(--lost)}
+.ag-item{display:grid;grid-template-columns:64px 1fr auto;align-items:center;gap:14px;padding:12px 14px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);margin-bottom:6px}
+.ag-item .time{font-weight:700;font-size:15px}
+.ag-item .time small{display:block;font-size:11px;font-weight:500;color:var(--ink-3)}
+.ag-item h4{font-size:14px;font-weight:600}
+.ag-item .note{font-size:12px;color:var(--ink-2);margin-top:2px;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+.ag-item .acts{display:flex;gap:6px}
+.rt-item{display:flex;align-items:center;gap:14px;padding:14px 16px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);margin-bottom:8px}
+.rt-item .ic{width:40px;height:40px;border-radius:10px;background:var(--brand-soft);color:var(--brand);display:grid;place-items:center;font-size:20px;flex:none}
+.rt-item h4{font-size:14px;font-weight:600}
+.rt-item .acts{margin-left:auto;display:flex;gap:6px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:12px}
+.kpi{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:16px}
+.kpi .l{font-size:12px;color:var(--ink-3);font-weight:500;display:flex;align-items:center;gap:6px}
+.kpi .v{font-size:28px;font-weight:700;letter-spacing:-.03em;margin-top:6px}
+.kpi .d{font-size:12px;font-weight:600;margin-top:2px;color:var(--ink-3)}
+.kpi .d.up{color:var(--won)} .kpi .d.down{color:var(--lost)}
+.panels{display:grid;grid-template-columns:1.3fr 1fr;gap:12px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:18px;min-width:0}
+.panel h3{font-size:14px;font-weight:600;margin-bottom:14px;display:flex;justify-content:space-between;gap:8px}
+.panel h3 small{font-weight:500;color:var(--ink-3);font-size:12px}
+.funnel-row{display:grid;grid-template-columns:110px 1fr 56px;gap:10px;align-items:center;margin-bottom:10px;font-size:13px}
+.funnel-row .track{height:28px;border-radius:7px;background:var(--surface-2);overflow:hidden}
+.funnel-row .fill{height:100%;border-radius:7px;display:flex;align-items:center;padding-left:10px;color:#fff;font-size:11px;font-weight:700;transition:width .6s;min-width:34px}
+.funnel-row b{text-align:right}
+.hbar{display:grid;grid-template-columns:130px 1fr 40px;gap:10px;align-items:center;font-size:13px;margin-bottom:8px}
+.hbar span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hbar .track{height:8px;border-radius:4px;background:var(--surface-2)}
+.hbar .fill{height:100%;border-radius:4px;background:var(--ink-2)}
+.hbar b{text-align:right;font-size:12px}
+.week{display:flex;align-items:flex-end;gap:8px;height:140px}
+.week div{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:11px;color:var(--ink-3);height:100%;justify-content:flex-end}
+.week span{width:100%;flex:1;border-radius:6px 6px 2px 2px;background:var(--surface-2);position:relative}
+.week span em{position:absolute;bottom:0;left:0;right:0;border-radius:6px 6px 2px 2px;background:var(--brand)}
+.week span u{position:absolute;left:0;right:0;border-top:2px dashed var(--ink-3);text-decoration:none}
+.week b{font-size:11px;color:var(--ink-2)}
+
+/* =========================================================
+   POPOVERS, MENU, MODAL, TOAST
+   ========================================================= */
+.pop{position:fixed;z-index:1200;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);box-shadow:var(--shadow-lg);padding:16px;display:none;max-height:calc(100dvh - 100px);overflow-y:auto}
+.pop.open{display:block}
+.pop h4{font-size:11px;font-weight:700;color:var(--ink-3);text-transform:uppercase;letter-spacing:.06em;margin:16px 0 8px}
+.pop h4:first-child{margin-top:0}
+.pop .chips{flex-wrap:wrap}
+.pop-foot{display:flex;justify-content:space-between;gap:8px;margin-top:16px;position:sticky;bottom:-16px;background:var(--surface);padding:10px 0 0}
+#filtersPop{top:120px;left:calc(var(--rail) + 16px);width:380px}
+#smartPop{top:70px;right:70px;width:340px}
+#userMenu{left:calc(var(--rail) + 8px);bottom:14px;width:290px;padding:8px}
+.switch{display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:13px;padding:6px 0;cursor:pointer}
+.switch input{width:36px;height:20px;appearance:none;background:var(--line);border-radius:10px;position:relative;cursor:pointer;transition:.15s;flex:none}
+.switch input::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;transition:.15s}
+.switch input:checked{background:var(--brand)}
+.switch input:checked::after{left:18px}
+.menu-head{display:flex;gap:10px;align-items:center;padding:10px 10px 12px;border-bottom:1px solid var(--line-2);margin-bottom:6px}
+.menu-head b{display:block;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:200px}
+.menu-head small{color:var(--ink-3);font-size:12px}
+.menu-item{display:flex;align-items:center;gap:10px;width:100%;padding:9px 10px;border-radius:8px;font-size:13px;font-weight:500;text-align:left}
+.menu-item:hover{background:var(--surface-2)}
+.menu-item i{font-size:17px;color:var(--ink-2)}
+.menu-item.danger,.menu-item.danger i{color:var(--lost)}
+.menu-sep{height:1px;background:var(--line-2);margin:6px 0}
+
+.modal-bg{position:fixed;inset:0;background:rgba(15,23,42,.45);z-index:1500;display:none;align-items:center;justify-content:center;padding:16px}
+.modal-bg.open{display:flex}
+.modal{background:var(--surface);border-radius:var(--r-lg);box-shadow:var(--shadow-lg);width:100%;max-width:560px;max-height:calc(100dvh - 32px);display:flex;flex-direction:column}
+.modal-h{display:flex;justify-content:space-between;align-items:center;padding:16px 20px;border-bottom:1px solid var(--line-2)}
+.modal-h h3{font-size:16px;font-weight:700}
+.modal-b{padding:16px 20px;overflow-y:auto;display:flex;flex-direction:column;gap:12px}
+.modal-f{display:flex;justify-content:flex-end;gap:8px;padding:14px 20px;border-top:1px solid var(--line-2)}
+.addr-row{display:flex;gap:8px;align-items:flex-end}
+
+.toast{position:fixed;top:12px;left:50%;transform:translateX(-50%) translateY(-200%);background:var(--ink);color:var(--surface);padding:10px 16px;border-radius:10px;font-weight:500;font-size:13px;box-shadow:var(--shadow-lg);z-index:2000;transition:transform .25s;display:flex;gap:8px;align-items:center;max-width:calc(100vw - 32px)}
+.toast.show{transform:translateX(-50%)}
+.toast i{color:var(--brand)}
+
+/* =========================================================
+   MOBILE
+   ========================================================= */
+.grab{display:none;width:44px;height:5px;border-radius:3px;background:var(--line);margin:8px auto 0;cursor:pointer;flex:none}
+@media (max-width:1100px){ .legend{display:none} }
+@media (max-width:900px){
+  :root{--list:100%;--detail:100%}
+  .app{grid-template-columns:1fr;grid-template-rows:1fr auto}
+  .rail{flex-direction:row;justify-content:space-around;border-right:0;border-top:1px solid var(--line);padding:6px 8px calc(6px + env(safe-area-inset-bottom));grid-row:2;gap:0}
+  .rail .logo,.rail .spacer,.rail .theme{display:none}
+  .nav-btn .tip{display:none}
+  .topbar{padding:0 12px;gap:8px;height:56px}
+  .topbar h1,.today .pill.visits,.kbd{display:none}
+  .cmdk{max-width:none}
+  .pill.warn .txt{display:none}
+  #view-map{position:relative;overflow:hidden}
+  .list-panel{position:absolute;inset:auto 0 0 0;height:44%;z-index:650;border-right:0;border-top:1px solid var(--line);border-radius:18px 18px 0 0;box-shadow:var(--shadow-lg);transition:height .25s}
+  .list-panel.full{height:calc(100% - 6px)}
+  .list-panel.mini{height:118px}
+  .grab{display:block}
+  .map-area{position:absolute;inset:0}
+  .leaflet-control-zoom{display:none}
+  .map-float.tl{right:64px}
+  .radius-ctl button{padding:6px 8px}
+  .detail{top:auto;height:90%;border-radius:18px 18px 0 0;transform:translateY(105%);border-left:0}
+  .detail.open{transform:none}
+  .map-area:has(.detail.open) .map-float.tr{right:14px}
+  .routebar{bottom:calc(44% + 12px);left:50%!important;gap:8px;padding:8px 8px 8px 12px}
+  .routebar .lbl{display:none}
+  .kpis{grid-template-columns:1fr 1fr}
+  .panels{grid-template-columns:1fr}
+  .board{grid-template-columns:repeat(4,86vw);scroll-snap-type:x mandatory;padding:12px}
+  .col{scroll-snap-align:center}
+  .page{padding:16px}
+  .ag-item{grid-template-columns:52px 1fr;}
+  .ag-item .acts{grid-column:1/-1}
+  .rt-item{flex-wrap:wrap}
+  .rt-item .acts{margin-left:0;width:100%}
+  #filtersPop,#smartPop{left:10px;right:10px;width:auto;top:66px}
+  #userMenu{left:10px;right:10px;width:auto;bottom:76px}
+  .grid2{grid-template-columns:1fr}
+}
+</style>
 </head>
-<body class="dark-theme">
-  <div class="app-layout">
-    
-    <!-- SIDEBAR DE CONTROLE E LISTAGEM -->
-    <aside class="sidebar" id="sidebar">
-      <div class="sidebar-header">
-        <div class="brand">
-          <div class="brand-icon">
-            <i class="ri-map-pin-2-fill"></i>
-          </div>
-          <div class="brand-text">
-            <h2>CityMap<span>Hub</span></h2>
-          </div>
-        </div>
-        <div class="sidebar-header-actions">
-          <!-- Atalho Rápido para Painel Admin Master (Visível apenas para Admin) -->
-          <a href="admin.html" id="headerAdminPanelBtn" class="admin-header-badge-btn" style="display: none;" title="Acessar Painel do Administrador Master">
-            <i class="ri-shield-star-fill"></i>
-            <span>Admin</span>
-          </a>
+<body>
+<div class="app">
+  <!-- ============ RAIL ============ -->
+  <nav class="rail" aria-label="Navegação principal">
+    <div class="logo"><i class="ri-map-pin-2-fill"></i></div>
+    <button class="nav-btn active" data-view="map" aria-label="Mapa"><i class="ri-map-2-line"></i><span class="tip">Mapa & Leads</span></button>
+    <button class="nav-btn" data-view="pipeline" aria-label="Funil"><i class="ri-layout-column-line"></i><span class="tip">Funil (Kanban)</span></button>
+    <button class="nav-btn" data-view="agenda" aria-label="Agenda"><i class="ri-calendar-check-line"></i><span class="dot" id="agendaDot" hidden>0</span><span class="tip">Agenda de retornos</span></button>
+    <button class="nav-btn" data-view="routes" aria-label="Rotas"><i class="ri-route-line"></i><span class="tip">Rotas salvas</span></button>
+    <button class="nav-btn" data-view="dash" aria-label="Desempenho"><i class="ri-bar-chart-2-line"></i><span class="tip">Desempenho</span></button>
+    <div class="spacer"></div>
+    <button class="nav-btn theme" id="themeBtn" aria-label="Alternar tema"><i class="ri-moon-line"></i><span class="tip">Alternar tema</span></button>
+    <button class="nav-btn" id="userBtn" aria-label="Conta"><span class="avatar" id="avatar">?<span class="sync" id="syncDot"></span></span></button>
+  </nav>
 
-          <div class="user-auth-wrapper">
-            <button id="userAuthBtn" class="auth-btn" title="Entrar / Conectar na Nuvem">
-              <i class="ri-user-3-line"></i>
-              <span id="userAuthText">Entrar</span>
-            </button>
-            <div class="user-profile-dropdown" id="userProfileDropdown">
-              <div class="user-profile-header">
-                <i class="ri-user-smile-fill user-avatar-icon"></i>
-                <div class="user-profile-info">
-                  <strong id="userProfileEmail">usuario@email.com</strong>
-                  <span id="userProfileRole">Corretor / Vendedor</span>
-                </div>
-              </div>
-              <div class="user-profile-menu">
-                <a href="admin.html" id="navAdminPanelBtn" class="user-profile-admin-link" style="display: none;">
-                  <i class="ri-dashboard-3-fill" style="color: #fbbf24;"></i>
-                  <span style="color: #fbbf24; font-weight: 700;">👑 Painel Admin Master</span>
-                </a>
-                <button type="button" id="syncToCloudBtn">
-                  <i class="ri-upload-cloud-2-line"></i> Subir Base para Nuvem
-                </button>
-                <button type="button" id="syncFromCloudBtn">
-                  <i class="ri-download-cloud-2-line"></i> Puxar da Nuvem
-                </button>
-                <button type="button" id="openCloudConfigBtn">
-                  <i class="ri-settings-4-line"></i> Configurar Supabase
-                </button>
-                <hr style="border: none; border-top: 1px solid var(--border-color); margin: 6px 0;">
-                <button type="button" id="logoutBtn" class="danger-btn">
-                  <i class="ri-logout-box-r-line"></i> Sair da Conta
-                </button>
-              </div>
-            </div>
-          </div>
-          <button id="toggleSidebarBtn" class="icon-btn desktop-only" title="Recolher painel">
-            <i class="ri-side-bar-line"></i>
-          </button>
-          <button id="closeSidebarMobileBtn" class="icon-btn mobile-only" title="Fechar painel">
-            <i class="ri-close-line"></i>
-          </button>
-        </div>
+  <div class="main">
+    <!-- ============ TOPBAR ============ -->
+    <header class="topbar">
+      <h1 id="viewTitle">Mapa & Leads</h1>
+      <label class="cmdk">
+        <i class="ri-search-line"></i>
+        <input id="search" type="search" placeholder="Buscar empresa, CNPJ, sócio, bairro…" autocomplete="off">
+        <span class="kbd">/</span>
+      </label>
+      <div class="today">
+        <button class="pill warn" id="todayFuPill" title="Retornos para hoje e atrasados"><i class="ri-alarm-line"></i><b id="todayFu">0</b><span class="txt">retornos</span></button>
+        <button class="pill visits" id="visitsPill" title="Check-ins de hoje vs meta (clique para mudar a meta)"><i class="ri-walk-line"></i><span><b id="visitsToday">0</b>/<span id="visitsGoal">12</span> visitas</span><div class="meter"><span id="visitsMeter" style="width:0"></span></div></button>
       </div>
+    </header>
 
-      <!-- BARRA DE STATUS DA NUVEM (SUPABASE) -->
-      <div class="cloud-status-strip" id="cloudStatusStrip" title="Status da sincronização em tempo real">
-        <div class="cloud-status-left">
-          <span class="cloud-dot offline" id="cloudStatusDot"></span>
-          <span class="cloud-status-text" id="cloudStatusText">Modo Local (Offline)</span>
-        </div>
-        <div class="cloud-status-actions">
-          <button class="cloud-action-link" id="cloudActionBtn">Conectar</button>
-          <button type="button" class="cloud-action-link cloud-logout-btn" id="cloudLogoutBtn" style="display: none;" title="Encerrar sessão nesta máquina">
-            <i class="ri-logout-box-r-line"></i> Sair
-          </button>
-        </div>
-      </div>
-
-      <!-- BARRA DE PESQUISA -->
-      <div class="search-section">
-        <div class="search-box">
-          <i class="ri-search-line"></i>
-          <input type="text" id="searchInput" placeholder="Buscar local, endereço ou tag..." autocomplete="off">
-          <button id="clearSearchBtn" class="clear-btn" style="display: none;">
-            <i class="ri-close-line"></i>
-          </button>
-        </div>
-        <button id="locateMeBtn" class="locate-btn tracking-active" title="Rastreamento em tempo real ATIVO (Clique para centralizar)">
-          <i class="ri-crosshair-2-line"></i>
-        </button>
-      </div>
-
-      <!-- CONTROLE CRM DO FUNIL DE VENDAS & VISITAS -->
-      <div class="crm-filter-section">
-        <div class="crm-tabs" id="crmStatusTabs">
-          <button class="crm-tab active" data-stage="lead" title="Mostrar apenas locais pendentes de visita (Leads)">
-            <i class="ri-map-pin-time-line"></i>
-            <span>A Visitar</span>
-            <b class="crm-badge-count" id="count-lead">0</b>
-          </button>
-          <button class="crm-tab" data-stage="negotiating" title="Mostrar clientes em negociação / proposta enviada">
-            <i class="ri-time-fill" style="color: #fbbf24;"></i>
-            <span>Negociação</span>
-            <b class="crm-badge-count" id="count-negotiating">0</b>
-          </button>
-          <button class="crm-tab" data-stage="follow_up" title="Mostrar retornos agendados">
-            <i class="ri-calendar-event-fill" style="color: #38bdf8;"></i>
-            <span>Retornos</span>
-            <b class="crm-badge-count" id="count-follow_up">0</b>
-          </button>
-          <button class="crm-tab" data-stage="closed" title="Mostrar clientes fechados / credenciados">
-            <i class="ri-checkbox-circle-fill" style="color: #34d399;"></i>
-            <span>Fechados</span>
-            <b class="crm-badge-count" id="count-closed">0</b>
-          </button>
-          <button class="crm-tab" data-stage="all" title="Mostrar todos os locais cadastrados">
-            <i class="ri-apps-line"></i>
-            <span>Todos</span>
-            <b class="crm-badge-count" id="count-all">0</b>
-          </button>
-        </div>
-      </div>
-
-      <!-- SELETOR DE ORIGEM DOS LEADS: GOOGLE MAPS & RECEITA FEDERAL (PADRÃO: AMBOS ATIVOS) -->
-      <div class="lead-source-section">
-        <div class="lead-source-header">
-          <div class="lead-source-title">
-            <i class="ri-database-2-line"></i>
-            <span>Origem dos Leads</span>
-          </div>
-          <span class="lead-source-subtitle both" id="leadSourceSubtitle">Ambos ativos</span>
-        </div>
-        <div class="lead-source-grid">
-          <button type="button" class="source-toggle-btn active" id="sourceGoogleBtn" data-source="google" title="Ativar/desativar estabelecimentos minerados no Google Maps">
-            <div class="source-toggle-info">
-              <div class="source-icon google">
-                <i class="ri-google-fill"></i>
-              </div>
-              <div class="source-labels">
-                <span class="source-name">Google Maps</span>
-                <span class="source-desc">Locais Minerados</span>
-              </div>
-            </div>
-            <b class="source-badge" id="count-source-google">0</b>
-          </button>
-
-          <button type="button" class="source-toggle-btn active" id="sourceCnpjBtn" data-source="cnpj" title="Ativar/desativar empresas da Receita Federal (CNPJs com Sócios e Faturamento)">
-            <div class="source-toggle-info">
-              <div class="source-icon cnpj">
-                <i class="ri-file-text-fill"></i>
-              </div>
-              <div class="source-labels">
-                <span class="source-name">Receita / CNPJ</span>
-                <span class="source-desc">Dossiê e Sócios</span>
-              </div>
-            </div>
-            <b class="source-badge" id="count-source-cnpj">0</b>
-          </button>
-        </div>
-      </div>
-
-      <!-- SEÇÃO FOCO COMERCIAL: ALTA LUCRATIVIDADE & GIRO RÁPIDO -->
-      <div class="profit-filter-section">
-        <div class="profit-filter-header">
-          <div class="profit-title">
-            <i class="ri-flashlight-fill" style="color: #f59e0b;"></i>
-            <span>Foco Comercial</span>
-          </div>
-          <label class="chain-toggle-label" title="Ocultar grandes redes de supermercados (Savegnago, Tonin, etc.) para focar apenas em comércios locais independentes">
-            <input type="checkbox" id="hideChainsCheckbox" checked>
-            <span class="chain-toggle-custom"></span>
-            <span>Sem Redes</span>
-          </label>
-        </div>
-
-        <!-- ACELERADOR HERO: PARCELADOS & BASE DE CNPJS -->
-        <div class="hero-strategies-group">
-          <!-- ESTRATÉGIA 1: PARCELADOS DE ALTO VALOR -->
-          <button class="hero-profit-btn hero-highticket-btn" id="quickHighTicketBtn" title="Filtrar comércios com forte parcelamento e ticket alto (Odonto, Estética, Óticas, Roupas, Auto Centers, Móveis e Celulares)">
-            <div class="hero-profit-left">
-              <div class="hero-profit-icon">
-                <i class="ri-vip-diamond-fill"></i>
-              </div>
-              <div class="hero-profit-text">
-                <strong>💎 Parcelados Alto Valor</strong>
-                <span>Odonto, Estética, Óticas, Moda, Auto & Celulares</span>
-              </div>
-            </div>
-            <b class="hero-profit-count" id="count-high-ticket">0</b>
-          </button>
-
-          <!-- ESTRATÉGIA 2: BASE DE CNPJS DA RECEITA FEDERAL -->
-          <button class="hero-profit-btn hero-cnpj-btn" id="quickCnpjBtn" title="Filtrar locais cadastrados com CNPJ oficial da Receita Federal / Fichário">
-            <div class="hero-profit-left">
-              <div class="hero-profit-icon" style="background: rgba(56, 189, 248, 0.15); color: #38bdf8;">
-                <i class="ri-file-text-fill"></i>
-              </div>
-              <div class="hero-profit-text">
-                <strong style="color: #38bdf8;">🏢 Base de CNPJs (Receita Federal)</strong>
-                <span>Sócios, QSA, Faturamento Estimado & Porte</span>
-              </div>
-            </div>
-            <b class="hero-profit-count" id="count-cnpj-hero" style="color: #38bdf8; background: rgba(56, 189, 248, 0.15); border-color: rgba(56, 189, 248, 0.35);">0</b>
-          </button>
-        </div>
-
-        <!-- CHIPS DOS SEGMENTOS PRIORITÁRIOS -->
-        <div class="commercial-chips" id="commercialSegmentChips">
-          <button class="commercial-chip" data-segment="all" title="Mostrar todos os estabelecimentos sem filtro">
-            <i class="ri-apps-line"></i>
-            <span>Todos</span>
-            <b id="chip-count-all">0</b>
-          </button>
-          <button class="commercial-chip chip-cnpj" data-segment="novo_cnpj" title="Filtrar estabelecimentos com CNPJ oficial da Receita Federal">
-            <i class="ri-file-text-line" style="color: #38bdf8;"></i>
-            <span>Com CNPJ</span>
-            <b id="chip-count-novo_cnpj">0</b>
-          </button>
-          <button class="commercial-chip chip-odonto" data-segment="odonto_estetica" title="Clínicas Odontológicas, Dentistas & Estética">
-            <i class="ri-heart-pulse-fill" style="color: #a78bfa;"></i>
-            <span>Odonto & Estética</span>
-            <b id="chip-count-odonto_estetica">0</b>
-          </button>
-          <button class="commercial-chip chip-otica" data-segment="otica_joia" title="Óticas, Relojoarias & Joalherias">
-            <i class="ri-glasses-fill" style="color: #38bdf8;"></i>
-            <span>Óticas & Joias</span>
-            <b id="chip-count-otica_joia">0</b>
-          </button>
-          <button class="commercial-chip chip-moda" data-segment="moda_calcados" title="Lojas de Roupas, Boutiques & Calçados">
-            <i class="ri-t-shirt-fill" style="color: #f472b6;"></i>
-            <span>Moda & Calçados</span>
-            <b id="chip-count-moda_calcados">0</b>
-          </button>
-          <button class="commercial-chip chip-auto" data-segment="auto_center" title="Oficinas Mecânicas, Auto Centers, Pneus & Peças">
-            <i class="ri-car-fill" style="color: #fb923c;"></i>
-            <span>Auto Centers</span>
-            <b id="chip-count-auto_center">0</b>
-          </button>
-          <button class="commercial-chip chip-celular" data-segment="celulares_tech" title="Lojas de Celulares, Assistência Técnica & Tech">
-            <i class="ri-smartphone-fill" style="color: #60a5fa;"></i>
-            <span>Celulares & Tech</span>
-            <b id="chip-count-celulares_tech">0</b>
-          </button>
-          <button class="commercial-chip chip-moveis" data-segment="moveis_construcao" title="Móveis Planejados, Colchões & Materiais">
-            <i class="ri-home-gear-fill" style="color: #22d3ee;"></i>
-            <span>Móveis & Casa</span>
-            <b id="chip-count-moveis_construcao">0</b>
-          </button>
-          <button class="commercial-chip chip-acougue" data-segment="acougue_carnes" title="Açougues & Casas de Carnes">
-            <i class="ri-knife-line" style="color: #f87171;"></i>
-            <span>Açougues & Carnes</span>
-            <b id="chip-count-acougue_carnes">0</b>
-          </button>
-          <button class="commercial-chip chip-pet" data-segment="pet_vet" title="Pet Shops & Clínicas Veterinárias">
-            <i class="ri-mental-health-fill" style="color: #34d399;"></i>
-            <span>Pet & Veterinária</span>
-            <b id="chip-count-pet_vet">0</b>
-          </button>
-          <button class="commercial-chip chip-beleza" data-segment="beleza_estetica" title="Salões de Beleza & Barbearias">
-            <i class="ri-scissors-2-fill" style="color: #e879f9;"></i>
-            <span>Salões & Barber</span>
-            <b id="chip-count-beleza_estetica">0</b>
-          </button>
-          <button class="commercial-chip chip-restaurante" data-segment="restaurante" title="Restaurantes, Pizzarias & Lanchonetes">
-            <i class="ri-restaurant-2-fill" style="color: #f87171;"></i>
-            <span>Restaurantes</span>
-            <b id="chip-count-restaurante">0</b>
-          </button>
-          <button class="commercial-chip chip-bar" data-segment="bar" title="Bares, Pubs & Choperias">
-            <i class="ri-beer-fill" style="color: #fbbf24;"></i>
-            <span>Bares</span>
-            <b id="chip-count-bar">0</b>
-          </button>
-          <button class="commercial-chip chip-adega" data-segment="adega" title="Adegas & Distribuidoras de Bebidas">
-            <i class="ri-goblet-fill" style="color: #c084fc;"></i>
-            <span>Adegas</span>
-            <b id="chip-count-adega">0</b>
-          </button>
-          <button class="commercial-chip chip-padaria" data-segment="padaria" title="Padarias, Confeitarias & Cafeterias">
-            <i class="ri-cake-3-fill" style="color: #fde047;"></i>
-            <span>Padarias</span>
-            <b id="chip-count-padaria">0</b>
-          </button>
-          <button class="commercial-chip chip-mercado" data-segment="mercado_bairro" title="Mercados de Bairro & Mercearias">
-            <i class="ri-shopping-cart-2-fill" style="color: #34d399;"></i>
-            <span>Mercados Bairro</span>
-            <b id="chip-count-mercado_bairro">0</b>
-          </button>
-          <button class="commercial-chip chip-outro" data-segment="outro" title="Outros estabelecimentos">
-            <i class="ri-more-fill"></i>
-            <span>Outros</span>
-            <b id="chip-count-outro">0</b>
-          </button>
-        </div>
-      </div>
-
-      <!-- FILTRO POR RAIO DE DISTÂNCIA (GPS EM TEMPO REAL) -->
-      <div class="radius-filter-row">
-        <div class="radius-filter-header">
-          <div class="radius-label">
-            <i class="ri-radar-fill" style="color: #38bdf8;"></i>
-            <span>Raio de Distância (GPS):</span>
-          </div>
-          <span class="radius-current-val" id="radiusCurrentVal">500m</span>
-        </div>
-        <div class="radius-pills" id="radiusPills">
-          <button class="radius-pill" data-radius="all">Todos</button>
-          <button class="radius-pill active" data-radius="0.5">500m</button>
-          <button class="radius-pill" data-radius="1">1 km</button>
-          <button class="radius-pill" data-radius="2">2 km</button>
-          <button class="radius-pill" data-radius="5">5 km</button>
-          <button class="radius-pill" data-radius="10">10 km</button>
-        </div>
-      </div>
-
-      <!-- FILTROS DUPLOS: CATEGORIAS & SUBCATEGORIAS (ESPECIALIDADES) -->
-      <div class="filters-dual-row">
-        <!-- CATEGORIA PRINCIPAL -->
-        <div class="category-dropdown-wrapper">
-          <button class="category-dropdown-btn" id="categoryDropdownBtn">
-            <div class="cat-drop-label">
-              <i class="ri-apps-2-line"></i>
-              <span id="selectedCategoriesText">Categorias</span>
-            </div>
-            <i class="ri-arrow-down-s-line arrow-icon"></i>
-          </button>
-          <div class="category-multiselect-menu" id="categoryMultiselectMenu">
-            <div class="multiselect-header">
-              <span>Categorias</span>
-              <button type="button" id="selectAllCatsBtn">Marcar Todas</button>
-            </div>
-            <div class="multiselect-options">
-              <label class="multiselect-option">
-                <input type="checkbox" value="alimentacao" class="cat-checkbox" checked>
-                <span class="cat-dot" style="background: var(--color-alimentacao)"></span>
-                <span class="cat-name">Gastronomia</span>
-                <b class="badge" id="count-alimentacao">0</b>
-              </label>
-              <label class="multiselect-option">
-                <input type="checkbox" value="comercio" class="cat-checkbox" checked>
-                <span class="cat-dot" style="background: var(--color-comercio)"></span>
-                <span class="cat-name">Comércio</span>
-                <b class="badge" id="count-comercio">0</b>
-              </label>
-              <label class="multiselect-option">
-                <input type="checkbox" value="saude" class="cat-checkbox" checked>
-                <span class="cat-dot" style="background: var(--color-saude)"></span>
-                <span class="cat-name">Saúde</span>
-                <b class="badge" id="count-saude">0</b>
-              </label>
-              <label class="multiselect-option">
-                <input type="checkbox" value="lazer" class="cat-checkbox" checked>
-                <span class="cat-dot" style="background: var(--color-lazer)"></span>
-                <span class="cat-name">Lazer</span>
-                <b class="badge" id="count-lazer">0</b>
-              </label>
-              <label class="multiselect-option">
-                <input type="checkbox" value="servicos" class="cat-checkbox" checked>
-                <span class="cat-dot" style="background: var(--color-servicos)"></span>
-                <span class="cat-name">Serviços</span>
-                <b class="badge" id="count-servicos">0</b>
-              </label>
-            </div>
-          </div>
-        </div>
-
-        <!-- SUBCATEGORIAS (EX: Adega, Cafeteria, Farmácia, Academia...) -->
-        <div class="category-dropdown-wrapper">
-          <button class="category-dropdown-btn" id="subCategoryDropdownBtn">
-            <div class="cat-drop-label">
-              <i class="ri-price-tag-3-line"></i>
-              <span id="selectedSubCategoriesText">Subcategorias</span>
-            </div>
-            <i class="ri-arrow-down-s-line arrow-icon"></i>
-          </button>
-          <div class="category-multiselect-menu" id="subCategoryMultiselectMenu">
-            <div class="multiselect-header">
-              <span>Subcategorias</span>
-              <button type="button" id="selectAllSubCatsBtn">Marcar Todas</button>
-            </div>
-            <div class="multiselect-options" id="subCategoryOptionsList">
-              <!-- Injetado dinamicamente com base nas subcategorias reais cadastradas -->
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- FILTROS DUPLOS: MAQUININHAS & CAPITAL SOCIAL (CNPJ) -->
-      <div class="filters-dual-row" style="padding-top: 0.15rem; padding-bottom: 0.5rem;">
-        <!-- FILTRO DE MAQUININHA DE CARTÃO (CRM / NEGOCIAÇÃO) -->
-        <div class="category-dropdown-wrapper">
-          <button class="category-dropdown-btn machine-filter-btn" id="machineDropdownBtn">
-            <div class="cat-drop-label">
-              <i class="ri-bank-card-line" style="color: #38bdf8;"></i>
-              <span id="selectedMachinesText">Todas as Maquininhas</span>
-            </div>
-            <i class="ri-arrow-down-s-line arrow-icon"></i>
-          </button>
-          <div class="category-multiselect-menu" id="machineMultiselectMenu">
-            <div class="multiselect-header">
-              <span>Maquininha Utilizada</span>
-              <div class="multiselect-actions">
-                <button type="button" id="selectAllMachinesBtn">Todas</button>
-                <button type="button" id="clearAllMachinesBtn">Limpar</button>
-              </div>
-            </div>
-            <div class="multiselect-options" id="machineOptionsList">
-              <!-- Injetado dinamicamente via JS -->
-            </div>
-          </div>
-        </div>
-
-        <!-- FILTRO DE CAPITAL SOCIAL (CNPJ) -->
-        <div class="category-dropdown-wrapper">
-          <button class="category-dropdown-btn capital-filter-btn" id="capitalDropdownBtn">
-            <div class="cat-drop-label">
-              <i class="ri-funds-box-line" style="color: #34d399;"></i>
-              <span id="selectedCapitalText">Capital Social</span>
-            </div>
-            <i class="ri-arrow-down-s-line arrow-icon"></i>
-          </button>
-          <div class="category-multiselect-menu" id="capitalMultiselectMenu">
-            <div class="multiselect-header">
-              <span>Capital Social (CNPJ)</span>
-              <div class="multiselect-actions">
-                <button type="button" id="selectAllCapitalBtn">Todas</button>
-                <button type="button" id="clearAllCapitalBtn">Limpar</button>
-              </div>
-            </div>
-            <div class="multiselect-options" id="capitalOptionsList">
-              <!-- Injetado dinamicamente via JS -->
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- AÇÕES RÁPIDAS -->
-      <div class="quick-actions">
-        <button id="openSmartRouteBtn" class="btn btn-smart-route" title="Gerar Rota Inteligente por Região, Status e Quantidade de Leads">
-          <i class="ri-flashlight-fill"></i>
-          <span>Rota Inteligente</span>
-        </button>
-        <button id="openAddModalBtn" class="btn btn-primary" title="Cadastrar Novo Local">
-          <i class="ri-add-circle-fill"></i>
-          <span>Novo</span>
-        </button>
-        <button id="openRoutePlannerBtn" class="btn btn-route-planner" title="Criar Rota Manual com Múltiplos Pontos">
-          <i class="ri-route-fill"></i>
-          <span>Itinerário</span>
-        </button>
-        <div class="action-dropdown">
-          <button id="dataOptionsBtn" class="btn btn-secondary icon-only" title="Opções de Dados (Backup/Importar)">
-            <i class="ri-more-2-fill"></i>
-          </button>
-          <div class="dropdown-menu" id="dataDropdownMenu">
-            <button id="openSavedRoutesBtn" style="color: #10b981; font-weight: 700;"><i class="ri-bookmark-3-fill"></i> Minhas Rotas Salvas (<span id="savedRoutesCountBadge">0</span>)</button>
-            <button id="openCnpjExplorerBtn" style="color: #38bdf8;"><i class="ri-file-text-line"></i> Consultar Base de CNPJs & Dossiês</button>
-            <button id="triggerApifyImportBtn" class="text-success"><i class="ri-file-excel-2-line"></i> Importar Planilha Apify (XLSX / CSV)</button>
-            <button id="exportDefaultPlacesBtn" class="text-warning" style="color: #facc15;"><i class="ri-git-branch-line"></i> Baixar default-places.json (para Git)</button>
-            <button id="exportDataBtn"><i class="ri-download-2-line"></i> Exportar Backup com Data (JSON)</button>
-            <button id="triggerImportBtn"><i class="ri-upload-2-line"></i> Importar Backup (JSON)</button>
-            <button id="resetDataBtn" class="text-warning"><i class="ri-restart-line"></i> Restaurar Padrões</button>
-            <button id="clearAllLeadsBtn" class="text-danger" style="color: #ef4444;"><i class="ri-delete-bin-2-line"></i> Zerar Todos os Leads</button>
-            <input type="file" id="importFileInput" accept=".json" style="display: none;">
-            <input type="file" id="importApifyFileInput" accept=".xlsx, .xls, .csv" style="display: none;">
-          </div>
-        </div>
-      </div>
-
-      <!-- BANNER DE ROTA ATIVA (QUANDO UMA ROTA ESTÁ SENDO NAVEGADA) -->
-      <div class="active-route-banner" id="activeRouteBanner" style="display: none;">
-        <div class="active-route-top">
-          <div class="active-route-tag">
-            <span class="active-pulse-dot"></span>
-            <strong>MODO ROTA ATIVA</strong>
-          </div>
-          <button type="button" class="btn-exit-route" id="exitActiveRouteBtn" title="Sair da rota e voltar a ver todos os comércios">
-            <i class="ri-close-line"></i> Sair da Rota
-          </button>
-        </div>
-        <div class="active-route-info">
-          <h4 id="activeRouteNameDisplay">Circuito de Vendas</h4>
-          <span id="activeRouteMetaDisplay">10 paradas • ~2.8 km</span>
-        </div>
-        <div class="active-route-actions-row">
-          <button type="button" class="btn btn-sm btn-google-maps" id="activeRouteGoogleMapsBtn">
-            <i class="ri-google-fill"></i> Iniciar no Google Maps
-          </button>
-          <button type="button" class="btn btn-sm btn-secondary" id="activeRouteManageBtn" title="Ver itinerário detalhado">
-            <i class="ri-list-ordered"></i> Ver Itinerário
-          </button>
-        </div>
-      </div>
-
-      <!-- LISTA DE LOCAIS -->
-      <div class="places-container">
-        <div class="places-header">
-          <span class="places-count" id="placesCountText">Carregando locais...</span>
-          <div class="sort-selector">
-            <i class="ri-sort-desc"></i>
-            <select id="sortPlacesSelect">
-              <option value="name-asc">Nome (A - Z)</option>
-              <option value="name-desc">Nome (Z - A)</option>
-              <option value="distance-asc">📍 Mais Próximos de Mim (GPS)</option>
-              <option value="rating-desc">Melhor Avaliados</option>
+    <!-- ============ MAPA ============ -->
+    <section class="view active" id="view-map">
+      <aside class="list-panel" id="listPanel">
+        <div class="grab" id="grab" title="Expandir lista"></div>
+        <div class="list-head">
+          <div class="seg" id="stageSeg"></div>
+          <div class="chips" id="quickChips"></div>
+          <div class="list-meta">
+            <span id="countTxt">Carregando…</span>
+            <select id="sort" aria-label="Ordenar">
+              <option value="score">Maior potencial</option>
+              <option value="dist">Mais próximos</option>
+              <option value="fu">Retorno mais próximo</option>
+              <option value="stale">Sem contato há mais tempo</option>
+              <option value="name">Nome A–Z</option>
+              <option value="rating">Melhor avaliados</option>
             </select>
           </div>
         </div>
+        <div class="list" id="list"><div class="loading"><i class="ri-loader-4-line spin" style="font-size:28px"></i>Carregando sua base…</div></div>
+      </aside>
 
-        <div class="places-list" id="placesList">
-          <!-- Os cards de locais são injetados dinamicamente via Javascript -->
+      <div class="map-area">
+        <div id="map"></div>
+        <div class="map-float tl"><div class="radius-ctl" id="radiusCtl"></div></div>
+        <div class="map-float tr">
+          <button class="fab" id="locBtn" title="Minha localização"><i class="ri-crosshair-2-line"></i></button>
+          <button class="fab" id="tileBtn" title="Satélite"><i class="ri-earth-line"></i></button>
+          <button class="fab" id="smartBtn" title="Rota inteligente"><i class="ri-magic-line"></i></button>
+          <button class="fab" id="addBtn" title="Novo local (ou clique com botão direito no mapa)"><i class="ri-add-line"></i></button>
         </div>
-      </div>
-
-      <!-- RODAPÉ DA SIDEBAR -->
-      <div class="sidebar-footer">
-        <div class="map-style-toggle">
-          <span>Estilo do Mapa</span>
-          <div class="style-buttons">
-            <button class="map-theme-btn" data-tiles="dark" title="Tema Escuro"><i class="ri-moon-fill"></i></button>
-            <button class="map-theme-btn active" data-tiles="voyager" title="Tema Claro / Colorido"><i class="ri-sun-fill"></i></button>
-            <button class="map-theme-btn" data-tiles="satellite" title="Satélite"><i class="ri-earth-fill"></i></button>
-          </div>
+        <div class="legend">
+          <span><i style="background:var(--lead)"></i>A visitar</span>
+          <span><i style="background:var(--neg)"></i>Negociação</span>
+          <span><i style="background:var(--won)"></i>Cliente</span>
+          <span><i style="background:var(--lost)"></i>Perdido</span>
+          <span class="faint">contorno tracejado = local aproximado</span>
         </div>
-      </div>
-
-      <!-- BARRA FIXA MOBILE INFERIOR DENTRO DA SIDEBAR: VOLTAR AO MAPA -->
-      <div class="mobile-sidebar-footer mobile-only">
-        <button type="button" class="btn-mobile-show-map" id="mobileCloseSidebarBottomBtn">
-          <i class="ri-map-2-line"></i>
-          <span>Ver no Mapa (<b id="mobilePlacesCountFooter">0</b>)</span>
-        </button>
-      </div>
-    </aside>
-
-    <!-- ÁREA PRINCIPAL DO MAPA -->
-    <main class="map-wrapper">
-      <!-- MAP CONTAINER -->
-      <div id="map"></div>
-
-      <!-- BOTÃO FLUTUANTE PARA REABRIR O MENU LATERAL (DESKTOP) -->
-      <button class="floating-expand-sidebar-btn" id="expandSidebarBtn" title="Abrir menu lateral (Ctrl+B)">
-        <i class="ri-side-bar-line"></i>
-        <span>Abrir Menu</span>
-      </button>
-
-      <!-- BANNER DE RETORNOS AGENDADOS PARA HOJE / PENDENTES -->
-      <div class="map-followup-alert" id="mapFollowUpAlert" style="display: none;">
-        <div class="followup-alert-content">
-          <i class="ri-calendar-check-fill alert-bell"></i>
-          <span id="followUpAlertText">Você tem retornos agendados para hoje!</span>
+        <div class="routebar" id="routebar">
+          <i class="ri-route-line rb-ic"></i>
+          <div><b id="rbCount">0 paradas</b><small id="rbDist">~0 km</small></div>
+          <button class="btn sm dark" id="rbOpt" title="Otimizar ordem"><i class="ri-magic-line"></i><span class="lbl">Otimizar</span></button>
+          <button class="btn sm dark" id="rbSave" title="Salvar rota"><i class="ri-bookmark-line"></i><span class="lbl">Salvar</span></button>
+          <button class="btn sm primary" id="rbGo"><i class="ri-navigation-line"></i>Iniciar</button>
+          <button class="btn sm dark" id="rbClear" aria-label="Limpar rota" title="Limpar rota"><i class="ri-close-line"></i></button>
         </div>
-        <button class="btn btn-sm btn-followup-action" id="showTodayFollowUpsBtn">
-          <i class="ri-focus-3-line"></i> Ver no Mapa
-        </button>
+        <aside class="detail" id="detail" aria-label="Detalhes do lead"></aside>
       </div>
+    </section>
 
-      <!-- BOTÃO FLUTUANTE MOBILE DE ABRIR SIDEBAR / LISTA -->
-      <button class="mobile-toggle-btn" id="mobileToggleSidebarBtn">
-        <i class="ri-list-check-2"></i>
-        <span>Ver Locais (<span id="mobilePlacesCount">0</span>)</span>
-      </button>
+    <!-- ============ FUNIL ============ -->
+    <section class="view" id="view-pipeline"><div class="board" id="board"></div></section>
 
-      <!-- DICA FLUTUANTE DE ADICIONAR LOCAL -->
-      <div class="map-tip-toast">
-        <i class="ri-information-line"></i>
-        <span>Dica: Clique com o botão direito em qualquer ponto do mapa para cadastrar um novo local ali.</span>
+    <!-- ============ AGENDA ============ -->
+    <section class="view" id="view-agenda"><div class="page"><div class="page-inner">
+      <h2>Agenda de retornos</h2>
+      <p class="lede">Tudo que precisa de ação, em ordem. Atrasados primeiro.</p>
+      <div id="agenda"></div>
+    </div></div></section>
+
+    <!-- ============ ROTAS ============ -->
+    <section class="view" id="view-routes"><div class="page"><div class="page-inner">
+      <h2>Rotas salvas</h2>
+      <p class="lede">Abra uma rota para ver as paradas no mapa ou navegar direto no Google Maps.</p>
+      <div id="routesList"></div>
+    </div></div></section>
+
+    <!-- ============ DESEMPENHO ============ -->
+    <section class="view" id="view-dash"><div class="page"><div class="page-inner">
+      <h2>Desempenho</h2>
+      <p class="lede" id="dashLede">Sua carteira</p>
+      <div class="kpis" id="kpis"></div>
+      <div class="panels">
+        <div class="panel"><h3>Funil da carteira</h3><div id="funnel"></div></div>
+        <div class="panel"><h3>Visitas (últimos 7 dias) <small id="weekGoal"></small></h3><div class="week" id="week"></div></div>
+        <div class="panel"><h3>Maquininha atual dos leads abertos <small>onde atacar</small></h3><div id="machines"></div></div>
+        <div class="panel"><h3>Motivos de perda</h3><div id="lostReasons"></div></div>
+        <div class="panel"><h3>Clientes por segmento</h3><div id="wonSeg"></div></div>
+        <div class="panel"><h3>Taxa de conversão por segmento <small>visitados → clientes</small></h3><div id="convSeg"></div></div>
       </div>
-
-      <!-- PAINEL LATERAL DE DETALHES RÁPIDOS DO LOCAL (QUANDO CLICA NO PIN) -->
-      <div class="place-detail-drawer" id="placeDetailDrawer">
-        <button class="close-drawer-btn" id="closeDrawerBtn">
-          <i class="ri-close-line"></i>
-        </button>
-        <div class="drawer-content" id="drawerContent">
-          <!-- Injetado dinamicamente -->
-        </div>
-      </div>
-    </main>
-
+    </div></div></section>
   </div>
+</div>
 
-  <!-- MODAL: CADASTRAR / EDITAR LOCAL -->
-  <div class="modal-overlay" id="placeModal">
-    <div class="modal-card">
-      <div class="modal-header">
-        <div class="modal-title-wrap">
-          <i class="ri-map-pin-add-fill"></i>
-          <h3 id="modalTitle">Cadastrar Novo Local</h3>
-        </div>
-        <button class="modal-close-btn" id="closePlaceModalBtn">
-          <i class="ri-close-line"></i>
-        </button>
+<!-- ============ POPOVER: FILTROS ============ -->
+<div class="pop" id="filtersPop" role="dialog" aria-label="Filtros">
+  <h4>Segmento</h4><div class="chips" id="fSeg"></div>
+  <h4>Maquininha atual</h4><div class="chips" id="fMac"></div>
+  <h4>Origem</h4><div class="chips" id="fSrc"></div>
+  <h4>Capital social (CNPJ)</h4><div class="chips" id="fCap"></div>
+  <h4>Opções</h4>
+  <label class="switch">Ocultar grandes redes <input type="checkbox" id="fChains" checked></label>
+  <label class="switch">Ocultar suspeitas de fantasma <input type="checkbox" id="fGhost"></label>
+  <label class="switch">Só com WhatsApp <input type="checkbox" id="fWa"></label>
+  <label class="switch">Só parcelados de alto valor <input type="checkbox" id="fHigh"></label>
+  <div class="pop-foot"><button class="btn sm" id="fReset">Limpar tudo</button><button class="btn sm primary" id="fClose">Ver <span id="fCount">0</span> locais</button></div>
+</div>
+
+<!-- ============ POPOVER: ROTA INTELIGENTE ============ -->
+<div class="pop" id="smartPop" role="dialog" aria-label="Rota inteligente">
+  <h4>Quem visitar</h4>
+  <div class="chips" id="smStatus">
+    <button class="chip on" data-v="lead">A visitar</button>
+    <button class="chip on" data-v="negotiating">Negociação</button>
+    <button class="chip" data-v="fu">Retornos vencidos</button>
+    <button class="chip" data-v="rejected">Perdidos (reconversão)</button>
+  </div>
+  <h4>Quantas paradas</h4>
+  <div class="chips" id="smQty"><button class="chip" data-v="5">5</button><button class="chip on" data-v="10">10</button><button class="chip" data-v="15">15</button><button class="chip" data-v="20">20</button></div>
+  <h4>Até que distância de mim</h4>
+  <div class="chips" id="smDist"><button class="chip" data-v="1">1 km</button><button class="chip on" data-v="3">3 km</button><button class="chip" data-v="5">5 km</button><button class="chip" data-v="10">10 km</button></div>
+  <p class="faint" style="font-size:12px;margin-top:12px">Respeita os filtros de segmento e maquininha ativos. Prioriza potencial alto e distância curta, depois otimiza a ordem.</p>
+  <div class="pop-foot"><button class="btn sm" id="smCancel">Cancelar</button><button class="btn sm primary" id="smGo"><i class="ri-magic-line"></i>Gerar rota</button></div>
+</div>
+
+<!-- ============ MENU DO USUÁRIO ============ -->
+<div class="pop" id="userMenu" role="menu">
+  <div class="menu-head"><span class="avatar" id="avatar2">?</span><div><b id="userEmail">Modo local</b><small id="userRole">Sem login</small></div></div>
+  <div class="warnbox" id="mMigrNote" hidden style="margin:4px 4px 8px"><i class="ri-database-2-line"></i><span>Motivo da perda e faturamento estão salvos só neste aparelho. Rode <b>migration_v2_campos_comerciais.sql</b> no Supabase para sincronizar.</span></div>
+  <button class="menu-item" id="mSyncDown"><i class="ri-download-cloud-2-line"></i>Puxar carteira da nuvem</button>
+  <button class="menu-item" id="mSyncUp"><i class="ri-upload-cloud-2-line"></i>Subir base para a nuvem</button>
+  <button class="menu-item" id="mExport"><i class="ri-download-2-line"></i>Exportar backup (JSON)</button>
+  <button class="menu-item" id="mGoal"><i class="ri-flag-line"></i>Meta diária de visitas</button>
+  <div class="menu-sep"></div>
+  <a class="menu-item" href="admin.html" id="mAdmin" hidden><i class="ri-shield-star-line"></i>Painel administrativo</a>
+  <a class="menu-item" href="classico.html"><i class="ri-history-line"></i>Versão clássica (importar, CNPJs, admin)</a>
+  <div class="menu-sep"></div>
+  <button class="menu-item danger" id="mLogout"><i class="ri-logout-box-r-line"></i>Sair</button>
+</div>
+
+<!-- ============ MODAL: LOCAL ============ -->
+<div class="modal-bg" id="placeModal">
+  <form class="modal" id="placeForm">
+    <div class="modal-h"><h3 id="pmTitle">Novo local</h3><button type="button" class="icon-btn" data-close aria-label="Fechar"><i class="ri-close-line"></i></button></div>
+    <div class="modal-b">
+      <input type="hidden" id="pmId">
+      <div class="field"><label for="pmName">Nome *</label><input id="pmName" required placeholder="Ex: Ótica Visão Clara"></div>
+      <div class="grid2">
+        <div class="field"><label for="pmSeg">Segmento</label><select id="pmSeg"></select></div>
+        <div class="field"><label for="pmMachine">Maquininha atual</label><select id="pmMachine"></select></div>
       </div>
-
-      <form id="placeForm" class="modal-form">
-        <input type="hidden" id="placeId">
-        
-        <div class="form-row">
-          <div class="form-group flex-2">
-            <label for="placeName">Nome do Local *</label>
-            <input type="text" id="placeName" required placeholder="Ex: Hamburgueria Artesanal">
-          </div>
-          <div class="form-group flex-1">
-            <label for="placeCategory">Categoria *</label>
-            <select id="placeCategory" required>
-              <option value="alimentacao">Gastronomia</option>
-              <option value="comercio">Comércio</option>
-              <option value="saude">Saúde</option>
-              <option value="lazer">Lazer</option>
-              <option value="servicos">Serviços</option>
-            </select>
-          </div>
-        </div>
-
-        <div class="form-group">
-          <label for="placeAddress">Endereço Completo *</label>
-          <div class="input-with-action">
-            <input type="text" id="placeAddress" required placeholder="Ex: Rua Floriano Peixoto, 120 - Centro">
-            <button type="button" id="geocodeAddressBtn" class="btn btn-secondary btn-sm" title="Buscar coordenadas pelo endereço">
-              <i class="ri-crosshair-line"></i> Obter Coordenadas
-            </button>
-          </div>
-        </div>
-
-        <div class="form-row">
-          <div class="form-group flex-1">
-            <label for="placeLat">Latitude *</label>
-            <input type="number" step="any" id="placeLat" required placeholder="-20.5385">
-          </div>
-          <div class="form-group flex-1">
-            <label for="placeLng">Longitude *</label>
-            <input type="number" step="any" id="placeLng" required placeholder="-47.4009">
-          </div>
-        </div>
-
-        <div class="form-row">
-          <div class="form-group flex-1">
-            <label for="placePhone">Telefone Fixo / Comercial</label>
-            <input type="text" id="placePhone" placeholder="(16) 3700-0000">
-          </div>
-          <div class="form-group flex-1">
-            <label for="placeWhatsapp">WhatsApp (somente números)</label>
-            <input type="text" id="placeWhatsapp" placeholder="5516999998888">
-          </div>
-        </div>
-
-        <div class="form-row">
-          <div class="form-group flex-2">
-            <label for="placeHours">Horário de Funcionamento</label>
-            <input type="text" id="placeHours" placeholder="Ex: Seg a Sex: 08h às 18h">
-          </div>
-          <div class="form-group flex-1">
-            <label for="placeRating">Avaliação (1 a 5)</label>
-            <input type="number" step="0.1" min="1" max="5" id="placeRating" value="5.0">
-          </div>
-        </div>
-
-        <div class="form-group">
-          <label for="placePhoto">Foto do Local (URL da imagem)</label>
-          <div class="input-with-action">
-            <input type="url" id="placePhoto" placeholder="https://images.unsplash.com/...">
-            <label class="btn btn-secondary btn-sm file-upload-label" title="Fazer upload de foto do computador">
-              <i class="ri-image-add-line"></i> Upload Foto
-              <input type="file" id="photoFileInput" accept="image/*" style="display:none;">
-            </label>
-          </div>
-        </div>
-
-        <div class="form-group">
-          <label for="placeDescription">Descrição do Local</label>
-          <textarea id="placeDescription" rows="3" placeholder="Conte mais sobre os produtos, serviços, destaques do ambiente..."></textarea>
-        </div>
-
-        <!-- CONTROLE CRM & MAQUININHA -->
-        <div class="form-row">
-          <div class="form-group flex-1">
-            <label for="placeCardMachine">Maquininha Utilizada</label>
-            <select id="placeCardMachine">
-              <option value="">❓ Não Informado</option>
-              <option value="Stone">🟢 Stone</option>
-              <option value="Cielo">🔵 Cielo</option>
-              <option value="Rede">🟠 Rede</option>
-              <option value="PagBank">🟡 PagBank / PagSeguro</option>
-              <option value="Getnet">🔴 Getnet</option>
-              <option value="SafraPay">🟣 SafraPay</option>
-              <option value="InfinitePay">⚡ InfinitePay</option>
-              <option value="Mercado Pago">🔹 Mercado Pago</option>
-              <option value="Ton">🟩 Ton</option>
-              <option value="C6 Bank">⬛ C6 Bank</option>
-              <option value="Outra">⚪ Outra</option>
-            </select>
-          </div>
-          <div class="form-group flex-1">
-            <label for="placeCrmStage">Etapa no Funil (CRM)</label>
-            <select id="placeCrmStage">
-              <option value="lead">⚪ Lead Novo (A Visitar)</option>
-              <option value="negotiating">🟡 Em Negociação / Proposta Feita</option>
-              <option value="closed">🟢 Fechado / Credenciado ✔</option>
-              <option value="rejected">🔴 Sem Interesse / Perdido</option>
-            </select>
-          </div>
-        </div>
-
-        <div class="form-row">
-          <div class="form-group flex-1">
-            <label for="placeFollowUpDate">Data de Retorno (Follow-up)</label>
-            <input type="date" id="placeFollowUpDate">
-          </div>
-          <div class="form-group flex-1">
-            <label for="placeFollowUpTime">Horário de Retorno</label>
-            <input type="time" id="placeFollowUpTime">
-          </div>
-        </div>
-
-        <div class="form-group">
-          <label for="placeCrmNotes">Anotações da Negociação / Visita (CRM)</label>
-          <input type="text" id="placeCrmNotes" placeholder="Ex: Falei com Marcos, taxa atual 2.1%, retorno na sexta...">
-        </div>
-
-        <div class="form-group">
-          <label for="placeTags">Tags / Palavras-chave (separadas por vírgula)</label>
-          <input type="text" id="placeTags" placeholder="Ex: Wifi, Estacionamento, Ar Condicionado, Delivery">
-        </div>
-
-        <div class="modal-footer">
-          <button type="button" class="btn btn-secondary" id="cancelPlaceBtn">Cancelar</button>
-          <button type="submit" class="btn btn-primary" id="savePlaceBtn">
-            <i class="ri-save-line"></i> Salvar Local
-          </button>
-        </div>
-      </form>
+      <div class="addr-row">
+        <div class="field" style="flex:1"><label for="pmAddr">Endereço *</label><input id="pmAddr" required placeholder="Rua, número - Bairro, Franca - SP"></div>
+        <button type="button" class="btn" id="pmGeo" title="Buscar coordenadas pelo endereço"><i class="ri-crosshair-line"></i>Localizar</button>
+      </div>
+      <div class="grid2">
+        <div class="field"><label for="pmLat">Latitude *</label><input id="pmLat" type="number" step="any" required></div>
+        <div class="field"><label for="pmLng">Longitude *</label><input id="pmLng" type="number" step="any" required></div>
+      </div>
+      <div class="grid2">
+        <div class="field"><label for="pmPhone">Telefone</label><input id="pmPhone" placeholder="(16) 3700-0000"></div>
+        <div class="field"><label for="pmWa">WhatsApp</label><input id="pmWa" placeholder="(16) 99999-8888"></div>
+      </div>
+      <div class="field"><label for="pmDesc">Observações</label><textarea id="pmDesc" rows="2"></textarea></div>
     </div>
-  </div>
+    <div class="modal-f"><button type="button" class="btn" data-close>Cancelar</button><button type="submit" class="btn primary"><i class="ri-save-line"></i>Salvar</button></div>
+  </form>
+</div>
 
-  <!-- MODAL: CONSTRUTOR DE ROTAS PERSONALIZADAS -->
-  <div class="modal-overlay" id="routeModal">
-    <div class="modal-card route-modal-card">
-      <div class="modal-header">
-        <div class="modal-title-wrap">
-          <i class="ri-route-fill" style="color: #10b981;"></i>
-          <h3>Planejador de Rotas & Itinerários</h3>
-        </div>
-        <button class="modal-close-btn" id="closeRouteModalBtn">
-          <i class="ri-close-line"></i>
-        </button>
-      </div>
+<div class="toast" id="toast" role="status" aria-live="polite"><i class="ri-checkbox-circle-fill"></i><span></span></div>
 
-      <div class="route-modal-body">
-        <!-- ATALHO PARA O ASSISTENTE INTELIGENTE -->
-        <div class="smart-route-shortcut-banner">
-          <div class="shortcut-text">
-            <i class="ri-flashlight-line"></i>
-            <div>
-              <strong>Deseja gerar automaticamente?</strong>
-              <span>Defina a região, status e quantidade em 1 clique.</span>
-            </div>
-          </div>
-          <button type="button" id="openSmartRouteFromPlannerBtn" class="btn btn-sm btn-smart-route">
-            <i class="ri-magic-line"></i> Abrir Rota Inteligente
-          </button>
-        </div>
+<!-- Bibliotecas -->
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
 
-        <p class="route-intro">Selecione e ordene os locais mapeados para traçar um roteiro completo no mapa e navegar diretamente pelo Google Maps.</p>
+<!-- Base de dados padrão -->
+<script src="data/default-places.js?v=3.1"></script>
+<script src="data/cnpj-leads.js?v=3.1"></script>
 
-        <!-- SELETOR PARA ADICIONAR PARADA -->
-        <div class="add-stop-row">
-          <select id="routePlaceSelector">
-            <option value="">-- Escolha um local cadastrado para adicionar à rota --</option>
-          </select>
-          <button id="addStopBtn" class="btn btn-secondary">
-            <i class="ri-add-line"></i> Adicionar Ponto
-          </button>
-        </div>
+<!-- Nuvem (mesmo cliente do app clássico) -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="supabase-config.js?v=3.1"></script>
+<script src="supabase-client.js?v=3.1"></script>
 
-        <!-- LISTA DE PONTOS DA ROTA -->
-        <div class="route-stops-list" id="routeStopsList">
-          <!-- Injetado dinamicamente -->
-        </div>
-
-        <!-- RESUMO DA ROTA E OTIMIZADOR -->
-        <div class="route-summary" id="routeSummary" style="display: none;">
-          <div class="summary-info-wrap">
-            <div class="summary-item">
-              <i class="ri-map-pin-range-line"></i>
-              <span id="routeStopsCount">0 paradas</span>
-            </div>
-            <div class="summary-item">
-              <i class="ri-compass-3-line"></i>
-              <span id="routeTotalDist">Distância estimada: ~0 km</span>
-            </div>
-          </div>
-          <button id="optimizeRouteBtn" class="btn btn-optimize" title="Reorganizar automaticamente na melhor sequência para economizar tempo">
-            <i class="ri-magic-line"></i> Otimizar Trajeto Mais Fácil
-          </button>
-        </div>
-
-        <!-- BOTÕES DE AÇÃO E EXPORTAÇÃO PARA O GOOGLE MAPS -->
-        <div class="route-export-actions">
-          <button id="focusActiveRouteBtn" class="btn btn-primary" style="flex: 2; background: linear-gradient(135deg, #10b981, #059669);" disabled>
-            <i class="ri-focus-3-fill"></i> Ativar Rota no Mapa
-          </button>
-          <button id="drawRouteOnMapBtn" class="btn btn-secondary" disabled title="Traçar linha da rota no mapa">
-            <i class="ri-road-map-line"></i> Traçar
-          </button>
-          <button id="openGoogleMapsRouteBtn" class="btn btn-google-maps" disabled>
-            <i class="ri-google-fill"></i> Google Maps
-          </button>
-          <button id="saveManualRouteBtn" class="btn btn-secondary" title="Salvar este itinerário no sistema">
-            <i class="ri-save-3-line"></i> Salvar
-          </button>
-          <button id="openSavedRoutesFromModalBtn" class="btn btn-secondary" title="Ver rotas salvas anteriormente">
-            <i class="ri-bookmark-3-line"></i> Salvas
-          </button>
-          <button id="clearRouteBtn" class="btn btn-secondary icon-only" title="Limpar todos os pontos">
-            <i class="ri-delete-bin-line"></i>
-          </button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- MODAL: GERADOR DE ROTA INTELIGENTE PAP -->
-  <div class="modal-overlay" id="smartRouteModal">
-    <div class="modal-card smart-route-modal-card">
-      <div class="modal-header">
-        <div class="modal-title-wrap">
-          <div class="smart-modal-badge">
-            <i class="ri-flashlight-fill"></i>
-          </div>
-          <div>
-            <h3>Gerador de Rota Inteligente</h3>
-            <span class="smart-modal-subtitle">Planeje seu circuito PAP por região, status e meta de visitas</span>
-          </div>
-        </div>
-        <button class="modal-close-btn" id="closeSmartRouteModalBtn">
-          <i class="ri-close-line"></i>
-        </button>
-      </div>
-
-      <div class="smart-route-modal-body">
-        <!-- PASSO 1: ONDE QUER ANDAR -->
-        <div class="smart-step-section">
-          <div class="smart-step-title">
-            <span class="step-num">1</span>
-            <h4>Por onde você quer andar?</h4>
-          </div>
-          <div class="smart-region-grid" id="smartRegionGrid">
-            <button type="button" class="smart-region-card active" data-region="centro">
-              <i class="ri-government-line"></i>
-              <div class="region-card-info">
-                <strong>Centro da Cidade</strong>
-                <span class="region-count" id="countRegionCentro">Calculando...</span>
-              </div>
-            </button>
-            <button type="button" class="smart-region-card" data-region="gps">
-              <i class="ri-crosshair-2-line"></i>
-              <div class="region-card-info">
-                <strong>Perto de Mim (GPS)</strong>
-                <span class="region-count" id="countRegionGps">Localização Atual</span>
-              </div>
-            </button>
-            <button type="button" class="smart-region-card" data-region="norte">
-              <i class="ri-compass-3-line"></i>
-              <div class="region-card-info">
-                <strong>Zona Norte</strong>
-                <span class="region-count" id="countRegionNorte">Calculando...</span>
-              </div>
-            </button>
-            <button type="button" class="smart-region-card" data-region="sul">
-              <i class="ri-compass-4-line"></i>
-              <div class="region-card-info">
-                <strong>Zona Sul</strong>
-                <span class="region-count" id="countRegionSul">Calculando...</span>
-              </div>
-            </button>
-            <button type="button" class="smart-region-card" data-region="leste">
-              <i class="ri-compass-line"></i>
-              <div class="region-card-info">
-                <strong>Zona Leste</strong>
-                <span class="region-count" id="countRegionLeste">Calculando...</span>
-              </div>
-            </button>
-            <button type="button" class="smart-region-card" data-region="oeste">
-              <i class="ri-compass-2-line"></i>
-              <div class="region-card-info">
-                <strong>Zona Oeste</strong>
-                <span class="region-count" id="countRegionOeste">Calculando...</span>
-              </div>
-            </button>
-            <button type="button" class="smart-region-card" data-region="bairro">
-              <i class="ri-community-line"></i>
-              <div class="region-card-info">
-                <strong>Bairro Específico</strong>
-                <span class="region-count">Escolher da lista</span>
-              </div>
-            </button>
-          </div>
-
-          <!-- SELETOR DE BAIRRO CONDICIONAL -->
-          <div class="smart-bairro-selector-row" id="smartBairroSelectorRow" style="display: none;">
-            <label for="smartBairroSelect"><i class="ri-map-pin-2-line"></i> Selecione o Bairro:</label>
-            <select id="smartBairroSelect">
-              <option value="">-- Carregando bairros disponíveis... --</option>
-            </select>
-          </div>
-        </div>
-
-        <!-- PASSO 2: QUAIS STATUS QUER VISITAR -->
-        <div class="smart-step-section">
-          <div class="smart-step-title">
-            <span class="step-num">2</span>
-            <h4>Quais status de leads quer visitar?</h4>
-          </div>
-
-          <!-- PRESETS RÁPIDOS DE STATUS -->
-          <div class="smart-status-presets">
-            <button type="button" class="smart-preset-btn highlight-rejected" id="presetOnlyRejectedBtn">
-              <i class="ri-restart-line"></i> 🔴 Apenas Recusados (Reconversão)
-            </button>
-            <button type="button" class="smart-preset-btn" id="presetOnlyNewBtn">
-              <i class="ri-checkbox-blank-circle-line"></i> ⚪ Apenas Novos (A Visitar)
-            </button>
-            <button type="button" class="smart-preset-btn" id="presetNegotiatingBtn">
-              <i class="ri-time-line"></i> 🟡 Em Negociação
-            </button>
-            <button type="button" class="smart-preset-btn" id="presetAllStatusBtn">
-              <i class="ri-apps-line"></i> 🔀 Todos os Status
-            </button>
-          </div>
-
-          <!-- CHIPS / CHECKBOXES DE STATUS -->
-          <div class="smart-status-chips">
-            <label class="smart-status-chip chip-rejected">
-              <input type="checkbox" name="smartStatus" value="rejected">
-              <span class="chip-dot"></span>
-              <span class="chip-label">🔴 Recusado (Tentar Converter)</span>
-            </label>
-            <label class="smart-status-chip chip-lead">
-              <input type="checkbox" name="smartStatus" value="lead" checked>
-              <span class="chip-dot"></span>
-              <span class="chip-label">⚪ A Visitar (Novos Leads)</span>
-            </label>
-            <label class="smart-status-chip chip-negotiating">
-              <input type="checkbox" name="smartStatus" value="negotiating">
-              <span class="chip-dot"></span>
-              <span class="chip-label">🟡 Em Negociação</span>
-            </label>
-            <label class="smart-status-chip chip-followup">
-              <input type="checkbox" name="smartStatus" value="follow_up">
-              <span class="chip-dot"></span>
-              <span class="chip-label">📅 Retornos Agendados</span>
-            </label>
-            <label class="smart-status-chip chip-closed">
-              <input type="checkbox" name="smartStatus" value="closed">
-              <span class="chip-dot"></span>
-              <span class="chip-label">🟢 Fechados / Clientes</span>
-            </label>
-          </div>
-        </div>
-
-        <!-- PASSO 3: QUANTOS LEADS E MODO -->
-        <div class="smart-step-section">
-          <div class="smart-step-title">
-            <span class="step-num">3</span>
-            <h4>Quantos estabelecimentos deseja visitar?</h4>
-          </div>
-          <div class="smart-limit-wrapper">
-            <div class="smart-limit-chips" id="smartLimitChips">
-              <button type="button" class="smart-limit-chip" data-limit="5">5 leads</button>
-              <button type="button" class="smart-limit-chip active" data-limit="10">10 leads (Ideal)</button>
-              <button type="button" class="smart-limit-chip" data-limit="15">15 leads</button>
-              <button type="button" class="smart-limit-chip" data-limit="20">20 leads</button>
-              <button type="button" class="smart-limit-chip" data-limit="30">30 leads</button>
-            </div>
-            <div class="smart-limit-custom">
-              <label for="smartRouteLimitInput">Quantidade:</label>
-              <input type="number" id="smartRouteLimitInput" min="2" max="50" value="10">
-            </div>
-          </div>
-        </div>
-
-        <!-- OPÇÕES DE TRANSPORTE & OTIMIZAÇÃO -->
-        <div class="smart-options-row">
-          <div class="smart-transport-mode">
-            <span>Locomoção:</span>
-            <label class="transport-label">
-              <input type="radio" name="smartTransportMode" value="driving" checked>
-              <i class="ri-car-line"></i> Carro / Moto
-            </label>
-            <label class="transport-label">
-              <input type="radio" name="smartTransportMode" value="walking">
-              <i class="ri-walk-line"></i> A Pé (Circuito Curto)
-            </label>
-          </div>
-        </div>
-
-        <!-- PASSO 4: IDENTIFICAÇÃO E SALVAMENTO -->
-        <div class="smart-step-section">
-          <div class="smart-step-title">
-            <span class="step-num">4</span>
-            <h4>Identificação da Rota & Salvar</h4>
-          </div>
-          <div class="smart-route-name-row">
-            <input type="text" id="smartRouteNameInput" placeholder="Ex: Rota Centro - Recusados">
-            <label class="smart-save-checkbox">
-              <input type="checkbox" id="smartRouteSaveCheck" checked>
-              <span>Salvar esta rota no sistema para acessar depois</span>
-            </label>
-          </div>
-        </div>
-
-        <!-- RESUMO EM TEMPO REAL -->
-        <div class="smart-route-preview-box" id="smartRoutePreviewBox">
-          <div class="preview-icon">
-            <i class="ri-route-line"></i>
-          </div>
-          <div class="preview-text">
-            <strong id="smartPreviewCount">Calculando estabelecimentos...</strong>
-            <span id="smartPreviewTip">Os estabelecimentos mais próximos serão selecionados e organizados no menor trajeto.</span>
-          </div>
-        </div>
-
-        <!-- AÇÕES FINAIS -->
-        <div class="smart-modal-actions">
-          <button type="button" id="confirmGenerateSmartRouteBtn" class="btn btn-smart-generate">
-            <i class="ri-flashlight-fill"></i> Gerar e Traçar Rota Otimizada
-          </button>
-          <button type="button" id="cancelSmartRouteBtn" class="btn btn-secondary">
-            Cancelar
-          </button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- MODAL: MINHAS ROTAS SALVAS -->
-  <div class="modal-overlay" id="savedRoutesModal">
-    <div class="modal-card saved-routes-modal-card">
-      <div class="modal-header">
-        <div class="modal-title-wrap">
-          <i class="ri-bookmark-3-fill" style="color: #10b981; font-size: 1.3rem;"></i>
-          <div>
-            <h3>Minhas Rotas Salvas</h3>
-            <span style="font-size: 0.78rem; color: var(--text-secondary);">Acesse rapidamente seus roteiros salvos para navegar e focar apenas neles</span>
-          </div>
-        </div>
-        <button class="modal-close-btn" id="closeSavedRoutesModalBtn">
-          <i class="ri-close-line"></i>
-        </button>
-      </div>
-
-      <div class="saved-routes-modal-body">
-        <div class="saved-routes-list" id="savedRoutesList">
-          <!-- Injetado dinamicamente -->
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- MODAL DE AUTENTICAÇÃO E NUVEM SUPABASE -->
-  <div class="modal-backdrop" id="authModal">
-    <div class="modal auth-modal-box">
-      <div class="modal-header">
-        <div class="modal-title-wrap">
-          <i class="ri-cloud-fill" style="color: #38bdf8;"></i>
-          <h3 id="authModalTitle">Acesso ao Sistema em Nuvem</h3>
-        </div>
-        <button type="button" class="close-modal-btn" id="closeAuthModalBtn">
-          <i class="ri-close-line"></i>
-        </button>
-      </div>
-
-      <!-- ABAS DO MODAL: ENTRAR / CRIAR CONTA / CONFIGURAR -->
-      <div class="auth-tabs">
-        <button type="button" class="auth-tab active" id="tabLoginBtn">
-          <i class="ri-login-box-line"></i> Entrar
-        </button>
-        <button type="button" class="auth-tab" id="tabRegisterBtn">
-          <i class="ri-user-add-line"></i> Criar Conta
-        </button>
-        <button type="button" class="auth-tab" id="tabConfigBtn">
-          <i class="ri-settings-3-line"></i> Conectar Nuvem
-        </button>
-      </div>
-
-      <div class="modal-body auth-modal-body">
-        <!-- FORMULÁRIO DE LOGIN / CADASTRO -->
-        <form id="authForm">
-          <div class="form-group" id="authEmailGroup">
-            <label for="authEmail">E-mail de Acesso</label>
-            <div class="input-with-icon">
-              <i class="ri-mail-line"></i>
-              <input type="email" id="authEmail" placeholder="seuemail@empresa.com" required autocomplete="email">
-            </div>
-          </div>
-
-          <div class="form-group" id="authPasswordGroup">
-            <label for="authPassword">Senha</label>
-            <div class="input-with-icon">
-              <i class="ri-lock-2-line"></i>
-              <input type="password" id="authPassword" placeholder="••••••••" required autocomplete="current-password">
-            </div>
-          </div>
-
-          <div id="authAlertBox" class="auth-alert-box" style="display: none;"></div>
-
-          <div class="auth-actions-row">
-            <button type="submit" class="btn btn-primary btn-block" id="authSubmitBtn">
-              <i class="ri-login-circle-line"></i> Entrar
-            </button>
-          </div>
-        </form>
-
-        <!-- SEÇÃO DE CONFIGURAÇÃO DE CHAVES SUPABASE -->
-        <div id="supabaseConfigSection" style="display: none;">
-          <p class="auth-config-help">
-            Para sincronizar com sua própria nuvem gratuita, insira abaixo a <strong>URL</strong> e a <strong>Anon Key</strong> do seu projeto Supabase:
-          </p>
-          <div class="form-group">
-            <label for="inputSupabaseUrl">Supabase Project URL</label>
-            <input type="text" id="inputSupabaseUrl" placeholder="https://xyzcompany.supabase.co">
-          </div>
-          <div class="form-group">
-            <label for="inputSupabaseKey">Supabase Anon Key (Public API Key)</label>
-            <textarea id="inputSupabaseKey" rows="3" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."></textarea>
-          </div>
-          <div class="auth-actions-row" style="margin-top: 1rem;">
-            <button type="button" class="btn btn-primary btn-block" id="saveSupabaseConfigBtn">
-              <i class="ri-save-line"></i> Salvar e Conectar
-            </button>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- MODAL DE EXPLORAÇÃO DA BASE DE CNPJS DA RECEITA FEDERAL -->
-  <div class="modal-overlay" id="cnpjExplorerModal">
-    <div class="modal-card modal-large" style="max-width: 900px; max-height: 85vh; display: flex; flex-direction: column;">
-      <div class="modal-header" style="background: linear-gradient(135deg, rgba(56, 189, 248, 0.15), rgba(30, 58, 138, 0.3)); border-bottom: 1px solid rgba(56, 189, 248, 0.3);">
-        <div class="modal-title-wrap">
-          <i class="ri-file-text-fill" style="color: #38bdf8;"></i>
-          <div>
-            <h3 style="margin: 0; color: #fff;">Base de CNPJs Oficiais (Receita Federal & Fichário)</h3>
-            <span style="font-size: 0.75rem; color: #94a3b8;">Empresas mapeadas em Franca/SP com Sócios, Faturamento e Porte</span>
-          </div>
-        </div>
-        <button class="modal-close-btn" id="closeCnpjExplorerModalBtn">
-          <i class="ri-close-line"></i>
-        </button>
-      </div>
-
-      <div class="modal-body" style="padding: 1rem 1.25rem; overflow-y: auto; flex: 1;">
-        <!-- BARRA DE BUSCA E KPI CARDS -->
-        <div style="display: flex; gap: 0.75rem; align-items: center; margin-bottom: 1rem; flex-wrap: wrap;">
-          <div class="search-box" style="flex: 1; min-width: 240px; margin: 0;">
-            <i class="ri-search-line"></i>
-            <input type="text" id="cnpjModalSearchInput" placeholder="Buscar por Razão Social, CNPJ, Sócio ou CNAE..." autocomplete="off">
-          </div>
-          <button id="refreshCnpjModalBtn" class="btn btn-secondary icon-only" title="Recarregar Dados">
-            <i class="ri-refresh-line"></i>
-          </button>
-          <a href="admin.html#cnpj-section" class="btn btn-primary" style="font-size: 0.8rem; padding: 0.45rem 0.85rem; text-decoration: none;">
-            <i class="ri-dashboard-fill"></i> Gerenciar no Admin
-          </a>
-        </div>
-
-        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 0.75rem; margin-bottom: 1.25rem;">
-          <div style="background: rgba(15, 23, 42, 0.6); border: 1px solid rgba(56, 189, 248, 0.25); border-radius: 8px; padding: 0.75rem; text-align: center;">
-            <span style="font-size: 0.72rem; color: #94a3b8; text-transform: uppercase;">Total de CNPJs</span>
-            <h3 id="modalKpiTotalCnpjs" style="margin: 0.25rem 0 0; color: #38bdf8; font-size: 1.4rem;">0</h3>
-          </div>
-          <div style="background: rgba(15, 23, 42, 0.6); border: 1px solid rgba(16, 185, 129, 0.25); border-radius: 8px; padding: 0.75rem; text-align: center;">
-            <span style="font-size: 0.72rem; color: #94a3b8; text-transform: uppercase;">Vinculados a Leads</span>
-            <h3 id="modalKpiMatchedLeads" style="margin: 0.25rem 0 0; color: #34d399; font-size: 1.4rem;">0</h3>
-          </div>
-          <div style="background: rgba(15, 23, 42, 0.6); border: 1px solid rgba(245, 158, 11, 0.25); border-radius: 8px; padding: 0.75rem; text-align: center;">
-            <span style="font-size: 0.72rem; color: #94a3b8; text-transform: uppercase;">Suspeitas de Fantasma</span>
-            <h3 id="modalKpiGhostSuspects" style="margin: 0.25rem 0 0; color: #fbbf24; font-size: 1.4rem;">0</h3>
-          </div>
-        </div>
-
-        <!-- LISTA DE CARDS DE CNPJS -->
-        <div id="cnpjModalCardsContainer" style="display: flex; flex-direction: column; gap: 0.75rem;">
-          <div style="text-align: center; padding: 2rem; color: #94a3b8;">
-            <i class="ri-loader-4-line ri-spin" style="font-size: 2rem;"></i>
-            <p>Carregando CNPJs da Receita Federal...</p>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- TOAST DE NOTIFICAÇÃO -->
-  <div class="toast" id="toast">
-    <i class="toast-icon ri-checkbox-circle-fill"></i>
-    <span class="toast-message">Notificação</span>
-  </div>
-
-  <!-- SheetJS (Leitor de arquivos XLSX / Excel / CSV no navegador) -->
-  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-
-  <!-- Leaflet JS & Plugins -->
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
-  <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
-
-  <!-- Base de Dados Padrão (Compatível com file:// e localhost sem bloqueio CORS) -->
-  <script src="data/default-places.js?v=2.9"></script>
-  <script src="data/cnpj-leads.js?v=2.9"></script>
-
-  <!-- Supabase Cloud Backend & Sincronização em Tempo Real -->
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script src="supabase-config.js?v=2.9"></script>
-  <script src="supabase-client.js?v=2.9"></script>
-
-  <!-- App Core JS -->
-  <script src="app.js?v=2.9"></script>
+<script src="app-v2.js?v=3.1"></script>
 </body>
 </html>

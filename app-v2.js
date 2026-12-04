@@ -1,7 +1,9 @@
 /**
  * CityMap Hub v2 — interface moderna sobre a mesma base de dados do app clássico.
  *
- * Compatibilidade com o index.html (clássico):
+ * Página principal: index.html. Versão clássica: classico.html (app.js).
+ *
+ * Compatibilidade com a versão clássica:
  *  - Usa a mesma chave de localStorage para os locais (citymap_places_data_v3) e para as rotas salvas
  *    (citymap_saved_routes_v1), então o que é editado aqui aparece lá e vice-versa.
  *  - Os dados novos da v2 (histórico, motivo de perda, faturamento estimado) ficam numa chave separada

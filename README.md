@@ -47,6 +47,15 @@ Sistema web moderno, interativo e 100% responsivo para mapeamento de pontos come
 
 ---
 
+## 🗂️ Páginas
+
+- `index.html` + `app-v2.js`: versão principal (mapa, funil, agenda, rotas salvas e desempenho).
+- `classico.html` + `app.js`: versão clássica, com importação Apify, importação de backup e explorador de CNPJs.
+- `admin.html`: painel do administrador.
+- `migration_v2_campos_comerciais.sql`: rode no Supabase para sincronizar motivo da perda e faturamento estimado.
+
+---
+
 ## 🛠️ Tecnologias Utilizadas
 
 - **HTML5 & CSS3** (Vanilla CSS com Design System moderno, Dark Theme e Glassmorphism)
