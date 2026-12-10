@@ -4601,5 +4601,233 @@
     "lng": -47.4008643,
     "street": "Rua Antônio Covas",
     "housenumber": ""
-  }
+  },
+  "nomi|RUA ANTONIO MANIGLIA|880": {
+    "lat": -20.4837175,
+    "lng": -47.3992206,
+    "street": "Rua Antônio Maníglia",
+    "housenumber": ""
+  },
+  "nomi|RUA ADIB AUGUSTO SALOMAO|1905": {
+    "lat": -20.5364982,
+    "lng": -47.3821218,
+    "street": "Rua Adib Augusto Salomão",
+    "housenumber": ""
+  },
+  "nomi|RUA CAMPOS SALLES|1248": {
+    "lat": -20.5409765,
+    "lng": -47.4004603,
+    "street": "Rua Campos Salles",
+    "housenumber": ""
+  },
+  "nomi|RUA PROFESSORA LOURDES ZENKER LEITE VAZ|570": null,
+  "nomi|RUA AVELINO ALGARTE BANHOS|1390": {
+    "lat": -20.5155546,
+    "lng": -47.3716813,
+    "street": "Rua Avelino Algarte Banhos",
+    "housenumber": ""
+  },
+  "nomi|RUA ACACIO DE LIMA|602": {
+    "lat": -20.5611407,
+    "lng": -47.3881258,
+    "street": "Rua Acácio de Lima",
+    "housenumber": ""
+  },
+  "nomi|RUA PROFESSORA LOURDES ZENKER LEITE VAZ|": null,
+  "nomi|RUA PROFESSOR CLAUDIO JUNQUEIRA|270": {
+    "lat": -20.5355041,
+    "lng": -47.457912,
+    "street": "Avenida Professor Cláudio Junqueira",
+    "housenumber": ""
+  },
+  "nomi|RUA MAJOR MOURA MATTOS|1441": {
+    "lat": -20.5290715,
+    "lng": -47.4278769,
+    "street": "Rua Major Moura Mattos",
+    "housenumber": ""
+  },
+  "nomi|RUA HELIO FERRARO|541": {
+    "lat": -20.4804574,
+    "lng": -47.3961943,
+    "street": "Rua Hélio Ferraro",
+    "housenumber": ""
+  },
+  "nomi|RUA GERALDO PINTO|5483": {
+    "lat": -20.4910259,
+    "lng": -47.3651209,
+    "street": "Rua Geraldo Pinto",
+    "housenumber": ""
+  },
+  "nomi|RUA NATAL MARTINS CAZAROTI|1070": {
+    "lat": -20.561848,
+    "lng": -47.3849976,
+    "street": "Rua Natal Martins Cazaroti",
+    "housenumber": ""
+  },
+  "nomi|RUA CABO AGNELO FERREIRA SOARES|1776": {
+    "lat": -20.5074706,
+    "lng": -47.4370406,
+    "street": "Rua Cabo Agnelo Ferreira Soares",
+    "housenumber": ""
+  },
+  "nomi|RUA LUIZ DA SILVA DINIZ|2561": {
+    "lat": -20.5407736,
+    "lng": -47.3921711,
+    "street": "Rua Luiz Silva Diniz",
+    "housenumber": ""
+  },
+  "nomi|RUA JOSE AUGUSTO GARCIA|1370": {
+    "lat": -20.5533972,
+    "lng": -47.3981792,
+    "street": "Rua José Augusto Garcia",
+    "housenumber": ""
+  },
+  "nomi|RUA ORESTES DALMASO|2365": {
+    "lat": -20.513958,
+    "lng": -47.3863883,
+    "street": "Rua Orestes Dalmaso",
+    "housenumber": ""
+  },
+  "nomi|RUA FRANCISCO JORGE|2037": {
+    "lat": -20.5379346,
+    "lng": -47.3929785,
+    "street": "Rua Francisco Jorge",
+    "housenumber": ""
+  },
+  "nomi|RUA OSVALDO DAVID|1471": {
+    "lat": -20.4702664,
+    "lng": -47.3952415,
+    "street": "Rua Osvaldo David",
+    "housenumber": ""
+  },
+  "nomi|RUA ANTONIO PIMENTA OLIVEIRA|660": {
+    "lat": -20.4985502,
+    "lng": -47.411391,
+    "street": "Rua Antônio Pimenta Oliveira",
+    "housenumber": ""
+  },
+  "nomi|RUA FRANCISCO BERNARDES DA SILVEIRA|521": {
+    "lat": -20.502432,
+    "lng": -47.4136334,
+    "street": "Rua Francisco Bernardes da Silveira",
+    "housenumber": ""
+  },
+  "nomi|RUA MAMEDE SILVA|2610": {
+    "lat": -20.5085456,
+    "lng": -47.4151186,
+    "street": "Rua Mamede Silva",
+    "housenumber": ""
+  },
+  "nomi|RUA ROSA CANDELARIA OLER SOTO|500": {
+    "lat": -20.556694,
+    "lng": -47.4021547,
+    "street": "Rua Rosa Candelária Oler Soto",
+    "housenumber": ""
+  },
+  "nomi|RUA JOSE FERREIRA CANDIDO|261": {
+    "lat": -20.571098,
+    "lng": -47.3731389,
+    "street": "Rua José Ferreira Cândido",
+    "housenumber": ""
+  },
+  "nomi|AVENIDA BRASIL|3021": {
+    "lat": -20.5269781,
+    "lng": -47.3870701,
+    "street": "Avenida Brasil",
+    "housenumber": ""
+  },
+  "nomi|AVENIDA ANTONIO RODRIGUES NETTO|1125": {
+    "lat": -20.5230392,
+    "lng": -47.3948225,
+    "street": "Avenida Antônio Rodrigues Netto",
+    "housenumber": ""
+  },
+  "nomi|AVENIDA ANTONIO RODRIGUES NETTO|964": {
+    "lat": -20.5235185,
+    "lng": -47.3950612,
+    "street": "Avenida Antônio Rodrigues Netto",
+    "housenumber": ""
+  },
+  "nomi|RUA ANTONIO PEDIGONI|1241": {
+    "lat": -20.5185389,
+    "lng": -47.3532478,
+    "street": "Rua Antônio Pedigoni",
+    "housenumber": ""
+  },
+  "nomi|AVENIDA RIO NEGRO|500": {
+    "lat": -20.5423151,
+    "lng": -47.4197155,
+    "street": "Avenida Rio Negro",
+    "housenumber": ""
+  },
+  "nomi|AVENIDA ELISA VERZOLA GOSUEN|3154": {
+    "lat": -20.5438455,
+    "lng": -47.3868347,
+    "street": "Avenida Eliza Verzola Gosuen",
+    "housenumber": ""
+  },
+  "nomi|RUA HERMINIA MARCONDES LUZ|531": {
+    "lat": -20.5179703,
+    "lng": -47.3591871,
+    "street": "Rua Hermínia Marcondes Luz",
+    "housenumber": ""
+  },
+  "nomi|RUA EULALIA AUGUSTA RIBEIRO CONRADO|4900": {
+    "lat": -20.5564347,
+    "lng": -47.3761488,
+    "street": "Rua Eulália Ribeiro Conrado",
+    "housenumber": ""
+  },
+  "nomi|RUA MACAPA|1237": {
+    "lat": -20.5254743,
+    "lng": -47.3657369,
+    "street": "Rua Macapá",
+    "housenumber": ""
+  },
+  "nomi|RUA FRANCISCO DE PAULA SILVEIRA|1490": {
+    "lat": -20.5301022,
+    "lng": -47.3747541,
+    "street": "Rua Francisco Paula Silveira",
+    "housenumber": ""
+  },
+  "nomi|RUA PARA|1295": {
+    "lat": -20.5226709,
+    "lng": -47.3743084,
+    "street": "Rua Pará",
+    "housenumber": ""
+  },
+  "nomi|RUA CARLOS ROBERTO BATISTON|2080": null,
+  "nomi|RUA HOMERO PACHECO ALVES|3031": {
+    "lat": -20.5373307,
+    "lng": -47.4065534,
+    "street": "Rua Homero Pacheco Alves",
+    "housenumber": ""
+  },
+  "nomi|RUA MADRE MARIA VILLAC|2231": {
+    "lat": -20.5921733,
+    "lng": -47.3733843,
+    "street": "Rua Madre Maria Villac",
+    "housenumber": ""
+  },
+  "nomi|RUA CARLOS ROBERTO BATISTON|": null,
+  "nomi|RUA RAQUEL JACINTHO MESQUITA|861": {
+    "lat": -20.4889452,
+    "lng": -47.4151744,
+    "street": "Rua Raquel Jacintho Mesquita",
+    "housenumber": ""
+  },
+  "nomi|RUA FABRICIO NEVES BORASQUI|6371": {
+    "lat": -20.5578247,
+    "lng": -47.358449,
+    "street": "Rua Fabrício Neves Borasqui",
+    "housenumber": ""
+  },
+  "nomi|RUA JOAO DA SILVA RANHEL|1700": null,
+  "nomi|RUA ALBERTINO GOMES DE PADUA|4928": {
+    "lat": -20.5560933,
+    "lng": -47.3782811,
+    "street": "Rua Albertino Gomes",
+    "housenumber": ""
+  },
+  "nomi|RUA JOAO DA SILVA RANHEL|": null
 }

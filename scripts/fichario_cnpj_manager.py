@@ -25,9 +25,17 @@ import urllib.request
 import urllib.parse
 from collections import defaultdict
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
 # Configurações do Supabase
 SUPABASE_URL = "https://ubnpeahxlffutiuopafm.supabase.co"
-SUPABASE_KEY = "sb_publishable_G8l2tHVnRTNLJN6UFqigGQ_yAjCLvOi"
+# Chave secreta (service_role / sb_secret_...) lida da variável de ambiente.
+# Ela ignora o RLS: NUNCA cole no código nem suba para o GitHub.
+SUPABASE_KEY = os.environ.get("SUPABASE_SERVICE_KEY", "").strip()
+if not SUPABASE_KEY:
+    sys.exit("Defina a variável de ambiente SUPABASE_SERVICE_KEY com a chave secreta do Supabase "
+             "(Project Settings > API Keys > Secret key). Ex. no PowerShell: "
+             "$env:SUPABASE_SERVICE_KEY = 'sb_secret_...'")
 
 # Configuração da API Fichário
 FICHARIO_BASE_URL = "https://fichario.app/api/v1"
@@ -308,36 +316,43 @@ class FicharioManager:
         return None
 
     def match_with_existing_lead(self, cnpj_clean, razao_social, nome_fantasia, telefone, endereco_logradouro):
-        """Verifica se a empresa já existe no sistema para evitar duplicar"""
+        """Verifica se a empresa já existe no sistema para evitar duplicar.
+
+        Nunca troca um CNPJ que o lead já tem. Telefone só vale na MESMA rua (contadores e
+        redes compartilham telefone). Nome vale na mesma rua ou, se o lead ainda não tem CNPJ,
+        em outra rua (MEI e salão registrados no endereço do dono).
+        """
+        from geocode_cnpj_leads import CNPJGeocoder as _G
+
+        def ok(lead, by_name=False):
+            other = clean_digits(lead.get("cnpj"))
+            if other and other != cnpj_clean:
+                return False
+            street = _G.parse_place_address(lead.get("address", ""))[0]
+            if endereco_logradouro and _G.same_street(endereco_logradouro, street):
+                return True
+            return by_name and not other
+
         # 1. Matching por CNPJ
         if cnpj_clean in self.leads_by_cnpj:
             return self.leads_by_cnpj[cnpj_clean], "cnpj"
 
-        # 2. Matching por Telefone
+        # 2. Matching por Telefone (mesma rua)
         clean_p = clean_digits(telefone)
         if len(clean_p) >= 8 and clean_p[-8:] in self.leads_by_phone:
-            return self.leads_by_phone[clean_p[-8:]], "phone"
+            lead = self.leads_by_phone[clean_p[-8:]]
+            if ok(lead):
+                return lead, "phone"
 
-        # 3. Matching por Nome e Endereço
+        # 3. Matching por Nome (mesma rua)
         for target_name in [nome_fantasia, razao_social]:
-            if not target_name:
-                continue
             norm_target = normalize_text(target_name)
             if len(norm_target) < 3:
                 continue
             for item in self.leads_by_name:
                 item_norm = item["norm"]
-                # Match se um contém o outro ou se as palavras-chave coincidem
-                if norm_target in item_norm or item_norm in norm_target:
-                    lead = item["lead"]
-                    # Se tiver logradouro, confirma proximidade de endereço
-                    if endereco_logradouro:
-                        norm_end = normalize_text(endereco_logradouro)
-                        lead_addr = normalize_text(lead.get("address", ""))
-                        # Se contiver a mesma rua ou se o nome for bem específico
-                        if any(w in lead_addr for w in norm_end.split() if len(w) > 4):
-                            return lead, "name_address"
-                    return lead, "name"
+                if (norm_target in item_norm or item_norm in norm_target) and ok(item["lead"], by_name=True):
+                    return item["lead"], "name_address"
 
         return None, "none"
 

@@ -297,8 +297,9 @@ function mergeCnpj() {
     };
     // Só junta o CNPJ a um local existente se for na mesma rua: redes e filiais têm o mesmo nome em endereços diferentes.
     let match = (c.matched_lead_id && S.byId.get(c.matched_lead_id)) || byName.get(norm(c.nome_fantasia).trim()) || byName.get(norm(c.razao_social).trim());
-    if (match && !(c.logradouro && sameStreet(c.logradouro, placeStreet(match.address)))) match = null;
-    if (match && match.isFromCnpj && match.cnpj && match.cnpj !== fmt) match = null;
+    const confirmed = match && match.cnpj === fmt; // lead já registrado com este CNPJ (ex.: MEI no endereço do dono)
+    if (match && !confirmed && !(c.logradouro && sameStreet(c.logradouro, placeStreet(match.address)))) match = null;
+    if (match && !confirmed && match.cnpj) match = null;
     if (match) {
       Object.assign(match, dossier, { isFromCnpj: true });
       indexSearch(match);

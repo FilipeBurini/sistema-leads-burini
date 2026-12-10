@@ -261,7 +261,8 @@ class CNPJGeocoder:
         if matched_id:
             lead = self.places_by_id.get(matched_id)
             lead_street = self.parse_place_address(lead.get("address", ""))[0] if lead else ""
-            if lead and lead.get("lat") and lead.get("lng") and logr and self.same_street(logr, lead_street):
+            confirmed = lead and clean_digits(lead.get("cnpj")) == clean_digits(record.get("cnpj"))
+            if lead and lead.get("lat") and lead.get("lng") and (confirmed or (logr and self.same_street(logr, lead_street))):
                 return lead["lat"], lead["lng"], "google_maps_match"
             record["matched_lead_id_rejeitado"] = matched_id
             record["matched_lead_id"] = None
