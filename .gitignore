@@ -10,3 +10,6 @@ Thumbs.db
 __pycache__/
 *.pyc
 *.pyo
+
+# Resultado bruto do Apify (Google Maps)
+data/apify/

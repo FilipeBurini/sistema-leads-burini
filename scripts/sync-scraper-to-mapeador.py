@@ -66,11 +66,11 @@ def detect_commercial_segment(name, raw_cat, desc=''):
         seg = 'otica_joia'
     elif re.search(r'roupa|moda|boutique|confec[cç][aã]o|vestu[aá]rio|cal[cç]ado|sapato|tenis|lingerie|alfaiataria', full):
         seg = 'moda_calcados'
-    elif re.search(r'm[oó]veis|planejado|colch[aã]o|colch[oõ]es|decora[cç][aã]o|marcenaria', full):
+    elif re.search(r'm[oó]veis|planejado|colch[aã]o|colch[oõ]es|decora[cç][aã]o|marcenaria|marceneiro|persiana|cortina', full):
         seg = 'moveis_construcao'
-    elif re.search(r'material para constru[cç][aã]o|tinta|ilumina[cç][aã]o|pisos|revestimento|hidr[aá]ulica|el[eé]trica', full):
+    elif re.search(r'material (para|de) constru[cç][aã]o|tinta|ilumina[cç][aã]o|pisos|revestimento|hidr[aá]ulica|material el[eé]trico|materiais el[eé]tricos|vidra[cç]aria|vidro|serralheria|esquadria|marmoraria|m[aá]rmore|granito|gesso|drywall|ferragens|madeireira|home center', full):
         seg = 'moveis_construcao'
-    elif re.search(r'oficina mec[aâ]nica|auto[\s-]?center|pneu|alinhamento|balanceamento|troca de [oó]leo|auto[\s-]?pe[cç]as|moto[\s-]?pe[cç]as|funilaria|freios', full):
+    elif re.search(r'oficina mec[aâ]nica|auto[\s-]?center|pneu|alinhamento|balanceamento|troca de [oó]leo|auto[\s-]?pe[cç]as|moto[\s-]?pe[cç]as|funilaria|funileiro|pintura automotiva|lanternagem|freios|mec[aâ]nica|auto[\s-]?el[eé]trica|ret[ií]fica|escapamento|suspens[aã]o|radiador|insulfilm|som automotivo|oficina de motos|ve[ií]culos|seminovos|concession[aá]ria', full):
         seg = 'auto_center'
     elif re.search(r'celular|smartphone|iphone|assist[eê]ncia t[eé]cnica|computador|inform[aá]tica|notebook', full):
         seg = 'celulares_tech'
@@ -280,132 +280,114 @@ def find_duplicate_index(new_place, existing_places, id_map, phone_map, coords_s
 
     return None
 
-def main():
-    if len(sys.argv) < 2:
-        print("Uso: py sync-scraper-to-mapeador.py <arquivo_resultado.csv|arquivo_resultado.json> [--append]")
-        sys.exit(1)
+def write_places_files(final_places):
+    with open(DEFAULT_JSON, "w", encoding="utf-8") as f:
+        json.dump(final_places, f, ensure_ascii=False, indent=2)
+    with open(DEFAULT_JS, "w", encoding="utf-8") as f:
+        # Os dois nomes: a versão clássica e o admin leem DEFAULT_PLACES_DATA, scripts antigos DEFAULT_PLACES
+        f.write("window.DEFAULT_PLACES_DATA = window.DEFAULT_PLACES = " + json.dumps(final_places, ensure_ascii=False) + ";\n")
 
-    input_file = sys.argv[1]
-    append_mode = "--append" in sys.argv
 
-    if not os.path.exists(input_file):
-        print(f"Erro: Arquivo {input_file} não encontrado.")
-        sys.exit(1)
-
-    raw_rows = []
-    if input_file.endswith(".json"):
-        with open(input_file, "r", encoding="utf-8") as f:
-            raw_rows = json.load(f)
-    else:
-        with open(input_file, "r", encoding="utf-8", errors="replace") as f:
-            reader = csv.DictReader(f)
-            raw_rows = list(reader)
-
-    print(f"Lidos {len(raw_rows)} registros de {input_file}")
-
-    new_places = []
-    for i, r in enumerate(raw_rows):
-        p = convert_row_to_place(r, i)
-        if p:
-            new_places.append(p)
-
-    print(f"Convertidos {len(new_places)} locais válidos com geolocalização.")
+def sync_rows(raw_rows, append=True, upload=True, label=""):
+    """Converte, deduplica e grava. Retorna a lista de leads NOVOS inseridos."""
+    new_places = [p for p in (convert_row_to_place(r, i) for i, r in enumerate(raw_rows)) if p]
+    print(f"Convertidos {len(new_places)} locais válidos com geolocalização{(' (' + label + ')') if label else ''}.")
 
     existing_places = []
-    if append_mode and os.path.exists(DEFAULT_JSON):
-        try:
-            with open(DEFAULT_JSON, "r", encoding="utf-8") as f:
-                existing_places = json.load(f)
-        except Exception:
-            existing_places = []
-
+    if append and os.path.exists(DEFAULT_JSON):
+        with open(DEFAULT_JSON, "r", encoding="utf-8") as f:
+            existing_places = json.load(f)
     print(f"Base existente possui {len(existing_places)} locais cadastrados.")
 
-    # Constrói índices de busca rápida para deduplicação rigorosa
-    id_map = {}
-    phone_map = {}
-    coords_spatial_index = []
-
+    id_map, phone_map, coords_spatial_index = {}, {}, []
     for idx, ep in enumerate(existing_places):
         id_map[ep["id"]] = idx
         phone = clean_phone_digits(ep.get("phone"))
         if phone and len(phone) >= 10:
             phone_map[phone] = idx
-        lat = ep.get("lat") or 0
-        lng = ep.get("lng") or 0
-        norm_name = normalize_text(ep.get("name", ""))
-        coords_spatial_index.append((lat, lng, norm_name))
+        coords_spatial_index.append((ep.get("lat") or 0, ep.get("lng") or 0, normalize_text(ep.get("name", ""))))
 
     final_places = list(existing_places)
-    added = 0
-    updated = 0
+    added_places = []
     duplicates_prevented = 0
 
     for np in new_places:
         dup_idx = find_duplicate_index(np, final_places, id_map, phone_map, coords_spatial_index)
-        
         if dup_idx is not None:
-            # É uma duplicação: ATUALIZA/ENRIQUECE SEM DUPLICAR
+            # Já existe: só completa o que falta no arquivo local (CRM, notas e etapa ficam intactos)
             duplicates_prevented += 1
             current = final_places[dup_idx]
-            # Mescla tags sem duplicar
-            merged_tags = list(dict.fromkeys(current.get("tags", []) + np.get("tags", [])))
-            # Mantém CRM Stage e histórico se já existia interação
             final_places[dup_idx] = {
                 **current,
-                "whatsapp": np.get("whatsapp") or current.get("whatsapp"),
-                "phone": np.get("phone") or current.get("phone"),
-                "photo": np.get("photo") or current.get("photo"),
-                "tags": merged_tags,
-                "isHighTicket": current.get("isHighTicket") or np.get("isHighTicket", False),
-                "isHighTurnover": current.get("isHighTurnover") or np.get("isHighTurnover", False)
+                "whatsapp": current.get("whatsapp") or np.get("whatsapp"),
+                "phone": current.get("phone") or np.get("phone"),
+                "photo": current.get("photo") or np.get("photo"),
+                "tags": list(dict.fromkeys(current.get("tags", []) + np.get("tags", []))),
             }
-            updated += 1
         else:
-            # NOVO LEAD GENUÍNO
             new_idx = len(final_places)
             final_places.append(np)
-            # Atualiza índices
+            added_places.append(np)
             id_map[np["id"]] = new_idx
             p_clean = clean_phone_digits(np.get("phone"))
             if p_clean and len(p_clean) >= 10:
                 phone_map[p_clean] = new_idx
             coords_spatial_index.append((np["lat"], np["lng"], normalize_text(np["name"])))
-            added += 1
 
     print("\n" + "=" * 60)
     print("RELATÓRIO DE SINCRONIZAÇÃO & DEDUPLICAÇÃO:")
     print(f"  • Total antes da sincronização: {len(existing_places)}")
-    print(f"  • Novos leads genuínos inseridos: +{added}")
-    print(f"  • Duplicidades evitadas & dados enriquecidos: {duplicates_prevented}")
+    print(f"  • Novos leads genuínos inseridos: +{len(added_places)}")
+    print(f"  • Já existiam (não duplicados): {duplicates_prevented}")
     print(f"  • Total geral na base: {len(final_places)}")
     print("=" * 60)
 
-    # Salva default-places.json
-    with open(DEFAULT_JSON, "w", encoding="utf-8") as f:
-        json.dump(final_places, f, ensure_ascii=False, indent=2)
+    write_places_files(final_places)
+    print(f"✓ Arquivos locais atualizados: {DEFAULT_JSON}")
 
-    # Salva default-places.js
-    with open(DEFAULT_JS, "w", encoding="utf-8") as f:
-        f.write("window.DEFAULT_PLACES_DATA = " + json.dumps(final_places, ensure_ascii=False) + ";\n")
+    if upload:
+        upload_to_supabase(added_places)
+    return added_places
 
-    print(f"\n✓ Arquivos locais atualizados com sucesso:")
-    print(f"  - {DEFAULT_JSON}")
-    print(f"  - {DEFAULT_JS}")
 
-    # Envio direto para o Banco de Dados Supabase
-    upload_to_supabase(final_places)
-
-    print("\nPronto! Base de leads 100% atualizada sem duplicatas.")
+def main():
+    if len(sys.argv) < 2:
+        print("Uso: py sync-scraper-to-mapeador.py <arquivo_resultado.csv|arquivo_resultado.json> [--append]")
+        sys.exit(1)
+    input_file = sys.argv[1]
+    if not os.path.exists(input_file):
+        print(f"Erro: Arquivo {input_file} não encontrado.")
+        sys.exit(1)
+    if input_file.endswith(".json"):
+        with open(input_file, "r", encoding="utf-8") as f:
+            raw_rows = json.load(f)
+    else:
+        with open(input_file, "r", encoding="utf-8", errors="replace") as f:
+            raw_rows = list(csv.DictReader(f))
+    print(f"Lidos {len(raw_rows)} registros de {input_file}")
+    sync_rows(raw_rows, append="--append" in sys.argv)
+    print("\nPronto! Base de leads atualizada sem duplicatas.")
 
 def upload_to_supabase(places):
+    """Insere SOMENTE leads novos. Leads que já existem no banco são ignorados (on_conflict=id),
+    para nunca sobrescrever etapa, anotações, retornos ou atribuição feitos no app."""
     import urllib.request
-    url = "https://ubnpeahxlffutiuopafm.supabase.co/rest/v1/leads"
+    if not places:
+        print("\n▶ Nenhum lead novo para enviar ao Supabase.")
+        return
+    url = "https://ubnpeahxlffutiuopafm.supabase.co/rest/v1/leads?on_conflict=id"
+    # Chave secreta (service_role / sb_secret_...) lida da variável de ambiente.
+    # Ela ignora o RLS: NUNCA cole no código nem suba para o GitHub.
+    key = os.environ.get("SUPABASE_SERVICE_KEY", "").strip()
+    if not key:
+        print("\n⚠ SUPABASE_SERVICE_KEY não definida: arquivos locais atualizados, envio ao Supabase pulado.")
+        print("  No PowerShell: $env:SUPABASE_SERVICE_KEY = 'sb_secret_...' e rode de novo.")
+        return
     headers = {
-        "apikey": "sb_publishable_G8l2tHVnRTNLJN6UFqigGQ_yAjCLvOi",
-        "Authorization": "Bearer sb_publishable_G8l2tHVnRTNLJN6UFqigGQ_yAjCLvOi",
+        "apikey": key,
+        "Authorization": f"Bearer {key}",
         "Content-Type": "application/json",
-        "Prefer": "resolution=merge-duplicates"
+        "Prefer": "resolution=ignore-duplicates,return=minimal"
     }
 
     rows = []

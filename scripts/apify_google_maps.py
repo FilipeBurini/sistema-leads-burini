@@ -1,0 +1,161 @@
+"""
+Importa estabelecimentos de Franca-SP do Google Maps via Apify (actor compass/crawler-google-places),
+por etapa de nichos (scripts/nichos.py), e alimenta o sistema sem duplicar.
+
+Requisitos (variáveis de ambiente, NUNCA no código):
+  APIFY_TOKEN            token da sua conta Apify
+  SUPABASE_SERVICE_KEY   chave secreta do Supabase (opcional: sem ela só atualiza os arquivos locais)
+
+Uso:
+  python scripts/apify_google_maps.py --etapa auto --por-termo 60 --teto-usd 3
+  python scripts/apify_google_maps.py --listar
+  python scripts/apify_google_maps.py --reimportar data/apify/auto.json   (sem gastar créditos)
+
+O resultado bruto fica em data/apify/<etapa>.json (fora do Git).
+"""
+import argparse
+import importlib.util
+import json
+import os
+import sys
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+BASE = os.path.dirname(HERE)
+sys.path.insert(0, HERE)
+from nichos import ETAPAS, ORDEM  # noqa: E402
+
+ACTOR = "compass~crawler-google-places"
+API = "https://api.apify.com/v2"
+RAW_DIR = os.path.join(BASE, "data", "apify")
+
+
+def load_sync():
+    spec = importlib.util.spec_from_file_location("sync_scraper", os.path.join(HERE, "sync-scraper-to-mapeador.py"))
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def within_franca(lat, lng):
+    return -20.65 <= lat <= -20.42 and -47.50 <= lng <= -47.30
+
+
+def api(method, path, token, body=None, params=None, timeout=60):
+    url = f"{API}{path}"
+    if params:
+        url += "?" + urllib.parse.urlencode(params)
+    data = json.dumps(body).encode("utf-8") if body is not None else None
+    req = urllib.request.Request(url, data=data, method=method, headers={
+        "Authorization": f"Bearer {token}", "Content-Type": "application/json"})
+    with urllib.request.urlopen(req, timeout=timeout) as resp:
+        return json.loads(resp.read().decode("utf-8"))
+
+
+def run_actor(token, terms, per_term, max_usd):
+    actor_input = {
+        "searchStringsArray": terms,
+        "locationQuery": "Franca, São Paulo, Brasil",
+        "maxCrawledPlacesPerSearch": per_term,
+        "language": "pt-BR",
+        "skipClosedPlaces": True,
+        "scrapePlaceDetailPage": False,
+        "scrapeContacts": False,
+        "maxReviews": 0,
+        "maxImages": 0,
+    }
+    params = {"maxTotalChargeUsd": max_usd} if max_usd else None
+    run = api("POST", f"/acts/{ACTOR}/runs", token, actor_input, params)["data"]
+    run_id = run["id"]
+    print(f"▶ Execução iniciada no Apify: {run_id} ({len(terms)} termos, até {per_term} locais por termo, teto US$ {max_usd})")
+    status = run["status"]
+    t0 = time.time()
+    while status in ("READY", "RUNNING"):
+        time.sleep(15)
+        run = api("GET", f"/actor-runs/{run_id}", token)["data"]
+        status = run["status"]
+        print(f"   [{int(time.time() - t0)}s] {status} · itens: {run.get('stats', {}).get('resultCount', '?')}", flush=True)
+    usage = run.get("usageTotalUsd")
+    print(f"✔ Execução terminou: {status}" + (f" · custo US$ {usage:.3f}" if isinstance(usage, (int, float)) else ""))
+    if status not in ("SUCCEEDED", "TIMED-OUT", "ABORTED"):
+        sys.exit(f"Execução falhou ({status}). Veja no console do Apify: run {run_id}")
+    items, offset = [], 0
+    while True:
+        chunk = api("GET", f"/datasets/{run['defaultDatasetId']}/items", token,
+                    params={"clean": "true", "format": "json", "offset": offset, "limit": 1000})
+        items.extend(chunk)
+        if len(chunk) < 1000:
+            break
+        offset += 1000
+    return items
+
+
+def to_rows(items):
+    """Formato do Apify -> formato que o sync-scraper-to-mapeador.py entende."""
+    rows, skipped = [], 0
+    for it in items:
+        loc = it.get("location") or {}
+        lat, lng = loc.get("lat"), loc.get("lng")
+        if lat is None or lng is None or not within_franca(lat, lng) or it.get("permanentlyClosed"):
+            skipped += 1
+            continue
+        hours = it.get("openingHours") or []
+        rows.append({
+            "place_id": it.get("placeId") or it.get("cid"),
+            "title": it.get("title"),
+            "category": it.get("categoryName") or ", ".join(it.get("categories") or []) or "Geral",
+            "address": it.get("address") or "",
+            "lat": lat, "lng": lng,
+            "phone": it.get("phone") or it.get("phoneUnformatted") or "",
+            "rating": it.get("totalScore") or "",
+            "review_count": it.get("reviewsCount") or "",
+            "website": it.get("website") or "",
+            "thumbnail": it.get("imageUrl") or "",
+            "hours": "; ".join(f"{h.get('day')}: {h.get('hours')}" for h in hours if isinstance(h, dict)),
+        })
+    print(f"Filtrados {len(rows)} locais em Franca ({skipped} fora da cidade, fechados ou sem coordenadas).")
+    return rows
+
+
+def main():
+    ap = argparse.ArgumentParser(description="Google Maps (Apify) -> CityMap Hub, por etapa de nichos")
+    ap.add_argument("--etapa", choices=ORDEM)
+    ap.add_argument("--por-termo", type=int, default=60, help="Máximo de locais por termo de busca (padrão 60)")
+    ap.add_argument("--teto-usd", type=float, default=3.0, help="Gasto máximo desta execução no Apify, em US$ (padrão 3)")
+    ap.add_argument("--reimportar", help="Reprocessa um JSON bruto já baixado, sem gastar créditos")
+    ap.add_argument("--sem-supabase", action="store_true", help="Só atualiza os arquivos locais")
+    ap.add_argument("--listar", action="store_true", help="Mostra as etapas e os termos")
+    a = ap.parse_args()
+
+    if a.listar:
+        for k in ORDEM:
+            print(f"{k:16} {ETAPAS[k]['nome']}: {', '.join(ETAPAS[k]['maps'])}")
+        return
+
+    if a.reimportar:
+        with open(a.reimportar, encoding="utf-8") as f:
+            items = json.load(f)
+        label = os.path.splitext(os.path.basename(a.reimportar))[0]
+    else:
+        if not a.etapa:
+            ap.error("informe --etapa (ou --listar / --reimportar)")
+        token = os.environ.get("APIFY_TOKEN", "").strip()
+        if not token:
+            sys.exit("Defina a variável de ambiente APIFY_TOKEN (Apify > Settings > API & Integrations).")
+        items = run_actor(token, ETAPAS[a.etapa]["maps"], a.por_termo, a.teto_usd)
+        os.makedirs(RAW_DIR, exist_ok=True)
+        label = a.etapa
+        with open(os.path.join(RAW_DIR, f"{label}.json"), "w", encoding="utf-8") as f:
+            json.dump(items, f, ensure_ascii=False)
+        print(f"Resultado bruto salvo em data/apify/{label}.json ({len(items)} itens)")
+
+    sync = load_sync()
+    added = sync.sync_rows(to_rows(items), append=True, upload=not a.sem_supabase, label=label)
+    print(f"\n🏁 Etapa {label}: +{len(added)} leads novos no sistema.")
+
+
+if __name__ == "__main__":
+    main()

@@ -104,6 +104,11 @@ CNAE_PRESETS = {
     ]
 }
 
+# Etapas completas (scripts/nichos.py): --segmento etapa_auto, etapa_casa_construcao, ...
+from nichos import ETAPAS as _ETAPAS
+for _k, _e in _ETAPAS.items():
+    CNAE_PRESETS["etapa_" + _k] = [{"codigo": c, "nome": n} for c, n in _e["cnaes"]]
+
 def clean_digits(val):
     if not val:
         return ""
@@ -516,7 +521,7 @@ class FicharioManager:
             with open(local_path, "w", encoding="utf-8") as f:
                 json.dump(places, f, ensure_ascii=False, indent=2)
             with open(js_path, "w", encoding="utf-8") as f:
-                f.write("window.DEFAULT_PLACES = " + json.dumps(places, ensure_ascii=False) + ";")
+                f.write("window.DEFAULT_PLACES_DATA = window.DEFAULT_PLACES = " + json.dumps(places, ensure_ascii=False) + ";")
             print(f"✔ Local default-places.json/.js sincronizados com {updated_count} leads enriquecidos!")
         except Exception as e:
             print(f"Aviso ao sincronizar local default-places: {e}")
@@ -756,7 +761,7 @@ class FicharioManager:
 def main():
     parser = argparse.ArgumentParser(description="Gerenciador de CNPJs da Receita Federal via Fichário")
     parser.add_argument("--cnae", type=str, help="Código de CNAE específico (ex: 4774-1/00 ou 5611-2/01)")
-    parser.add_argument("--segmento", type=str, choices=["saude", "tech_joias", "auto_moveis", "farmacia_pet", "moda", "alto_ticket", "alimentacao", "todos"], default="alto_ticket",
+    parser.add_argument("--segmento", type=str, choices=sorted(CNAE_PRESETS) + ["todos"], default="alto_ticket",
                         help="Preset de segmentos com alto volume ou parcelamento")
     parser.add_argument("--limite", type=int, default=80, help="Quantidade máxima de empresas por CNAE")
     parser.add_argument("--tempo-minutos", type=float, default=25.0, help="Tempo total de execução em minutos utilizando o limite da API (padrão: 25)")
