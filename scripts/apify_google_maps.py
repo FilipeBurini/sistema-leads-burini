@@ -7,7 +7,7 @@ Requisitos (variáveis de ambiente, NUNCA no código):
   SUPABASE_SERVICE_KEY   chave secreta do Supabase (opcional: sem ela só atualiza os arquivos locais)
 
 Uso:
-  python scripts/apify_google_maps.py --etapa auto --por-termo 60 --teto-usd 3
+  python scripts/apify_google_maps.py --etapa auto            (12 locais por termo, ~US$ 0,05 por termo)
   python scripts/apify_google_maps.py --listar
   python scripts/apify_google_maps.py --reimportar data/apify/auto.json   (sem gastar créditos)
 
@@ -29,6 +29,7 @@ sys.path.insert(0, HERE)
 from nichos import ETAPAS, ORDEM  # noqa: E402
 
 ACTOR = "compass~crawler-google-places"
+PRECO_LOCAL_USD = 0.004   # plano gratuito: US$ 0,004 por local
 API = "https://api.apify.com/v2"
 RAW_DIR = os.path.join(BASE, "data", "apify")
 
@@ -55,13 +56,21 @@ def api(method, path, token, body=None, params=None, timeout=60):
         return json.loads(resp.read().decode("utf-8"))
 
 
+def saldo_do_mes(token):
+    """Quanto da cota mensal do Apify ainda resta (plano gratuito: US$ 5)."""
+    d = api("GET", "/users/me/limits", token)["data"]
+    limite = d.get("limits", {}).get("maxMonthlyUsageUsd")
+    usado = d.get("current", {}).get("monthlyUsageUsd", 0)
+    return limite, usado
+
+
 def run_actor(token, terms, per_term, max_usd):
     actor_input = {
         "searchStringsArray": terms,
         "locationQuery": "Franca, São Paulo, Brasil",
         "maxCrawledPlacesPerSearch": per_term,
         "language": "pt-BR",
-        "skipClosedPlaces": True,
+        # sem skipClosedPlaces: é um filtro cobrado à parte; fechados são descartados em to_rows
         "scrapePlaceDetailPage": False,
         "scrapeContacts": False,
         "maxReviews": 0,
@@ -123,8 +132,9 @@ def to_rows(items):
 def main():
     ap = argparse.ArgumentParser(description="Google Maps (Apify) -> CityMap Hub, por etapa de nichos")
     ap.add_argument("--etapa", choices=ORDEM)
-    ap.add_argument("--por-termo", type=int, default=60, help="Máximo de locais por termo de busca (padrão 60)")
-    ap.add_argument("--teto-usd", type=float, default=3.0, help="Gasto máximo desta execução no Apify, em US$ (padrão 3)")
+    ap.add_argument("--por-termo", type=int, default=12, help="Máximo de locais por termo de busca (padrão 12)")
+    ap.add_argument("--teto-usd", type=float, help="Gasto máximo desta execução (padrão: termos x locais x US$ 0,004)")
+    ap.add_argument("--reserva-usd", type=float, default=0.25, help="Sobra mínima da cota do mês que nunca é usada (padrão 0,25)")
     ap.add_argument("--reimportar", help="Reprocessa um JSON bruto já baixado, sem gastar créditos")
     ap.add_argument("--sem-supabase", action="store_true", help="Só atualiza os arquivos locais")
     ap.add_argument("--listar", action="store_true", help="Mostra as etapas e os termos")
@@ -145,7 +155,18 @@ def main():
         token = os.environ.get("APIFY_TOKEN", "").strip()
         if not token:
             sys.exit("Defina a variável de ambiente APIFY_TOKEN (Apify > Settings > API & Integrations).")
-        items = run_actor(token, ETAPAS[a.etapa]["maps"], a.por_termo, a.teto_usd)
+        terms = ETAPAS[a.etapa]["maps"]
+        teto = a.teto_usd or round(len(terms) * a.por_termo * PRECO_LOCAL_USD + 0.01, 2)
+        limite, usado = saldo_do_mes(token)
+        if limite is not None:
+            livre = limite - usado - a.reserva_usd
+            print(f"Cota do Apify no mês: US$ {usado:.2f} usados de US$ {limite:.2f}")
+            if livre < 0.05:
+                sys.exit("Cota do mês esgotada (respeitando a reserva). Nada foi gasto.")
+            if teto > livre:
+                print(f"Teto reduzido de US$ {teto:.2f} para US$ {livre:.2f} para não passar da cota.")
+                teto = round(livre, 2)
+        items = run_actor(token, terms, a.por_termo, teto)
         os.makedirs(RAW_DIR, exist_ok=True)
         label = a.etapa
         with open(os.path.join(RAW_DIR, f"{label}.json"), "w", encoding="utf-8") as f:
