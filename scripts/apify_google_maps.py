@@ -52,8 +52,11 @@ def api(method, path, token, body=None, params=None, timeout=60):
     data = json.dumps(body).encode("utf-8") if body is not None else None
     req = urllib.request.Request(url, data=data, method=method, headers={
         "Authorization": f"Bearer {token}", "Content-Type": "application/json"})
-    with urllib.request.urlopen(req, timeout=timeout) as resp:
-        return json.loads(resp.read().decode("utf-8"))
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as resp:
+            return json.loads(resp.read().decode("utf-8"))
+    except urllib.error.HTTPError as e:
+        sys.exit(f"Apify recusou {method} {path}: HTTP {e.code} - {e.read().decode('utf-8', 'replace')[:500]}")
 
 
 def saldo_do_mes(token):
@@ -156,7 +159,8 @@ def main():
         if not token:
             sys.exit("Defina a variável de ambiente APIFY_TOKEN (Apify > Settings > API & Integrations).")
         terms = ETAPAS[a.etapa]["maps"]
-        teto = a.teto_usd or round(len(terms) * a.por_termo * PRECO_LOCAL_USD + 0.01, 2)
+        # o Apify recusa teto abaixo de US$ 0,50; o gasto real continua limitado por locais x preço
+        teto = a.teto_usd or max(0.5, round(len(terms) * a.por_termo * PRECO_LOCAL_USD + 0.01, 2))
         limite, usado = saldo_do_mes(token)
         if limite is not None:
             livre = limite - usado - a.reserva_usd
