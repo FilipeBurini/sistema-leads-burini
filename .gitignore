@@ -13,3 +13,4 @@ __pycache__/
 
 # Resultado bruto do Apify (Google Maps)
 data/apify/
+data/receita/
