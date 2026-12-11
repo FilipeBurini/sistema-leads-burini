@@ -259,7 +259,9 @@ def importar(mes, etapa=None, desde=None, incluir_mei=True, incluir_secundaria=F
         c = d["cnpj"]
         if c in ja:
             continue
-        lead, tipo = m.match_with_existing_lead(c, d["razao_social"], d["nome_fantasia"], d["telefone"], d["logradouro"])
+        # Outra rua só para MEI (registrado no endereço do dono); redes e filiais têm o mesmo nome em vários lugares
+        lead, tipo = m.match_with_existing_lead(c, d["razao_social"], d["nome_fantasia"], d["telefone"], d["logradouro"],
+                                                outra_rua=d["mei"])
         if lead:
             lead["cnpj"] = fmt_cnpj(c)
             lead["cnae"] = cnae_fmt(d["cnae"])

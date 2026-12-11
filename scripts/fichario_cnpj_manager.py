@@ -126,6 +126,19 @@ def normalize_text(text):
     norm = re.sub(r"[^a-z0-9\s]", " ", norm)
     return " ".join(norm.split())
 
+def names_match(a, b):
+    """Nomes normalizados iguais, ou o menor contido no maior como palavras inteiras
+    e com pelo menos 2 palavras ou 6 letras."""
+    if not a or not b:
+        return False
+    if a == b:
+        return True
+    short, long_ = (a, b) if len(a) <= len(b) else (b, a)
+    if len(short.split()) < 2 and len(short) < 6:
+        return False
+    return f" {short} " in f" {long_} "
+
+
 def format_cnpj(digits):
     d = clean_digits(digits).zfill(14)
     return f"{d[0:2]}.{d[2:5]}.{d[5:8]}/{d[8:12]}-{d[12:14]}"
@@ -320,7 +333,7 @@ class FicharioManager:
                 time.sleep(1)
         return None
 
-    def match_with_existing_lead(self, cnpj_clean, razao_social, nome_fantasia, telefone, endereco_logradouro):
+    def match_with_existing_lead(self, cnpj_clean, razao_social, nome_fantasia, telefone, endereco_logradouro, outra_rua=True):
         """Verifica se a empresa já existe no sistema para evitar duplicar.
 
         Nunca troca um CNPJ que o lead já tem. Telefone só vale na MESMA rua (contadores e
@@ -349,14 +362,17 @@ class FicharioManager:
             if ok(lead):
                 return lead, "phone"
 
-        # 3. Matching por Nome (mesma rua)
+        # 3. Matching por Nome. Na mesma rua basta um nome conter o outro como palavras inteiras
+        #    (curto demais não vale: "bar", "natura" x "sucos naturais"). Em outra rua só nome idêntico.
         for target_name in [nome_fantasia, razao_social]:
             norm_target = normalize_text(target_name)
-            if len(norm_target) < 3:
+            if len(norm_target) < 5:
                 continue
             for item in self.leads_by_name:
                 item_norm = item["norm"]
-                if (norm_target in item_norm or item_norm in norm_target) and ok(item["lead"], by_name=True):
+                if not names_match(norm_target, item_norm):
+                    continue
+                if ok(item["lead"], by_name=(outra_rua and norm_target == item_norm and len(norm_target) >= 6)):
                     return item["lead"], "name_address"
 
         return None, "none"
@@ -459,15 +475,9 @@ class FicharioManager:
             # Reavaliar clusters de CNPJs fantasmas em toda a base consolidada
             self.detect_ghost_clusters(merged_list, threshold=3)
             
-            with open(local_path, "w", encoding="utf-8") as f:
-                json.dump(merged_list, f, ensure_ascii=False, indent=2)
-            print(f"✔ Backup local consolidado ({len(merged_list)} CNPJs salvos) em: {local_path}")
-
-            # Atualiza também data/cnpj-leads.js para o frontend
-            js_path = os.path.join(os.path.dirname(__file__), "..", "data", "cnpj-leads.js")
-            with open(js_path, "w", encoding="utf-8") as f:
-                f.write("window.DEFAULT_CNPJ_DATA = " + json.dumps(merged_list, ensure_ascii=False) + ";")
-            print(f"✔ Arquivo data/cnpj-leads.js atualizado para o frontend!")
+            import cnpj_frontend
+            tam = cnpj_frontend.gravar(merged_list)
+            print(f"✔ Base local consolidada: {len(merged_list)} CNPJs (data/cnpj-leads.js: {tam / 1e6:.1f} MB)")
         except Exception as e:
             print(f"Erro ao salvar backup local: {e}")
 

@@ -12,6 +12,7 @@ Corrige a localização de todos os CNPJs para suas coordenadas reais no mapa:
 """
 
 import os
+import sys
 import json
 import re
 import time
@@ -178,8 +179,23 @@ class CNPJGeocoder:
                 self.places_by_cep[cep].append((num, lat, lng))
             if street and num:
                 self.street_points.append((street, num, lat, lng))
+        # Ruas do OpenStreetMap (data/osm/franca-osm.json): posiciona pelo número sem consultar serviços externos
+        self.streets, self.refs_by_osm = None, defaultdict(list)
+        try:
+            import osm_streets
+            self.streets = osm_streets.Streets(self.same_street, self.street_tokens)
+            for s, n, la, ln in self.street_points + self.streets.addr_points:
+                nm = self.streets.find(s)
+                if nm and n and is_within_franca(la, ln):
+                    self.refs_by_osm[nm].append((n, la, ln))
+            print(f"✔ {len(self.streets.streets)} ruas do OpenStreetMap; {len(self.refs_by_osm)} com pontos de referência")
+        except FileNotFoundError:
+            print("⚠ Sem data/osm/franca-osm.json (rode: python scripts/osm_streets.py --baixar)")
 
     def points_on_street(self, logr):
+        nm = self.streets.find(logr) if self.streets else None
+        if nm:
+            return self.refs_by_osm.get(nm, [])
         return [(n, la, ln) for s, n, la, ln in self.street_points if self.same_street(logr, s)]
 
     def query_photon(self, query):
@@ -244,9 +260,13 @@ class CNPJGeocoder:
             self.cache[key] = res
         return res
 
+    online = False  # --online: consulta o Nominatim (1/s) para o que não estiver no cache
+
     def lookup_osm(self, street, num=None, bairro=""):
         r = self.cache.get("photon2|" + (f"{street}, {num}, Franca, SP, Brasil" if num else f"{street}, {bairro}, Franca, SP"))
-        return r or self.query_nominatim(street, num)
+        if r or not self.online:
+            return r or self.cache.get(f"nomi|{street}|{num or ''}")
+        return self.query_nominatim(street, num)
 
     def geocode_record(self, record):
         logr = record.get("logradouro") or ""
@@ -284,11 +304,23 @@ class CNPJGeocoder:
             if abs(best[0] - num) <= 60:
                 return best[1], best[2], "street_number_interpolation"
 
+        cep_hint = None
+        if cep in self.places_by_cep:
+            items = self.places_by_cep[cep]
+            cep_hint = (sum(i[1] for i in items) / len(items), sum(i[2] for i in items) / len(items))
+        osm = self.streets.locate(logr, num, on_street, cep_hint) if (self.streets and logr) else None
+        if osm and osm[2] == "osm_street_calibrated" and is_within_franca(osm[0], osm[1]):
+            return osm
+
         # 3. OpenStreetMap (Photon) com número, conferindo se a rua devolvida é a mesma
         if logr and num:
             r = self.lookup_osm(logr, num)
             if r and r["housenumber"] and is_within_franca(r["lat"], r["lng"]) and self.same_street(logr, r["street"]):
                 return r["lat"], r["lng"], "photon_exact_address"
+
+        # 3b. Rua do OSM com 1 ponto conhecido, ou o ponto do CEP encaixado na rua certa (aproximados)
+        if osm and osm[2] in ("osm_street_1ref", "osm_street_cep") and is_within_franca(osm[0], osm[1]):
+            return osm
 
         # 4. Mesmo CEP: o local verificado de numeração mais próxima (aproximado)
         if cep in self.places_by_cep:
@@ -309,6 +341,10 @@ class CNPJGeocoder:
             r = (self.lookup_osm(logr, num) if num else None) or self.lookup_osm(logr, None, bairro)
             if r and is_within_franca(r["lat"], r["lng"]) and self.same_street(logr, r["street"]):
                 return r["lat"], r["lng"], "photon_street"
+
+        # 6b. Meio da rua certa (aproximado, mas melhor que o centro do bairro)
+        if osm and is_within_franca(osm[0], osm[1]):
+            return osm
 
         # 7. Centro do bairro
         for b_name, b_coords in NEIGHBORHOOD_CENTROIDS.items():
@@ -369,15 +405,10 @@ class CNPJGeocoder:
 
         self.save_cache()
 
-        # Salvar em data/cnpj-leads.json
-        with open(CNPJ_JSON_PATH, "w", encoding="utf-8") as f:
-            json.dump(self.cnpjs, f, ensure_ascii=False, indent=2)
-        print(f"\n✔ data/cnpj-leads.json atualizado com lat/lng reais para todos os {len(self.cnpjs)} CNPJs!")
-
-        # Salvar em data/cnpj-leads.js
-        with open(CNPJ_JS_PATH, "w", encoding="utf-8") as f:
-            f.write("window.DEFAULT_CNPJ_DATA = " + json.dumps(self.cnpjs, ensure_ascii=False) + ";")
-        print(f"✔ data/cnpj-leads.js atualizado para o frontend!")
+        # data/cnpj-leads.json (completo) e data/cnpj-leads.js (enxuto, para o app)
+        import cnpj_frontend
+        tam = cnpj_frontend.gravar(self.cnpjs)
+        print(f"\n✔ data/cnpj-leads.json e .js atualizados ({len(self.cnpjs)} CNPJs, app: {tam / 1e6:.1f} MB)")
 
         print("\n" + "=" * 65)
         print("📊 RELATÓRIO DE PRECISÃO DA GEOCODIFICAÇÃO DOS CNPJS")
@@ -388,6 +419,9 @@ class CNPJGeocoder:
         print(f"✔ Interpolação de número na Rua:           {stats['street_number_interpolation']}")
         print(f"✔ Ponto da Rua verificado:                 {stats['street_point_match']}")
         print(f"✔ Geocodificação OpenStreetMap / Photon:   {stats['photon_exact_address'] + stats['photon_street']}")
+        print(f"✔ Rua do OSM calibrada pelo número:        {stats['osm_street_calibrated']}")
+        print(f"~ Rua do OSM com 1 ponto conhecido:        {stats['osm_street_1ref']}")
+        print(f"~ Rua do OSM pelo CEP / meio da rua:       {stats['osm_street_cep'] + stats['osm_street_middle']}")
         print(f"✔ Centroide do Bairro de Franca:           {stats['neighborhood_centroid']}")
         print(f"⚠️ Centro da Cidade (fallback):            {stats['city_center_fallback']}")
         print(f"✖ Associações a lead de outro endereço desfeitas: {self.rejected_matches}")
@@ -397,5 +431,6 @@ class CNPJGeocoder:
 
 if __name__ == "__main__":
     geocoder = CNPJGeocoder()
+    geocoder.online = "--online" in sys.argv
     geocoder.run()
 

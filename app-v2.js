@@ -60,8 +60,8 @@ const CAPITAL_RANGES = [
   ['micro', 'Até 10 mil', 0.01, 10000], ['small', '10–50 mil', 10000.01, 50000], ['medium', '50–100 mil', 50000.01, 100000],
   ['high', '100–500 mil', 100000.01, 500000], ['top', '500 mil+', 500000.01, Infinity]
 ];
-const APPROX_GEOCODE = ['neighborhood_centroid', 'city_center_fallback', 'cep_block_match', 'street_point_match', 'photon_street'];
-const APPROX_LABEL = { city_center_fallback: 'endereço não encontrado; não aparece no mapa', neighborhood_centroid: 'centro do bairro', cep_block_match: 'pelo CEP', street_point_match: 'pela rua', photon_street: 'pela rua' };
+const APPROX_GEOCODE = ['neighborhood_centroid', 'city_center_fallback', 'cep_block_match', 'street_point_match', 'photon_street', 'osm_street_1ref', 'osm_street_cep', 'osm_street_middle'];
+const APPROX_LABEL = { city_center_fallback: 'endereço não encontrado; não aparece no mapa', neighborhood_centroid: 'centro do bairro', cep_block_match: 'pelo CEP', street_point_match: 'pela rua', photon_street: 'pela rua', osm_street_1ref: 'pela numeração da rua', osm_street_cep: 'pela rua e CEP', osm_street_middle: 'meio da rua' };
 const CHAIN_RE = /savegnago|tonin|atacad[aã]o|carrefour|p[aã]o de a[cç][uú]car|assai|assaí|tenda|ti[aã]ozinho|big compra|serv[\s-]?bem|irm[aã]os patroc[ií]nio|sebasti[aã]o lopes|supermercado lider|mcdonald|burger king|subway|habib|chilli beans|cacau show|c&a|renner|riachuelo|ortobom|drogasil|droga raia|pague menos/i;
 
 /* =========================================================
@@ -281,19 +281,26 @@ function sameStreet(a, b) {
   const common = [...small].filter(t => big.has(t)).length;
   return common > 0 && common === small.size && (small.size >= 2 || big.size <= 2);
 }
+const FAIXA_PORTE = { MEI: 'até R$ 81 mil/ano (MEI)', ME: 'até R$ 360 mil/ano (ME)', EPP: 'R$ 360 mil a R$ 4,8 milhões/ano (EPP)' };
 function mergeCnpj() {
   const list = Array.isArray(window.DEFAULT_CNPJ_DATA) ? window.DEFAULT_CNPJ_DATA : [];
   const byName = new Map();
   S.places.forEach(p => { if (p.name) byName.set(norm(p.name).trim(), p); });
   list.forEach(c => {
-    const digits = String(c.cnpj || '').replace(/\D/g, '');
-    const fmt = c.cnpj_formatted || digits.replace(/^(\d{2})(\d{3})(\d{3})(\d{4})(\d{2})$/, '$1.$2.$3/$4-$5');
+    // CNPJ pode ter letras (formato alfanumérico da Receita desde jul/2026)
+    const digits = String(c.cnpj || '').replace(/[^0-9A-Za-z]/g, '').toUpperCase();
+    const fmt = c.cnpj_formatted || digits.replace(/^(\w{2})(\w{3})(\w{3})(\w{4})(\w{2})$/, '$1.$2.$3/$4-$5');
+    const ghostCount = c.ghost_count_at_address || 1;
+    const ghostReason = c.ghost_reason || (c.is_ghost_suspect
+      ? `⚠️ ALERTA: ${ghostCount} empresas registradas exatamente neste mesmo endereço (${c.logradouro || ''}, ${c.numero || ''} - ${c.bairro || ''}). Possível empresa fantasma, escritório virtual ou endereço fiscal.`
+      : '');
     const dossier = {
       cnpj: fmt, razaoSocial: c.razao_social, capitalSocial: Number(c.capital_social) || 0, socios: c.socios || [],
-      faixaReceitaEstimada: c.faixa_receita_estimada, situacao: c.situacao, porte: c.porte,
+      faixaReceitaEstimada: c.faixa_receita_estimada || FAIXA_PORTE[c.porte] || 'acima de R$ 4,8 milhões/ano ou não enquadrada',
+      situacao: c.situacao || 'ATIVA', porte: c.porte,
       cnae: c.cnae_principal ? `${c.cnae_principal} - ${c.cnae_descricao || ''}` : '', dataAbertura: c.data_abertura,
       simples: c.simples_nacional, naturezaJuridica: c.natureza_juridica, email: c.email,
-      isGhostSuspect: !!c.is_ghost_suspect, ghostReason: c.ghost_reason || '', ghostCount: c.ghost_count_at_address || 1
+      isGhostSuspect: !!c.is_ghost_suspect, ghostReason, ghostCount
     };
     // Só junta o CNPJ a um local existente se for na mesma rua: redes e filiais têm o mesmo nome em endereços diferentes.
     let match = (c.matched_lead_id && S.byId.get(c.matched_lead_id)) || byName.get(norm(c.nome_fantasia).trim()) || byName.get(norm(c.razao_social).trim());

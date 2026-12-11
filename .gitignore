@@ -14,3 +14,5 @@ __pycache__/
 # Resultado bruto do Apify (Google Maps)
 data/apify/
 data/receita/
+# base completa de CNPJs: fica no Supabase (tabela cnpj_leads); o app usa data/cnpj-leads.js
+data/cnpj-leads.json
