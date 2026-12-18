@@ -56,12 +56,56 @@ const STAGES = {
 };
 const LOST_REASONS = ['Taxa', 'Fidelidade com banco', 'Trocou recentemente', 'Dono ausente / sem decisor', 'Pouco uso de cartão', 'Contrato / multa', 'Outro'];
 const TPV_OPTIONS = [[0, 'Não sei'], [10, 'até R$ 10 mil'], [30, 'R$ 10–30 mil'], [60, 'R$ 30–60 mil'], [120, 'R$ 60–120 mil'], [250, 'acima de R$ 120 mil']];
+// Faixas do capital social declarado na abertura da empresa (Receita Federal)
 const CAPITAL_RANGES = [
-  ['micro', 'Até 10 mil', 0.01, 10000], ['small', '10–50 mil', 10000.01, 50000], ['medium', '50–100 mil', 50000.01, 100000],
-  ['high', '100–500 mil', 100000.01, 500000], ['top', '500 mil+', 500000.01, Infinity]
+  ['c0', 'Até R$ 5 mil', 0.01, 5000], ['c1', 'R$ 5–20 mil', 5000.01, 20000], ['c2', 'R$ 20–50 mil', 20000.01, 50000],
+  ['c3', 'R$ 50–100 mil', 50000.01, 100000], ['c4', 'R$ 100–500 mil', 100000.01, 500000],
+  ['c5', 'R$ 500 mil–1 mi', 500000.01, 1000000], ['c6', 'Acima de R$ 1 mi', 1000000.01, Infinity]
 ];
-const APPROX_GEOCODE = ['neighborhood_centroid', 'city_center_fallback', 'cep_block_match', 'street_point_match', 'photon_street', 'osm_street_1ref', 'osm_street_cep', 'osm_street_middle'];
-const APPROX_LABEL = { city_center_fallback: 'endereço não encontrado; não aparece no mapa', neighborhood_centroid: 'centro do bairro', cep_block_match: 'pelo CEP', street_point_match: 'pela rua', photon_street: 'pela rua', osm_street_1ref: 'pela numeração da rua', osm_street_cep: 'pela rua e CEP', osm_street_middle: 'meio da rua' };
+const capBand = p => { const c = p.capitalSocial || 0; const r = CAPITAL_RANGES.find(x => c >= x[2] && c <= x[3]); return r ? r[0] : 'cx'; };
+const CAP_NAME = Object.fromEntries([...CAPITAL_RANGES.map(r => [r[0], r[1]]), ['cx', 'Não informado']]);
+const POT = { alto: ['Alto', '#16a34a'], medio: ['Médio', '#d97706'], baixo: ['Baixo', '#94a3b8'] };
+const PORTES = [['MEI', 'MEI'], ['ME', 'ME'], ['EPP', 'EPP'], ['Demais', 'Médio/grande']];
+const AGES = [['a0', 'Menos de 1 ano', 0, 1], ['a1', '1 a 3 anos', 1, 3], ['a2', '3 a 10 anos', 3, 10], ['a3', 'Mais de 10 anos', 10, 999]];
+// CNAE -> uso de maquininha. Alto: venda presencial ao consumidor final, paga na hora, ticket frequente.
+// Médio: serviço/obra paga depois, por contrato, boleto ou financiamento. Baixo: o resto.
+const CNAE_POT_ALTO = ['5611', '4721', '4722', '4723', '4724', '4712', '9602', '4771', '4772', '4774', '4781', '4782', '4783', '4789',
+  '4752', '4763', '4761', '4530', '4541', '9601', '4754', '4741', '4742', '4743', '4744', '4759', '4520005'];
+const CNAE_POT_MEDIO = ['4520', '8630', '8650', '9313', '8599', '5510', '7500', '4751', '4511', '3101', '2512', '2391'];
+const SEG_POT = { restaurante: 'alto', bar: 'alto', padaria: 'alto', adega: 'alto', acougue_carnes: 'alto', hortifruti_sacolao: 'alto',
+  mercado_bairro: 'alto', beleza_estetica: 'alto', farmacia_saude: 'alto', otica_joia: 'alto', moda_calcados: 'alto', pet_vet: 'alto',
+  celulares_tech: 'alto', lava_jato: 'alto', moveis_construcao: 'alto', odonto_estetica: 'medio', auto_center: 'medio' };
+const PORTE_KEY = v => { const t = norm(v); return /mei/.test(t) ? 'MEI' : /epp|pequeno/.test(t) ? 'EPP' : /^me$|micro/.test(t) ? 'ME' : t ? 'Demais' : ''; };
+function companyAge(p) { const d = p.dataAbertura ? Date.parse(p.dataAbertura) : NaN; return isFinite(d) ? (Date.now() - d) / (365.25 * DAY) : null; }
+function machinePotential(p) {
+  const cnae = String(p.cnae || '').replace(/\D/g, '').slice(0, 7);
+  const why = [];
+  let pts;
+  if (cnae) {
+    if (CNAE_POT_ALTO.some(c => cnae.startsWith(c)) && !(cnae.startsWith('4520') && cnae !== '4520005')) { pts = 70; why.push('vende direto ao consumidor e recebe na hora'); }
+    else if (CNAE_POT_MEDIO.some(c => cnae.startsWith(c))) { pts = 52; why.push('serviço ou venda paga por orçamento, contrato ou boleto'); }
+    else { pts = 34; why.push('atividade com pouca venda no balcão'); }
+  } else {
+    const lv = SEG_POT[p.commercialSegment];
+    pts = lv === 'alto' ? 70 : lv === 'medio' ? 52 : 40;
+    why.push(lv ? `segmento ${segName(p)}` : 'segmento sem classificação');
+    if (p._reviews >= 50) { pts += 5; why.push('muito movimento no Google'); }
+  }
+  const porte = PORTE_KEY(p.porte);
+  if (porte === 'MEI') { pts -= 8; why.push('MEI: fatura até R$ 81 mil/ano'); }
+  else if (porte === 'ME' || porte === 'EPP') { pts += 6; why.push(`porte ${porte}`); }
+  else if (porte === 'Demais') pts += 2;
+  if (p.capitalSocial >= 100000) { pts += 6; why.push('capital acima de R$ 100 mil'); }
+  else if (p.capitalSocial >= 30000) pts += 3;
+  const age = companyAge(p);
+  if (age != null && age < 1) { pts += 10; why.push('empresa aberta há menos de 1 ano: ainda escolhendo maquininha'); }
+  if (waNumber(p)) pts += 4;
+  if (p.isGhostSuspect) { pts -= 25; why.push('endereço com muitas empresas (contador ou escritório virtual)'); }
+  const lvl = pts >= 68 ? 'alto' : pts >= 50 ? 'medio' : 'baixo';
+  return { lvl, pts, why };
+}
+const APPROX_GEOCODE = ['cep_neighbor', 'neighborhood_centroid', 'city_center_fallback', 'cep_block_match', 'street_point_match', 'photon_street', 'osm_street_1ref', 'osm_street_cep', 'osm_street_middle'];
+const APPROX_LABEL = { cep_neighbor: 'pelos CEPs vizinhos; a rua ainda não está no mapa', city_center_fallback: 'endereço não encontrado; não aparece no mapa', neighborhood_centroid: 'centro do bairro', cep_block_match: 'pelo CEP', street_point_match: 'pela rua', photon_street: 'pela rua', osm_street_1ref: 'pela numeração da rua', osm_street_cep: 'pela rua e CEP', osm_street_middle: 'meio da rua' };
 const CHAIN_RE = /savegnago|tonin|atacad[aã]o|carrefour|p[aã]o de a[cç][uú]car|assai|assaí|tenda|ti[aã]ozinho|big compra|serv[\s-]?bem|irm[aã]os patroc[ií]nio|sebasti[aã]o lopes|supermercado lider|mcdonald|burger king|subway|habib|chilli beans|cacau show|c&a|renner|riachuelo|ortobom|drogasil|droga raia|pague menos/i;
 
 /* =========================================================
@@ -79,8 +123,8 @@ const S = {
   q: '',
   sort: prefs.sort || 'score',
   radius: prefs.radius ?? null,
-  seg: new Set(), mac: new Set(), src: new Set(), cap: new Set(),
-  hideChains: true, hideGhost: false, onlyWa: false, onlyHigh: false, onlyRoute: false,
+  seg: new Set(), mac: new Set(), src: new Set(), cap: new Set(), pot: new Set(), porte: new Set(), age: new Set(),
+  hideChains: true, hideGhost: false, onlyWa: false, onlyHigh: false, onlyRoute: false, onlyExact: false,
   sel: null,
   route: [],
   routeName: '',
@@ -167,7 +211,20 @@ function classify(p) {
 }
 function segmentFromCnae(code) {
   const c = String(code || '').replace(/\D/g, '');
-  if (c.startsWith('863') || c.startsWith('9602')) return 'odonto_estetica';
+  if (c.startsWith('9602501')) return 'beleza_estetica';
+  if (c.startsWith('4520005')) return 'lava_jato';
+  if (c.startsWith('4771')) return 'farmacia_saude';
+  if (c.startsWith('4789004') || c.startsWith('7500')) return 'pet_vet';
+  if (c.startsWith('4722')) return 'acougue_carnes';
+  if (c.startsWith('4724')) return 'hortifruti_sacolao';
+  if (c.startsWith('4723')) return 'adega';
+  if (c.startsWith('4721')) return 'padaria';
+  if (c.startsWith('4712')) return 'mercado_bairro';
+  if (c.startsWith('5611204')) return 'bar';
+  if (c.startsWith('4772')) return 'beleza_estetica';
+  if (['4741', '4742', '4743', '4744', '4759', '3101', '2512', '2391'].some(x => c.startsWith(x))) return 'moveis_construcao';
+  if (c.startsWith('454')) return 'auto_center';
+  if (c.startsWith('863') || c.startsWith('8650') || c.startsWith('9602')) return 'odonto_estetica';
   if (c.startsWith('4774') || c.startsWith('4783')) return 'otica_joia';
   if (c.startsWith('4781') || c.startsWith('4782')) return 'moda_calcados';
   if (c.startsWith('4520') || c.startsWith('453')) return 'auto_center';
@@ -214,6 +271,7 @@ function lastContact(p) {
    ========================================================= */
 function score(p) {
   let s = 30;
+  if (p._pot) s += Math.round((p._pot.pts - 55) / 2);
   if (p.isHighTicket) s += 15;
   else if (['acougue_carnes', 'pet_vet', 'beleza_estetica', 'farmacia_saude', 'restaurante', 'padaria', 'mercado_bairro', 'adega', 'bar', 'lava_jato'].includes(p.commercialSegment)) s += 8;
   const tpv = S.extras[p.id]?.tpv || 0;
@@ -231,7 +289,7 @@ function score(p) {
   const lc = lastContact(p); if (lc && Date.now() - lc < 3 * DAY) s -= 10;
   return Math.max(1, Math.min(99, Math.round(s)));
 }
-function rescore(p) { p._score = score(p); }
+function rescore(p) { p._pot = machinePotential(p); p._score = score(p); }
 
 /* =========================================================
    CARREGAMENTO DOS DADOS
@@ -317,7 +375,8 @@ function mergeCnpj() {
     const hasCoords = typeof c.lat === 'number' && typeof c.lng === 'number';
     const p = {
       id, isFromGoogle: false, isFromCnpj: true,
-      name: c.nome_fantasia || c.razao_social, subCategory: c.cnae_descricao || 'Receita Federal',
+      // MEI: a razão social começa com o CNPJ ("68.634.398 GABRIELA ..."); mostra só o nome
+      name: c.nome_fantasia || String(c.razao_social || '').replace(/^\d{2}\.\d{3}\.\d{3}\s+/, ''), subCategory: c.cnae_descricao || 'Receita Federal',
       address: c.endereco_completo || `${c.logradouro || ''}, ${c.numero || 'S/N'} - ${c.bairro || ''}, Franca - SP`,
       neighborhood: c.bairro || '', lat: hasCoords ? c.lat : CITY_CENTER[0], lng: hasCoords ? c.lng : CITY_CENTER[1],
       geoApprox: !hasCoords || APPROX_GEOCODE.includes(c.geocode_method), geocodeMethod: c.geocode_method,
@@ -566,10 +625,7 @@ function fuLabel(p) {
 function base(opts = {}) {
   const q = norm(S.q).trim();
   const terms = q ? q.split(/\s+/) : [];
-  const capMatch = p => {
-    const c = p.capitalSocial || 0;
-    return [...S.cap].some(id => { const r = CAPITAL_RANGES.find(x => x[0] === id); return r && c >= r[2] && c <= r[3]; });
-  };
+  const ageMatch = p => { const a = companyAge(p); return a != null && [...S.age].some(id => { const r = AGES.find(x => x[0] === id); return r && a >= r[2] && a < r[3]; }); };
   return S.places.filter(p => {
     if (!isFinite(p.lat) || !isFinite(p.lng)) return false;
     if (S.onlyRoute && S.route.length && !S.route.includes(p.id)) return false;
@@ -583,8 +639,12 @@ function base(opts = {}) {
       const k = p.isFromGoogle && p.isFromCnpj ? 'both' : p.isFromCnpj ? 'cnpj' : 'google';
       if (!S.src.has(k)) return false;
     }
-    if (S.cap.size && !capMatch(p)) return false;
-    if (!opts.ignoreRadius && S.radius && km(S.me, pos(p)) > S.radius) return false;
+    if (S.cap.size && !S.cap.has(capBand(p))) return false;
+    if (S.pot.size && !S.pot.has(p._pot?.lvl)) return false;
+    if (S.porte.size && !S.porte.has(PORTE_KEY(p.porte))) return false;
+    if (S.age.size && !ageMatch(p)) return false;
+    if (S.onlyExact && (p.geoApprox || p.noMap)) return false;
+    if (!opts.ignoreRadius && S.radius && (p.noMap || km(S.me, pos(p)) > S.radius)) return false;
     if (terms.length && !terms.every(t => p._q.includes(t))) return false;
     return true;
   });
@@ -595,16 +655,18 @@ function byStage(arr, stage) {
   return arr.filter(p => p.crmStage === stage);
 }
 const SORTS = {
-  score: (a, b) => b._score - a._score || a._d - b._d,
-  dist: (a, b) => a._d - b._d,
+  score: (a, b) => b._score - a._score || (a._d - b._d) || 0,
+  dist: (a, b) => (a._d - b._d) || 0,
   name: (a, b) => a.name.localeCompare(b.name, 'pt-BR'),
+  capital: (a, b) => (b.capitalSocial || 0) - (a.capitalSocial || 0) || b._score - a._score,
+  newest: (a, b) => String(b.dataAbertura || '').localeCompare(String(a.dataAbertura || '')),
   rating: (a, b) => (parseFloat(b.rating) || 0) - (parseFloat(a.rating) || 0) || b._reviews - a._reviews,
   stale: (a, b) => (lastContact(a) || 0) - (lastContact(b) || 0) || b._score - a._score,
   fu: (a, b) => (a.followUpDate || '9999') .localeCompare(b.followUpDate || '9999') || (a.followUpTime || '').localeCompare(b.followUpTime || '')
 };
 function filtered() {
   const arr = byStage(base(), S.stage);
-  arr.forEach(p => { p._d = km(S.me, pos(p)); });
+  arr.forEach(p => { p._d = p.noMap ? Infinity : km(S.me, pos(p)); });
   return arr.sort(SORTS[S.sort] || SORTS.score);
 }
 
@@ -622,7 +684,11 @@ function activeFilterChips() {
   S.seg.forEach(v => out.push(['seg', v, SEGMENTS[v]?.[0] || v]));
   S.mac.forEach(v => out.push(['mac', v, v]));
   S.src.forEach(v => out.push(['src', v, { google: 'Só Google', cnpj: 'Só Receita', both: 'Google + Receita' }[v]]));
-  S.cap.forEach(v => out.push(['cap', v, 'Capital ' + (CAPITAL_RANGES.find(r => r[0] === v)?.[1] || v)]));
+  S.cap.forEach(v => out.push(['cap', v, 'Capital ' + (CAP_NAME[v] || v)]));
+  S.pot.forEach(v => out.push(['pot', v, 'Maquininha: ' + POT[v][0]]));
+  S.porte.forEach(v => out.push(['porte', v, (PORTES.find(x => x[0] === v) || [v, v])[1]]));
+  S.age.forEach(v => out.push(['age', v, (AGES.find(x => x[0] === v) || [v, v])[1]]));
+  if (S.onlyExact) out.push(['flag', 'onlyExact', 'Local exato']);
   if (S.onlyWa) out.push(['flag', 'onlyWa', 'Com WhatsApp']);
   if (S.onlyHigh) out.push(['flag', 'onlyHigh', 'Alto valor']);
   if (S.hideGhost) out.push(['flag', 'hideGhost', 'Sem fantasmas']);
@@ -650,14 +716,15 @@ function cardHTML(p) {
         ${fu ? `<span class="tag ${late ? 'st-rejected' : 'st-fu'}"><i class="ri-alarm-line"></i>${esc(fu)}</span>` : ''}
         ${ri > -1 ? `<span class="tag ghost"><i class="ri-route-line"></i>${ri + 1}</span>` : ''}
         ${p.cardMachine ? `<span class="tag ghost">${esc(p.cardMachine)}</span>` : ''}
-        ${p.isFromCnpj ? `<span class="tag ghost" title="Tem dados da Receita Federal">CNPJ</span>` : ''}
+        ${p._pot ? `<span class="tag pot pot-${p._pot.lvl}" title="Potencial de uso de maquininha: ${POT[p._pot.lvl][0]}"><i class="ri-bank-card-line"></i>${POT[p._pot.lvl][0]}</span>` : ''}
+        ${p.isFromCnpj ? `<span class="tag ghost" title="Tem dados da Receita Federal">CNPJ${PORTE_KEY(p.porte) === 'MEI' ? ' · MEI' : ''}</span>` : ''}
         ${p.isGhostSuspect ? `<span class="tag ghost" title="Suspeita de empresa fantasma"><i class="ri-ghost-line"></i></span>` : ''}
         ${p.geoApprox ? `<span class="tag ghost" title="Localização aproximada"><i class="ri-map-pin-range-line"></i></span>` : ''}
       </div>
     </div>
     <div class="right">
       <div class="score" style="--v:${p._score};--c:${scoreColor(p._score)}" title="Potencial ${p._score}/100"><span>${p._score}</span></div>
-      <span class="dist">${fmtD(p._d)}</span>
+      <span class="dist">${p.noMap ? 'sem local' : fmtD(p._d)}</span>
     </div></div>`;
 }
 let lastList = [];
@@ -695,16 +762,34 @@ function initMap() {
     iconCreateFunction: c => {
       const n = c.getChildCount(), cls = n >= 100 ? 'lg' : n >= 20 ? 'md' : '';
       const sz = n >= 100 ? 52 : n >= 20 ? 44 : 38;
-      return L.divIcon({ html: `<div class="cl ${cls}">${n >= 1000 ? (n / 1000).toFixed(1) + 'k' : n}</div>`, className: '', iconSize: [sz, sz] });
+      // anel com a proporção de potencial de maquininha (verde alto, laranja médio, cinza baixo)
+      const k = { alto: 0, medio: 0, baixo: 0 };
+      c.getAllChildMarkers().forEach(m => { k[m.options.pot || 'baixo']++; });
+      const a = k.alto / n * 360, b = a + k.medio / n * 360;
+      const ring = `conic-gradient(${POT.alto[1]} 0 ${a}deg, ${POT.medio[1]} ${a}deg ${b}deg, ${POT.baixo[1]} ${b}deg 360deg)`;
+      return L.divIcon({ html: `<div class="cl ${cls}" style="--ring:${ring}" title="${k.alto} alto · ${k.medio} médio · ${k.baixo} baixo"><span>${n >= 1000 ? (n / 1000).toFixed(1) + 'k' : n}</span></div>`, className: '', iconSize: [sz, sz] });
     }
   });
   map.addLayer(cluster);
+  const legend = L.control({ position: 'bottomleft' });
+  legend.onAdd = () => {
+    const d = L.DomUtil.create('div', 'map-legend');
+    d.innerHTML = '<b>Empresas da Receita</b>' + Object.values(POT).map(([n, c]) => `<span><i class="d" style="background:${c}"></i>Maquininha: ${n}</span>`).join('') +
+      '<span><i class="d" style="background:#94a3b8;opacity:.6;border-style:dashed"></i>Local aproximado</span><span><i class="ri-map-pin-2-fill" style="color:var(--lead)"></i>Google / em andamento</span>';
+    return d;
+  };
+  legend.addTo(map);
   meMarker = L.marker(S.me, { icon: L.divIcon({ className: '', html: '<div class="me"></div>', iconSize: [16, 16], iconAnchor: [8, 8] }), zIndexOffset: 2000, interactive: false });
   map.on('contextmenu', e => openPlaceModal(null, e.latlng));
   setTimeout(() => map.invalidateSize(), 200);
 }
 function pinIcon(p) {
-  const sel = S.sel === p.id, ri = S.route.indexOf(p.id), sz = sel ? 34 : 26;
+  const sel = S.sel === p.id, ri = S.route.indexOf(p.id);
+  if (!p.isFromGoogle && p.crmStage === 'lead' && !sel && ri < 0 && !p.followUpDate) {
+    const lvl = p._pot?.lvl || 'baixo';
+    return L.divIcon({ className: '', html: `<div class="dotpin pot-${lvl} ${p.geoApprox ? 'approx' : ''}" style="--pc:${POT[lvl][1]}"></div>`, iconSize: [16, 16], iconAnchor: [8, 8] });
+  }
+  const sz = sel ? 34 : 26;
   const fu = p.followUpDate && p.crmStage !== 'closed' ? `<span class="fu ${dayDiff(p.followUpDate) < 0 ? 'late' : ''}"></span>` : '';
   const html = `<div class="pin ${sel ? 'sel' : ''} ${p.geoApprox ? 'approx' : ''}" style="background:var(${STAGES[p.crmStage].c})"><i class="${segIcon(p)}"></i>${ri > -1 ? `<span class="n">${ri + 1}</span>` : ''}${fu}</div>`;
   return L.divIcon({ className: '', html, iconSize: [sz, sz], iconAnchor: [sz / 2, sz] });
@@ -717,7 +802,7 @@ function renderMarkers(arr) {
     cluster.clearLayers(); markers.clear();
     // CNPJs sem endereço localizável ficam só na lista (antes empilhavam no centro da cidade)
     const ms = arr.filter(p => !p.noMap).map(p => {
-      const m = L.marker(pos(p), { icon: pinIcon(p), title: p.name, zIndexOffset: S.route.includes(p.id) ? 500 : 0 });
+      const m = L.marker(pos(p), { icon: pinIcon(p), title: p.name, pot: p._pot?.lvl, zIndexOffset: S.route.includes(p.id) ? 500 : 0 });
       m.on('click', () => select(p.id, false));
       markers.set(p.id, m);
       return m;
@@ -823,7 +908,7 @@ function renderDetail(p) {
     <div class="d-tags">
       <span class="tag" style="background:${scoreColor(p._score)};color:#fff" title="Potencial calculado pelo segmento, porte, avaliações, maquininha e etapa">Potencial ${p._score}</span>
       ${p.rating ? `<span class="tag ghost"><i class="ri-star-fill" style="color:#f59e0b"></i>${esc(p.rating)}${p._reviews ? ` (${p._reviews.toLocaleString('pt-BR')})` : ''}</span>` : ''}
-      <span class="tag ghost"><i class="ri-map-pin-line"></i>${fmtD(d)}${S.meReal ? '' : ' do centro'}</span>
+      <span class="tag ghost"><i class="ri-map-pin-line"></i>${p.noMap ? 'sem local no mapa' : fmtD(d) + (S.meReal ? '' : ' do centro')}</span>
       <span class="tag ghost">${src}</span>
     </div>
     <div class="actions">
@@ -877,6 +962,10 @@ function renderDetail(p) {
       </dl>
       ${p.photo && /^https:\/\//.test(p.photo) ? `<img class="photo" src="${esc(p.photo)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.remove()">` : ''}
     </div>
+    ${p._pot ? `<div class="sec">
+      <div class="sec-t">Potencial de maquininha</div>
+      <div class="potbox pot-${p._pot.lvl}"><b><i class="ri-bank-card-line"></i> ${POT[p._pot.lvl][0]}</b><span>${p._pot.why.map(esc).join(' · ')}</span></div>
+    </div>` : ''}
     ${p.isFromCnpj && p.cnpj ? `<div class="sec">
       <div class="sec-t">Dossiê Receita Federal</div>
       ${p.isGhostSuspect ? `<div class="warnbox"><i class="ri-ghost-line"></i><span>Suspeita de empresa fantasma${p.ghostReason ? ': ' + esc(p.ghostReason) : ''}${p.ghostCount > 1 ? ` (${p.ghostCount} CNPJs no mesmo endereço)` : ''}.</span></div>` : ''}
@@ -885,7 +974,7 @@ function renderDetail(p) {
         ${p.razaoSocial ? `<dt>Razão social</dt><dd>${esc(p.razaoSocial)}</dd>` : ''}
         ${p.situacao ? `<dt>Situação</dt><dd>${esc(p.situacao)}</dd>` : ''}
         ${p.porte ? `<dt>Porte</dt><dd>${esc(p.porte)}${p.simples ? ' · Simples' : ''}</dd>` : ''}
-        ${p.capitalSocial ? `<dt>Capital social</dt><dd>${money(p.capitalSocial)}</dd>` : ''}
+        ${p.capitalSocial ? `<dt>Capital social</dt><dd>${money(p.capitalSocial)} <small class="faint">(${esc(CAP_NAME[capBand(p)])})</small></dd>` : ''}
         ${p.faixaReceitaEstimada ? `<dt>Receita estimada</dt><dd>${esc(p.faixaReceitaEstimada)}</dd>` : ''}
         ${p.dataAbertura ? `<dt>Abertura</dt><dd>${esc(p.dataAbertura)}</dd>` : ''}
         ${p.cnae ? `<dt>CNAE</dt><dd>${esc(p.cnae)}</dd>` : ''}
@@ -1131,13 +1220,19 @@ function renderFilterPop() {
   $('#fSeg').innerHTML = Object.entries(SEGMENTS).filter(([k]) => segCount[k]).map(([k, [n, i]]) => `<button class="chip ${S.seg.has(k) ? 'on' : ''}" data-t="seg" data-v="${k}"><i class="${i}"></i>${n} <b>${segCount[k]}</b></button>`).join('');
   $('#fMac').innerHTML = [...MACHINES, 'Não informado'].map(m => `<button class="chip ${S.mac.has(m) ? 'on' : ''}" data-t="mac" data-v="${esc(m)}">${esc(m)}</button>`).join('');
   $('#fSrc').innerHTML = [['google', 'Só Google'], ['cnpj', 'Só Receita'], ['both', 'Google + Receita']].map(([k, n]) => `<button class="chip ${S.src.has(k) ? 'on' : ''}" data-t="src" data-v="${k}">${n}</button>`).join('');
-  $('#fCap').innerHTML = CAPITAL_RANGES.map(([k, n]) => `<button class="chip ${S.cap.has(k) ? 'on' : ''}" data-t="cap" data-v="${k}">${n}</button>`).join('');
+  const cnt = (fn) => { const o = {}; b.forEach(p => { const k = fn(p); if (k) o[k] = (o[k] || 0) + 1; }); return o; };
+  const chips = (t, list, counts) => list.filter(([k]) => counts[k]).map(([k, n]) => `<button class="chip ${S[t].has(k) ? 'on' : ''}" data-t="${t}" data-v="${k}">${n} <b>${counts[k].toLocaleString('pt-BR')}</b></button>`).join('');
+  $('#fPot').innerHTML = chips('pot', Object.entries(POT).map(([k, [n, c]]) => [k, `<i class="dotc" style="background:${c}"></i>${n}`]), cnt(p => p._pot?.lvl));
+  $('#fCap').innerHTML = chips('cap', [...CAPITAL_RANGES.map(r => [r[0], r[1]]), ['cx', 'Não informado']], cnt(p => p.isFromCnpj ? capBand(p) : null));
+  $('#fPorte').innerHTML = chips('porte', PORTES, cnt(p => PORTE_KEY(p.porte)));
+  $('#fAge').innerHTML = chips('age', AGES.map(r => [r[0], r[1]]), cnt(p => { const a = companyAge(p); return a == null ? null : (AGES.find(r => a >= r[2] && a < r[3]) || [])[0]; }));
+  $('#fExact').checked = S.onlyExact;
   $('#fChains').checked = S.hideChains; $('#fGhost').checked = S.hideGhost; $('#fWa').checked = S.onlyWa; $('#fHigh').checked = S.onlyHigh;
   $('#fCount').textContent = byStage(base(), S.stage).length.toLocaleString('pt-BR');
 }
 function resetFilters() {
-  S.seg.clear(); S.mac.clear(); S.src.clear(); S.cap.clear();
-  S.hideChains = true; S.hideGhost = false; S.onlyWa = false; S.onlyHigh = false; S.onlyRoute = false;
+  S.seg.clear(); S.mac.clear(); S.src.clear(); S.cap.clear(); S.pot.clear(); S.porte.clear(); S.age.clear();
+  S.hideChains = true; S.hideGhost = false; S.onlyWa = false; S.onlyHigh = false; S.onlyRoute = false; S.onlyExact = false;
   S.q = ''; $('#search').value = '';
   renderAll();
 }
@@ -1310,7 +1405,7 @@ function bind() {
     const b = e.target.closest('.chip[data-t]');
     if (b) { const s = S[b.dataset.t]; s.has(b.dataset.v) ? s.delete(b.dataset.v) : s.add(b.dataset.v); renderAll(); }
   });
-  [['#fChains', 'hideChains'], ['#fGhost', 'hideGhost'], ['#fWa', 'onlyWa'], ['#fHigh', 'onlyHigh']].forEach(([sel, k]) => $(sel).onchange = e => { S[k] = e.target.checked; renderAll(); });
+  [['#fChains', 'hideChains'], ['#fGhost', 'hideGhost'], ['#fWa', 'onlyWa'], ['#fHigh', 'onlyHigh'], ['#fExact', 'onlyExact']].forEach(([sel, k]) => $(sel).onchange = e => { S[k] = e.target.checked; renderAll(); });
   $('#fReset').onclick = () => resetFilters();
   $('#fClose').onclick = () => closePops();
   document.addEventListener('pointerdown', e => {

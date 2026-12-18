@@ -132,24 +132,37 @@ class Streets:
                 self.by_token.setdefault(t, set()).add(name)
         self._find_cache = {}
         self._cal = {}
+        self._near = {}
 
-    def find(self, street):
+    def find_all(self, street):
         if street in self._find_cache:
             return self._find_cache[street]
         cands = set()
         for t in self.street_tokens(street):
             cands |= self.by_token.get(t, set())
         found = [n for n in cands if self.same_street(street, n)]
-        # nome com mais palavras em comum primeiro
         tk = self.street_tokens(street)
-        found.sort(key=lambda n: -len(tk & self.street_tokens(n)))
-        res = found[0] if found else None
-        self._find_cache[street] = res
-        return res
+        found.sort(key=lambda n: -len(tk & self.street_tokens(n)))  # mais palavras em comum primeiro
+        self._find_cache[street] = found
+        return found
+
+    def find(self, street, perto_de=None):
+        """Nome da rua no OSM. Com perto_de (centro do bairro), entre ruas de mesmo nome
+        escolhe a que passa mais perto do bairro."""
+        found = self.find_all(street)
+        if not found:
+            return None
+        if perto_de is None or len(found) == 1:
+            return found[0]
+        key = (street, round(perto_de[0], 3), round(perto_de[1], 3))
+        if key not in self._near:
+            p = xy(*perto_de)
+            self._near[key] = min(found, key=lambda n: min(c.project(p)[1] for c in self.streets[n]))
+        return self._near[key]
 
     def _calibrate(self, name, refs, max_off):
         """Por rua (com cache): trecho escolhido, pontos (numero, metragem) e reta número x metragem."""
-        key = (name, len(refs))
+        key = (name, hash(tuple(refs)))
         if key in self._cal:
             return self._cal[key]
         chains = self.streets[name]
@@ -174,9 +187,10 @@ class Streets:
         self._cal[key] = (chain, pts, fit)
         return self._cal[key]
 
-    def locate(self, street, num=None, refs=(), hint=None, max_off=60):
-        """refs: [(numero, lat, lng)] conhecidos nesta rua. Retorna (lat, lng, metodo) ou None."""
-        name = self.find(street)
+    def locate(self, street, num=None, refs=(), hint=None, bairro=None, max_off=60):
+        """refs: [(numero, lat, lng)] conhecidos nesta rua; hint: ponto do CEP ou do bairro;
+        bairro: centro do bairro (escolhe entre ruas de mesmo nome). Retorna (lat, lng, metodo) ou None."""
+        name = self.find(street, bairro or hint)
         if not name:
             return None
         refs = list(refs)
@@ -198,7 +212,7 @@ class Streets:
         hint_s = None
         if hint:
             s, off = chain.project(xy(*hint))
-            if off <= 400:
+            if off <= 1500:
                 hint_s = s
         if num and num <= chain.length + 50:
             # sem ponto conhecido: numeração = metragem; o CEP indica de qual ponta a rua começa

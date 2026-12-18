@@ -17,6 +17,7 @@ import json
 import re
 import time
 import unicodedata
+from bairros import dist_m as bairro_dist
 import urllib.request
 import urllib.parse
 from collections import defaultdict
@@ -179,6 +180,9 @@ class CNPJGeocoder:
                 self.places_by_cep[cep].append((num, lat, lng))
             if street and num:
                 self.street_points.append((street, num, lat, lng))
+        import bairros as _bairros
+        self.bairros = _bairros.Bairros(self.places)
+        print(f"✔ {len(self.bairros.centro)} bairros com centro conhecido")
         # Ruas do OpenStreetMap (data/osm/franca-osm.json): posiciona pelo número sem consultar serviços externos
         self.streets, self.refs_by_osm = None, defaultdict(list)
         try:
@@ -192,8 +196,8 @@ class CNPJGeocoder:
         except FileNotFoundError:
             print("⚠ Sem data/osm/franca-osm.json (rode: python scripts/osm_streets.py --baixar)")
 
-    def points_on_street(self, logr):
-        nm = self.streets.find(logr) if self.streets else None
+    def points_on_street(self, logr, perto_de=None):
+        nm = self.streets.find(logr, perto_de) if self.streets else None
         if nm:
             return self.refs_by_osm.get(nm, [])
         return [(n, la, ln) for s, n, la, ln in self.street_points if self.same_street(logr, s)]
@@ -268,27 +272,48 @@ class CNPJGeocoder:
             return r or self.cache.get(f"nomi|{street}|{num or ''}")
         return self.query_nominatim(street, num)
 
+    LIMITE_BAIRRO_M = 2000  # posição a mais que isso do centro do bairro informado à Receita é descartada
+
     def geocode_record(self, record):
+        """Tenta os métodos do mais preciso ao mais aproximado e só aceita uma posição
+        que caia perto do bairro que a empresa informou à Receita."""
+        bairro_c = self.bairros.get(record.get("bairro")) if self.bairros else None
+
+        def perto(lat, lng):
+            if not is_within_franca(lat, lng):
+                return False
+            return bairro_c is None or bairro_dist(( lat, lng), bairro_c) <= self.LIMITE_BAIRRO_M
+
+        for lat, lng, metodo in self._candidatos(record, bairro_c):
+            if perto(lat, lng):
+                return lat, lng, metodo
+        if bairro_c:
+            return bairro_c[0], bairro_c[1], "neighborhood_centroid"
+        return -20.5386, -47.4009, "city_center_fallback"
+
+    def _candidatos(self, record, bairro_c):
         logr = record.get("logradouro") or ""
         num_str = clean_digits(record.get("numero") or "")[:5]
         num = int(num_str) if num_str else None
         bairro = norm_text(record.get("bairro") or "")
         cep = clean_digits(record.get("cep") or "")
 
-        # 1. Lead do Google Maps associado: só vale se for na MESMA rua.
-        #    (Associações por nome/telefone ligavam filiais e redes ao endereço de outra loja.)
+        # 1. Lead do Google Maps associado: só vale se for na MESMA rua (ou se o lead já tem este CNPJ)
         matched_id = record.get("matched_lead_id")
         if matched_id:
             lead = self.places_by_id.get(matched_id)
             lead_street = self.parse_place_address(lead.get("address", ""))[0] if lead else ""
             confirmed = lead and clean_digits(lead.get("cnpj")) == clean_digits(record.get("cnpj"))
             if lead and lead.get("lat") and lead.get("lng") and (confirmed or (logr and self.same_street(logr, lead_street))):
-                return lead["lat"], lead["lng"], "google_maps_match"
-            record["matched_lead_id_rejeitado"] = matched_id
-            record["matched_lead_id"] = None
-            self.rejected_matches += 1
+                yield lead["lat"], lead["lng"], "google_maps_match"
+            else:
+                record["matched_lead_id_rejeitado"] = matched_id
+                record["matched_lead_id"] = None
+                self.rejected_matches += 1
 
-        on_street = self.points_on_street(logr) if logr else []
+        on_street = self.points_on_street(logr, bairro_c) if logr else []
+        if bairro_c:  # ruas de mesmo nome em outro bairro não servem de referência
+            on_street = [it for it in on_street if bairro_dist((it[1], it[2]), bairro_c) <= 2500]
 
         # 2. Interpolação entre dois locais verificados da mesma rua (numeração abaixo e acima)
         if num and on_street:
@@ -299,28 +324,31 @@ class CNPJGeocoder:
                 hi = min(above, key=lambda it: it[0])
                 if hi[0] - lo[0] <= 600:
                     t = 0 if hi[0] == lo[0] else (num - lo[0]) / (hi[0] - lo[0])
-                    return lo[1] + (hi[1] - lo[1]) * t, lo[2] + (hi[2] - lo[2]) * t, "street_number_interpolation"
+                    yield lo[1] + (hi[1] - lo[1]) * t, lo[2] + (hi[2] - lo[2]) * t, "street_number_interpolation"
             best = min(on_street, key=lambda it: abs(it[0] - num))
             if abs(best[0] - num) <= 60:
-                return best[1], best[2], "street_number_interpolation"
+                yield best[1], best[2], "street_number_interpolation"
 
         cep_hint = None
         if cep in self.places_by_cep:
             items = self.places_by_cep[cep]
             cep_hint = (sum(i[1] for i in items) / len(items), sum(i[2] for i in items) / len(items))
-        osm = self.streets.locate(logr, num, on_street, cep_hint) if (self.streets and logr) else None
-        if osm and osm[2] == "osm_street_calibrated" and is_within_franca(osm[0], osm[1]):
-            return osm
+            if bairro_c and bairro_dist(cep_hint, bairro_c) > 2500:
+                cep_hint = None
+        hint = cep_hint or bairro_c
+        osm = self.streets.locate(logr, num, on_street, hint, bairro_c) if (self.streets and logr) else None
+        if osm and osm[2] == "osm_street_calibrated":
+            yield osm
 
-        # 3. OpenStreetMap (Photon) com número, conferindo se a rua devolvida é a mesma
+        # 3. OpenStreetMap (cache do Photon/Nominatim) com número, conferindo a rua
         if logr and num:
             r = self.lookup_osm(logr, num)
-            if r and r["housenumber"] and is_within_franca(r["lat"], r["lng"]) and self.same_street(logr, r["street"]):
-                return r["lat"], r["lng"], "photon_exact_address"
+            if r and r["housenumber"] and self.same_street(logr, r["street"]):
+                yield r["lat"], r["lng"], "photon_exact_address"
 
-        # 3b. Rua do OSM com 1 ponto conhecido, ou o ponto do CEP encaixado na rua certa (aproximados)
-        if osm and osm[2] in ("osm_street_1ref", "osm_street_cep") and is_within_franca(osm[0], osm[1]):
-            return osm
+        # 3b. Rua do OSM com 1 ponto conhecido, ou pela metragem + CEP (aproximados)
+        if osm and osm[2] in ("osm_street_1ref", "osm_street_cep"):
+            yield osm
 
         # 4. Mesmo CEP: o local verificado de numeração mais próxima (aproximado)
         if cep in self.places_by_cep:
@@ -328,31 +356,68 @@ class CNPJGeocoder:
             with_num = [it for it in items if it[0]]
             if num and with_num:
                 best = min(with_num, key=lambda it: abs(it[0] - num))
-                return best[1], best[2], "cep_block_match"
-            return (sum(i[1] for i in items) / len(items), sum(i[2] for i in items) / len(items), "cep_block_match")
+                yield best[1], best[2], "cep_block_match"
+            yield (sum(i[1] for i in items) / len(items), sum(i[2] for i in items) / len(items), "cep_block_match")
 
         # 5. Rua conhecida, número longe (aproximado)
         if on_street:
             best = min(on_street, key=lambda it: abs(it[0] - num)) if num else on_street[0]
-            return best[1], best[2], "street_point_match"
+            yield best[1], best[2], "street_point_match"
 
-        # 6. Photon só com a rua e o bairro (aproximado)
+        # 6. Cache do Photon só com a rua e o bairro (aproximado)
         if logr:
             r = (self.lookup_osm(logr, num) if num else None) or self.lookup_osm(logr, None, bairro)
-            if r and is_within_franca(r["lat"], r["lng"]) and self.same_street(logr, r["street"]):
-                return r["lat"], r["lng"], "photon_street"
+            if r and self.same_street(logr, r["street"]):
+                yield r["lat"], r["lng"], "photon_street"
 
-        # 6b. Meio da rua certa (aproximado, mas melhor que o centro do bairro)
-        if osm and is_within_franca(osm[0], osm[1]):
-            return osm
+        # 6b. Rua certa sem número calibrado (aproximado)
+        if osm and osm[2] == "osm_street_middle":
+            yield osm
 
-        # 7. Centro do bairro
-        for b_name, b_coords in NEIGHBORHOOD_CENTROIDS.items():
-            if bairro and (b_name in bairro or bairro in b_name):
-                return b_coords[0], b_coords[1], "neighborhood_centroid"
+    BONS = {"google_maps_match", "street_number_interpolation", "osm_street_calibrated", "photon_exact_address", "osm_street_1ref"}
 
-        # 8. Centro de Franca
-        return -20.5386, -47.4009, "city_center_fallback"
+    def _cep_vizinho(self, results):
+        """Quem ficou só no centro do bairro/cidade (rua que não existe no mapa, como loteamento novo)
+        vai para perto dos vizinhos: CEPs 14408-214 -> 1440821x -> 144082xx (primeiro os bem localizados,
+        depois os aproximados) e, por fim, a mediana das outras empresas do mesmo bairro."""
+        ruins = ("city_center_fallback", "neighborhood_centroid")
+        bons, quaisquer, por_bairro = defaultdict(list), defaultdict(list), defaultdict(list)
+        for rec, (lat, lng, m) in zip(self.cnpjs, results):
+            cep = clean_digits(rec.get("cep") or "")
+            if m in ruins:
+                continue
+            if len(cep) == 8:
+                for k in (7, 6):
+                    (bons if m in self.BONS else quaisquer)[cep[:k]].append((lat, lng))
+            if rec.get("bairro"):
+                por_bairro[norm_text(rec["bairro"])].append((lat, lng))
+        for cep, items in self.places_by_cep.items():
+            for _, la, ln in items:
+                for k in (7, 6):
+                    bons[cep[:k]].append((la, ln))
+
+        def mediana(pts):
+            return (sorted(x for x, _ in pts)[len(pts) // 2], sorted(y for _, y in pts)[len(pts) // 2])
+
+        out, n = [], 0
+        for rec, res in zip(self.cnpjs, results):
+            if res[2] in ruins:
+                cep = clean_digits(rec.get("cep") or "")
+                bairro_c = self.bairros.get(rec.get("bairro")) if self.bairros else None
+                fontes = []
+                if len(cep) == 8:
+                    fontes += [bons.get(cep[:7]), quaisquer.get(cep[:7]), bons.get(cep[:6]), quaisquer.get(cep[:6])]
+                fontes.append(por_bairro.get(norm_text(rec.get("bairro") or "")))
+                for pts in fontes:
+                    if pts and len(pts) >= 2:
+                        c = mediana(pts)
+                        if is_within_franca(*c) and (bairro_c is None or bairro_dist(c, bairro_c) <= self.LIMITE_BAIRRO_M):
+                            res = (c[0], c[1], "cep_neighbor")
+                            n += 1
+                            break
+            out.append(res)
+        print(f"✔ {n} posicionados pelos vizinhos (CEP ou bairro)")
+        return out
 
     def _geocode_with_progress(self, rec):
         res = self.geocode_record(rec)
@@ -378,6 +443,7 @@ class CNPJGeocoder:
         from concurrent.futures import ThreadPoolExecutor
         with ThreadPoolExecutor(max_workers=3) as pool:
             results = list(pool.map(self._geocode_with_progress, self.cnpjs))
+        results = self._cep_vizinho(results)
         for idx, rec in enumerate(self.cnpjs):
             lat, lng, method = results[idx]
             stats[method] += 1
@@ -422,6 +488,7 @@ class CNPJGeocoder:
         print(f"✔ Rua do OSM calibrada pelo número:        {stats['osm_street_calibrated']}")
         print(f"~ Rua do OSM com 1 ponto conhecido:        {stats['osm_street_1ref']}")
         print(f"~ Rua do OSM pelo CEP / meio da rua:       {stats['osm_street_cep'] + stats['osm_street_middle']}")
+        print(f"~ CEPs vizinhos (rua fora do mapa):        {stats['cep_neighbor']}")
         print(f"✔ Centroide do Bairro de Franca:           {stats['neighborhood_centroid']}")
         print(f"⚠️ Centro da Cidade (fallback):            {stats['city_center_fallback']}")
         print(f"✖ Associações a lead de outro endereço desfeitas: {self.rejected_matches}")

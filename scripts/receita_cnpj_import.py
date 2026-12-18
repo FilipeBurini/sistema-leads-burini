@@ -27,6 +27,7 @@ import re
 import sys
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 import zipfile
 from base64 import b64encode
@@ -235,6 +236,82 @@ def resumo(mes):
 
 
 # ---------------------------------------------------------------- 3. importar
+SITUACAO = {"01": "NULA", "02": "ATIVA", "03": "SUSPENSA", "04": "INAPTA", "08": "BAIXADA"}
+
+
+def limpar_inativos(mes, upload=True):
+    """Confere na Receita a situação de TODOS os CNPJs da base e tira os que não estão ativos
+    (baixados, inaptos, suspensos, nulos). Leads do Google ligados a eles perdem o CNPJ."""
+    import fichario_cnpj_manager as fm
+    import cnpj_frontend
+
+    pasta = os.path.join(RAW_DIR, mes)
+    cod_franca = next(r[0] for r in rows(os.path.join(pasta, "Municipios.zip")) if r[1].strip().upper() == CIDADE)
+    with open(cnpj_frontend.JSON_PATH, encoding="utf-8") as f:
+        base = json.load(f)
+    alvo = {norm_cnpj(r["cnpj"]) for r in base}
+    situacao = {}
+    for i in range(10):
+        for r in rows(os.path.join(pasta, f"Estabelecimentos{i}.zip")):
+            if len(r) > 20:
+                c = norm_cnpj(r[0] + r[1] + r[2])
+                if c in alvo:
+                    situacao[c] = (r[5], data_iso(r[6]), r[20] == cod_franca)
+        print(f"Estabelecimentos{i}: {len(situacao)}/{len(alvo)} conferidos", flush=True)
+
+    sair, mudou_cidade, sumiu = [], [], []
+    for r in base:
+        c = norm_cnpj(r["cnpj"])
+        st = situacao.get(c)
+        if st is None:
+            sumiu.append(r)  # não está no arquivo da Receita: mantém, mas avisa
+        elif st[0] != "02":
+            r["situacao"] = SITUACAO.get(st[0], st[0])
+            r["data_situacao"] = st[1]
+            sair.append(r)
+        elif not st[2]:
+            mudou_cidade.append(r)
+    sair_set = {norm_cnpj(r["cnpj"]) for r in sair + mudou_cidade}
+    print(f"\nInativos: {len(sair)} " + str(Counter(r['situacao'] for r in sair)) +
+          f" · mudaram de cidade: {len(mudou_cidade)} · não encontrados na Receita: {len(sumiu)}")
+    if not sair_set:
+        return
+    with open(os.path.join(RAW_DIR, f"removidos-{mes}.json"), "w", encoding="utf-8") as f:
+        json.dump(sair + mudou_cidade, f, ensure_ascii=False)  # cópia de segurança do que saiu
+
+    if upload:
+        lista = sorted(sair_set)
+        for i in range(0, len(lista), 100):
+            filtro = ",".join(lista[i:i + 100])
+            req = urllib.request.Request(f"{fm.SUPABASE_URL}/rest/v1/cnpj_leads?cnpj=in.({filtro})", method="DELETE",
+                                         headers={**fm.HEADERS_SUPABASE, "Prefer": "return=minimal"})
+            urllib.request.urlopen(req, timeout=60).close()
+        # leads do Google ligados a CNPJ baixado: tira o CNPJ (a empresa pode ter mudado de CNPJ)
+        ligados = [r for r in sair + mudou_cidade if r.get("matched_lead_id")]
+        for r in ligados:
+            q = urllib.parse.quote(str(r["matched_lead_id"]))
+            req = urllib.request.Request(f"{fm.SUPABASE_URL}/rest/v1/leads?id=eq.{q}&cnpj=eq.{urllib.parse.quote(r['cnpj_formatted'])}",
+                                         method="PATCH", data=json.dumps({"cnpj": None}).encode(),
+                                         headers={**fm.HEADERS_SUPABASE, "Prefer": "return=minimal"})
+            urllib.request.urlopen(req, timeout=30).close()
+        print(f"✔ Supabase: {len(lista)} CNPJs removidos; {len(ligados)} leads perderam o CNPJ inativo")
+
+    places_path = os.path.join(BASE, "data", "default-places.json")
+    with open(places_path, encoding="utf-8") as f:
+        places = json.load(f)
+    fmt_sair = {fmt_cnpj(c) for c in sair_set}
+    for p in places:
+        if p.get("cnpj") in fmt_sair:
+            p["cnpj"] = None
+    with open(places_path, "w", encoding="utf-8") as f:
+        json.dump(places, f, ensure_ascii=False, indent=2)
+    with open(os.path.join(BASE, "data", "default-places.js"), "w", encoding="utf-8") as f:
+        f.write("window.DEFAULT_PLACES_DATA = window.DEFAULT_PLACES = " + json.dumps(places, ensure_ascii=False) + ";")
+    restante = [r for r in base if norm_cnpj(r["cnpj"]) not in sair_set]
+    cnpj_frontend.gravar(restante)
+    print(f"✔ Base local: {len(base)} -> {len(restante)} CNPJs (cópia do que saiu em data/receita/removidos-{mes}.json)")
+
+
 def importar(mes, etapa=None, desde=None, incluir_mei=True, incluir_secundaria=False, upload=True, maximo=None):
     import fichario_cnpj_manager as fm  # usa a mesma checagem de duplicidade/ligação a leads
 
@@ -307,7 +384,7 @@ def importar(mes, etapa=None, desde=None, incluir_mei=True, incluir_secundaria=F
 
 def main():
     ap = argparse.ArgumentParser(description="Dados abertos do CNPJ (Receita Federal) -> CityMap Hub")
-    ap.add_argument("acoes", nargs="+", choices=["baixar", "filtrar", "resumo", "importar"])
+    ap.add_argument("acoes", nargs="+", choices=["baixar", "filtrar", "resumo", "importar", "limpar"])
     ap.add_argument("--mes", required=True, help="Pasta do mês na Receita, ex.: 2026-11")
     ap.add_argument("--etapa", choices=ORDEM, help="Importar só uma etapa de nichos")
     ap.add_argument("--novas-desde", help="Importar só empresas abertas a partir desta data (AAAA-MM-DD)")
@@ -322,6 +399,8 @@ def main():
             baixar(a.mes)
         elif acao == "filtrar":
             filtrar(a.mes)
+        elif acao == "limpar":
+            limpar_inativos(a.mes, not a.sem_supabase)
         elif acao == "resumo":
             resumo(a.mes)
         else:

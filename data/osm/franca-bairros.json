@@ -1,0 +1,2838 @@
+{
+  "version": 0.6,
+  "generator": "Overpass API 0.7.62.11 87bfad18",
+  "osm3s": {
+    "timestamp_osm_base": "2026-12-18T11:37:36Z",
+    "copyright": "The data included in this document is from www.openstreetmap.org. The data is made available under ODbL."
+  },
+  "elements": [
+
+{
+  "type": "node",
+  "id": 3028333283,
+  "lat": -20.5281279,
+  "lon": -47.4443584,
+  "tags": {
+    "name": "Parque Santa Maria",
+    "place": "suburb"
+  }
+},
+{
+  "type": "node",
+  "id": 3028333284,
+  "lat": -20.5687910,
+  "lon": -47.3835736,
+  "tags": {
+    "name": "Jardim Flórida",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3028333285,
+  "lat": -20.5299585,
+  "lon": -47.4347053,
+  "tags": {
+    "name": "Jardim Dermínio",
+    "place": "suburb"
+  }
+},
+{
+  "type": "node",
+  "id": 3028333326,
+  "lat": -20.5303007,
+  "lon": -47.4429826,
+  "tags": {
+    "name": "Jardim São Gabriel",
+    "place": "suburb"
+  }
+},
+{
+  "type": "node",
+  "id": 3028334555,
+  "lat": -20.5284655,
+  "lon": -47.4507180,
+  "tags": {
+    "name": "Jardim Bonsucesso",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3028334574,
+  "lat": -20.5412412,
+  "lon": -47.4535558,
+  "tags": {
+    "name": "Parque das Esmeraldas",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3028334582,
+  "lat": -20.5241668,
+  "lon": -47.4406707,
+  "tags": {
+    "name": "Jardim São Paulo",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3028334619,
+  "lat": -20.5229128,
+  "lon": -47.4485045,
+  "tags": {
+    "name": "Residencial Júlio Délia",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3028334843,
+  "lat": -20.5206005,
+  "lon": -47.4422403,
+  "tags": {
+    "name": "Jardim Palmeiras",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3032837192,
+  "lat": -20.5361750,
+  "lon": -47.4567147,
+  "tags": {
+    "name": "Residencial Peres Elias",
+    "place": "suburb"
+  }
+},
+{
+  "type": "node",
+  "id": 3032837193,
+  "lat": -20.5344633,
+  "lon": -47.4585256,
+  "tags": {
+    "name": "Jardim Zelinda",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3032837194,
+  "lat": -20.5373318,
+  "lon": -47.4620018,
+  "tags": {
+    "name": "Jardim Simões",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3032837195,
+  "lat": -20.5522511,
+  "lon": -47.4430889,
+  "tags": {
+    "name": "Distrito Industrial",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3032837196,
+  "lat": -20.5396291,
+  "lon": -47.4280442,
+  "tags": {
+    "name": "São Joaquim",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3032837197,
+  "lat": -20.5316009,
+  "lon": -47.4287560,
+  "tags": {
+    "name": "Vila Rezende",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3032837198,
+  "lat": -20.5300900,
+  "lon": -47.4399071,
+  "tags": {
+    "name": "Jardim Santa Efigênia",
+    "place": "suburb"
+  }
+},
+{
+  "type": "node",
+  "id": 3033772572,
+  "lat": -20.5213038,
+  "lon": -47.4398156,
+  "tags": {
+    "name": "Jardim Anita",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3033772610,
+  "lat": -20.5287723,
+  "lon": -47.4263942,
+  "tags": {
+    "name": "Jardim Marília",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3033772611,
+  "lat": -20.5286015,
+  "lon": -47.4239973,
+  "tags": {
+    "name": "Parque Vitória Régia",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3033772612,
+  "lat": -20.5251978,
+  "lon": -47.4272670,
+  "tags": {
+    "name": "Vila São Sebastão",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3033772629,
+  "lat": -20.5240748,
+  "lon": -47.4228741,
+  "tags": {
+    "name": "Chácaras Engenho Queimado",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3033773582,
+  "lat": -20.5233150,
+  "lon": -47.4339464,
+  "tags": {
+    "name": "Jardim Paulo Archetti",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3033773597,
+  "lat": -20.5241909,
+  "lon": -47.4316114,
+  "tags": {
+    "name": "Parque Continental",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3033773604,
+  "lat": -20.5202025,
+  "lon": -47.4329654,
+  "tags": {
+    "name": "Jardim Martins",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3033773613,
+  "lat": -20.5212702,
+  "lon": -47.4301141,
+  "tags": {
+    "name": "Jardim Eldorado",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3033773621,
+  "lat": -20.5460484,
+  "lon": -47.3785134,
+  "tags": {
+    "name": "Prolongamento Jardim Ângela Rosa",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3033773622,
+  "lat": -20.5576425,
+  "lon": -47.3730243,
+  "tags": {
+    "name": "Jardim Noêmia",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3033773623,
+  "lat": -20.5518963,
+  "lon": -47.4173344,
+  "tags": {
+    "name": "Residencial Amazonas",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3033773624,
+  "lat": -20.5415084,
+  "lon": -47.4305952,
+  "tags": {
+    "name": "Vila Santa Helena",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3036269639,
+  "lat": -20.5191125,
+  "lon": -47.4361725,
+  "tags": {
+    "name": "Residencial Engenho Queimado",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3036269775,
+  "lat": -20.5158974,
+  "lon": -47.4367895,
+  "tags": {
+    "name": "Residencial Palermo City",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3036269790,
+  "lat": -20.5113743,
+  "lon": -47.4387319,
+  "tags": {
+    "name": "Residencial Palermo",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3036270009,
+  "lat": -20.5063230,
+  "lon": -47.4380105,
+  "tags": {
+    "name": "Villágio Mundo Novo",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3036270021,
+  "lat": -20.5137800,
+  "lon": -47.4423500,
+  "tags": {
+    "name": "Jardim Pulicano",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3036270085,
+  "lat": -20.5088913,
+  "lon": -47.4113500,
+  "tags": {
+    "name": "Residencial São Tomaz",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3036270087,
+  "lat": -20.5180876,
+  "lon": -47.4144830,
+  "tags": {
+    "name": "Jardim Guanabara",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3036270088,
+  "lat": -20.5189328,
+  "lon": -47.4120523,
+  "tags": {
+    "name": "Vila Maria Rosa",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3036270089,
+  "lat": -20.5133868,
+  "lon": -47.4018205,
+  "tags": {
+    "name": "Vila Imperador",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3036270090,
+  "lat": -20.5094587,
+  "lon": -47.4049205,
+  "tags": {
+    "name": "Parque dos Pinhais",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3036270091,
+  "lat": -20.5092269,
+  "lon": -47.4032176,
+  "tags": {
+    "name": "Residencial São Vicente",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3036270092,
+  "lat": -20.5054235,
+  "lon": -47.4075403,
+  "tags": {
+    "name": "Residencial Nosso Lar",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3036270093,
+  "lat": -20.5029696,
+  "lon": -47.4043529,
+  "tags": {
+    "name": "Jardim Redentor",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3036270094,
+  "lat": -20.4992432,
+  "lon": -47.4030392,
+  "tags": {
+    "name": "Vila Santa Terezinha",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3036270095,
+  "lat": -20.4890521,
+  "lon": -47.4061200,
+  "tags": {
+    "name": "Parque do Horto",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3039635099,
+  "lat": -20.5113803,
+  "lon": -47.4254900,
+  "tags": {
+    "name": "Residencial Meirelles",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3039635107,
+  "lat": -20.5100729,
+  "lon": -47.4206102,
+  "tags": {
+    "name": "Jardim Tropical II",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3039966865,
+  "lat": -20.5056182,
+  "lon": -47.4163994,
+  "tags": {
+    "name": "Jardim Tropical I",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3039966872,
+  "lat": -20.5028704,
+  "lon": -47.4131517,
+  "tags": {
+    "name": "Parque Vicente Leporace II",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3039966877,
+  "lat": -20.4995800,
+  "lon": -47.4208317,
+  "tags": {
+    "name": "Jardim Portinari",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3039966881,
+  "lat": -20.4991166,
+  "lon": -47.4109271,
+  "tags": {
+    "name": "Parque Vicente Leporace I",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3040213062,
+  "lat": -20.4954774,
+  "lon": -47.4180572,
+  "tags": {
+    "name": "Parque Vicente Leporace III",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3040213063,
+  "lat": -20.4924803,
+  "lon": -47.4166305,
+  "tags": {
+    "name": "Jardim Pinheiros II",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3040213076,
+  "lat": -20.4940581,
+  "lon": -47.4213822,
+  "tags": {
+    "name": "Jardim Pinheiros I",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3041563600,
+  "lat": -20.4905816,
+  "lon": -47.4251933,
+  "tags": {
+    "name": "Jardim Luíza I",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3041563620,
+  "lat": -20.4908862,
+  "lon": -47.4166176,
+  "tags": {
+    "name": "Residencial Moreira Júnior",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3041563626,
+  "lat": -20.4929686,
+  "lon": -47.4102233,
+  "tags": {
+    "name": "Jardim Vera Cruz III",
+    "place": "suburb"
+  }
+},
+{
+  "type": "node",
+  "id": 3041563630,
+  "lat": -20.4890458,
+  "lon": -47.4111931,
+  "tags": {
+    "name": "Jardim Vera Cruz I",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3041563632,
+  "lat": -20.4878795,
+  "lon": -47.4157353,
+  "tags": {
+    "name": "Jardim Vera Cruz II",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3041564873,
+  "lat": -20.4850249,
+  "lon": -47.4269180,
+  "tags": {
+    "name": "Jardim Luíza II",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3041564874,
+  "lat": -20.4796425,
+  "lon": -47.4268645,
+  "tags": {
+    "name": "Recanto Capitão Heliodoro",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3041564875,
+  "lat": -20.4730089,
+  "lon": -47.4146775,
+  "tags": {
+    "name": "Jardim Paineiras",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3042061373,
+  "lat": -20.4791614,
+  "lon": -47.4150077,
+  "tags": {
+    "name": "Residencial São Domingos",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3042061378,
+  "lat": -20.4830525,
+  "lon": -47.4053562,
+  "tags": {
+    "name": "Jardim Cambuí",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3042061379,
+  "lat": -20.4765738,
+  "lon": -47.3977367,
+  "tags": {
+    "name": "City Petrópolis",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3042061380,
+  "lat": -20.4780613,
+  "lon": -47.3921147,
+  "tags": {
+    "name": "Jardim Ipanema",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3042061381,
+  "lat": -20.4872569,
+  "lon": -47.3973862,
+  "tags": {
+    "name": "Miramontes",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3042061382,
+  "lat": -20.4873100,
+  "lon": -47.3997896,
+  "tags": {
+    "name": "Residencial Dona Maria",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3042061383,
+  "lat": -20.4904040,
+  "lon": -47.3990120,
+  "tags": {
+    "name": "Residencial Olavo Pinheiro",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3042061384,
+  "lat": -20.4936799,
+  "lon": -47.3925793,
+  "tags": {
+    "name": "Recanto Campo Belo",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3042061385,
+  "lat": -20.5038933,
+  "lon": -47.3905823,
+  "tags": {
+    "name": "Samel Park",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3042061386,
+  "lat": -20.5067238,
+  "lon": -47.3929504,
+  "tags": {
+    "name": "Residencial Nova Franca",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3042061388,
+  "lat": -20.5038574,
+  "lon": -47.3948949,
+  "tags": {
+    "name": "Parque Dom Pedro I",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3042061389,
+  "lat": -20.5083385,
+  "lon": -47.3966779,
+  "tags": {
+    "name": "Parque Moema",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3042061390,
+  "lat": -20.5087523,
+  "lon": -47.3889020,
+  "tags": {
+    "name": "Prolongamento Jardim Antônio Petráglia",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3042061391,
+  "lat": -20.5129896,
+  "lon": -47.3868167,
+  "tags": {
+    "name": "Jardim Antônio Petráglia",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3042061392,
+  "lat": -20.5118309,
+  "lon": -47.3963598,
+  "tags": {
+    "name": "Parque Doutor Carrão",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3042061393,
+  "lat": -20.5134365,
+  "lon": -47.3983744,
+  "tags": {
+    "name": "Parque Santa Adélia",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3042061409,
+  "lat": -20.5165116,
+  "lon": -47.3969837,
+  "tags": {
+    "name": "Jardim Barão",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3042061410,
+  "lat": -20.5150200,
+  "lon": -47.3939427,
+  "tags": {
+    "name": "Vila Tótoli",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3042061411,
+  "lat": -20.5165096,
+  "lon": -47.3869268,
+  "tags": {
+    "name": "Jardim Planalto",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3042061412,
+  "lat": -20.5173207,
+  "lon": -47.3895070,
+  "tags": {
+    "name": "Jardim Santa Eugênia",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3042061413,
+  "lat": -20.5184735,
+  "lon": -47.3841087,
+  "tags": {
+    "name": "Jardim das Candeias",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3042061414,
+  "lat": -20.5144124,
+  "lon": -47.3525605,
+  "tags": {
+    "name": "Jardim São Francisco",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3042061415,
+  "lat": -20.5173586,
+  "lon": -47.3544161,
+  "tags": {
+    "name": "Jardim Panorama",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3042061416,
+  "lat": -20.5242344,
+  "lon": -47.3585121,
+  "tags": {
+    "name": "Jardim Paulistano",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3042061417,
+  "lat": -20.5429583,
+  "lon": -47.4304445,
+  "tags": {
+    "name": "Residencial Itapuã",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3042061418,
+  "lat": -20.5449204,
+  "lon": -47.4332277,
+  "tags": {
+    "name": "Polo Industrial Amazonas",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3042061419,
+  "lat": -20.5443578,
+  "lon": -47.4381936,
+  "tags": {
+    "name": "Polo Industrial Abílio Nogueira",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3042061420,
+  "lat": -20.5483757,
+  "lon": -47.4310134,
+  "tags": {
+    "name": "Polo Industrial São Bernardo",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3042061422,
+  "lat": -20.5420098,
+  "lon": -47.4612429,
+  "tags": {
+    "name": "Distrito Industrial Abdalla Hajel",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3042061423,
+  "lat": -20.5405535,
+  "lon": -47.4646360,
+  "tags": {
+    "name": "Distrito Industrial Onofre Jacometti",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3042061424,
+  "lat": -20.5391634,
+  "lon": -47.4598644,
+  "tags": {
+    "name": "Parque Florestal",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3042061425,
+  "lat": -20.5323285,
+  "lon": -47.4612252,
+  "tags": {
+    "name": "Chácaras Ouro Verde",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3042061426,
+  "lat": -20.5369293,
+  "lon": -47.4679937,
+  "tags": {
+    "name": "Chácaras Morada do Sol",
+    "place": "suburb"
+  }
+},
+{
+  "type": "node",
+  "id": 3042061427,
+  "lat": -20.5304253,
+  "lon": -47.4702911,
+  "tags": {
+    "name": "Recannto Bom Jardim",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3042061428,
+  "lat": -20.5332890,
+  "lon": -47.4262857,
+  "tags": {
+    "name": "Vila Pedigoni",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3042061429,
+  "lat": -20.5270331,
+  "lon": -47.4292193,
+  "tags": {
+    "name": "Vila Pandolfo",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3042061430,
+  "lat": -20.5382503,
+  "lon": -47.4206123,
+  "tags": {
+    "name": "Jardim Califórnia",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3042061431,
+  "lat": -20.5360802,
+  "lon": -47.4157414,
+  "tags": {
+    "name": "Vila Santos Dumont",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3042061432,
+  "lat": -20.5335483,
+  "lon": -47.4213633,
+  "tags": {
+    "name": "Vila Raycos",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3042064034,
+  "lat": -20.5308757,
+  "lon": -47.4153337,
+  "tags": {
+    "name": "Vila Nova",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3042064035,
+  "lat": -20.5292279,
+  "lon": -47.4206123,
+  "tags": {
+    "name": "Vila Nossa Senhora de Fátima",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3042064036,
+  "lat": -20.5343119,
+  "lon": -47.4105057,
+  "tags": {
+    "name": "Estação",
+    "place": "suburb"
+  }
+},
+{
+  "type": "node",
+  "id": 3042064037,
+  "lat": -20.5278816,
+  "lon": -47.4165783,
+  "tags": {
+    "name": "Jardim Conceição Leite",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3042064038,
+  "lat": -20.5254902,
+  "lon": -47.4190030,
+  "tags": {
+    "name": "Vila Santa Luzia",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3042064039,
+  "lat": -20.5242041,
+  "lon": -47.4162779,
+  "tags": {
+    "name": "Parque João Leite",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3042064040,
+  "lat": -20.5257314,
+  "lon": -47.4150333,
+  "tags": {
+    "name": "Residencial Anna Terra",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3042064041,
+  "lat": -20.5228376,
+  "lon": -47.4127588,
+  "tags": {
+    "name": "Jardim Integração",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3042064042,
+  "lat": -20.5207878,
+  "lon": -47.4082312,
+  "tags": {
+    "name": "Vila Chico Júlio",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3042064043,
+  "lat": -20.5188787,
+  "lon": -47.4018368,
+  "tags": {
+    "name": "Vila Guilherme",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3042064044,
+  "lat": -20.5191399,
+  "lon": -47.4051199,
+  "tags": {
+    "name": "Parque São Jorge",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3042064045,
+  "lat": -20.5249878,
+  "lon": -47.4049053,
+  "tags": {
+    "name": "Parque São Jorge",
+    "place": "quarter"
+  }
+},
+{
+  "type": "node",
+  "id": 3042064046,
+  "lat": -20.5241979,
+  "lon": -47.4020082,
+  "tags": {
+    "name": "Vila Formosa",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3042064047,
+  "lat": -20.5286854,
+  "lon": -47.4068794,
+  "tags": {
+    "name": "Jardim Miron",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3042064048,
+  "lat": -20.5266558,
+  "lon": -47.4101839,
+  "tags": {
+    "name": "Vila Nicácio",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3042064049,
+  "lat": -20.5373511,
+  "lon": -47.4083332,
+  "tags": {
+    "name": "Jardim Higienópolis",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3042064050,
+  "lat": -20.5389385,
+  "lon": -47.4119166,
+  "tags": {
+    "name": "Jardim Regina Helena",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3042064051,
+  "lat": -20.5434394,
+  "lon": -47.4099210,
+  "tags": {
+    "name": "Jardim Francano",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3042064052,
+  "lat": -20.5463680,
+  "lon": -47.4135313,
+  "tags": {
+    "name": "Jardim Roselândia",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3042064053,
+  "lat": -20.5410634,
+  "lon": -47.4072013,
+  "tags": {
+    "name": "Vila Maria",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3042064054,
+  "lat": -20.5377078,
+  "lon": -47.4061713,
+  "tags": {
+    "name": "Vila Flores",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3042064055,
+  "lat": -20.5483170,
+  "lon": -47.4069652,
+  "tags": {
+    "name": "Jardim Consolação",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3042064056,
+  "lat": -20.5484777,
+  "lon": -47.4035535,
+  "tags": {
+    "name": "Vila Champagnat",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3042064057,
+  "lat": -20.5490604,
+  "lon": -47.4008069,
+  "tags": {
+    "name": "Jardim Veneza",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3042064058,
+  "lat": -20.5274596,
+  "lon": -47.3991976,
+  "tags": {
+    "name": "Vila Monteiro",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3042064059,
+  "lat": -20.5268414,
+  "lon": -47.4015545,
+  "tags": {
+    "name": "Vila Alan Kardec",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3042064060,
+  "lat": -20.5221269,
+  "lon": -47.3966540,
+  "tags": {
+    "name": "Vila de Santa Tereza",
+    "place": "suburb"
+  }
+},
+{
+  "type": "node",
+  "id": 3042064062,
+  "lat": -20.5215683,
+  "lon": -47.3921124,
+  "tags": {
+    "name": "Vila Santa Maria do Carmo",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3042064063,
+  "lat": -20.5197798,
+  "lon": -47.3820059,
+  "tags": {
+    "name": "Recanto Itambé",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3042064064,
+  "lat": -20.5218497,
+  "lon": -47.3864476,
+  "tags": {
+    "name": "Jardim Boa Esperança",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3042064065,
+  "lat": -20.5235126,
+  "lon": -47.3890386,
+  "tags": {
+    "name": "Vila Teixeira",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3042064066,
+  "lat": -20.5244169,
+  "lon": -47.3925791,
+  "tags": {
+    "name": "Vila Santo Antônio",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3042064067,
+  "lat": -20.5294006,
+  "lon": -47.3940168,
+  "tags": {
+    "name": "Cidade Nova",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3042064068,
+  "lat": -20.5223024,
+  "lon": -47.3815224,
+  "tags": {
+    "name": "Jardim Bethânia",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3042064071,
+  "lat": -20.5268641,
+  "lon": -47.3780892,
+  "tags": {
+    "name": "Vila Aparecida",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3042064072,
+  "lat": -20.5288134,
+  "lon": -47.3731753,
+  "tags": {
+    "name": "Jardim Bueno",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3042064073,
+  "lat": -20.5304008,
+  "lon": -47.3783466,
+  "tags": {
+    "name": "Jardim Seminário",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3042064074,
+  "lat": -20.5311042,
+  "lon": -47.3805353,
+  "tags": {
+    "name": "Santo Agostinho",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3042064075,
+  "lat": -20.5326314,
+  "lon": -47.3861143,
+  "tags": {
+    "name": "Parque das Águas",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3042064076,
+  "lat": -20.5220010,
+  "lon": -47.3749349,
+  "tags": {
+    "name": "Jardim Paulista",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3042064077,
+  "lat": -20.5221216,
+  "lon": -47.3785827,
+  "tags": {
+    "name": "Vila Isabel",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3042064078,
+  "lat": -20.5320285,
+  "lon": -47.3913500,
+  "tags": {
+    "name": "Residencial Baldassari",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3042064079,
+  "lat": -20.5299990,
+  "lon": -47.3883245,
+  "tags": {
+    "name": "Jardim América",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3042064080,
+  "lat": -20.5344599,
+  "lon": -47.3913714,
+  "tags": {
+    "name": "Parque das Acácias",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3046632898,
+  "lat": -20.5021786,
+  "lon": -47.3710442,
+  "tags": {
+    "name": "Jardim Santa Mônica",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3046634266,
+  "lat": -20.4877374,
+  "lon": -47.3673366,
+  "tags": {
+    "name": "Jardim Monte Carlo",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3046634306,
+  "lat": -20.4831948,
+  "lon": -47.3630512,
+  "tags": {
+    "name": "Recanto Fortuna",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3046634317,
+  "lat": -20.4813805,
+  "lon": -47.3578551,
+  "tags": {
+    "name": "Vale Belo",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3046634564,
+  "lat": -20.4783703,
+  "lon": -47.3281381,
+  "tags": {
+    "name": "Parque dos Ipês",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3047512019,
+  "lat": -20.4714115,
+  "lon": -47.3493829,
+  "tags": {
+    "name": "Parque do Mirante",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3047512020,
+  "lat": -20.5109980,
+  "lon": -47.3719032,
+  "tags": {
+    "name": "Jardim do Éden",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3047512022,
+  "lat": -20.5120424,
+  "lon": -47.3689691,
+  "tags": {
+    "name": "Prolongamento Jardim do Éden",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3047512023,
+  "lat": -20.5159978,
+  "lon": -47.3691273,
+  "tags": {
+    "name": "Jardim Palma",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3047512024,
+  "lat": -20.5180125,
+  "lon": -47.3738092,
+  "tags": {
+    "name": "Jardim Riviera",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3047512025,
+  "lat": -20.5248810,
+  "lon": -47.3673965,
+  "tags": {
+    "name": "Jardim Brasilândia",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3047512026,
+  "lat": -20.5369218,
+  "lon": -47.3585121,
+  "tags": {
+    "name": "Jardim Palestina",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3047512029,
+  "lat": -20.5301922,
+  "lon": -47.3688273,
+  "tags": {
+    "name": "Prolongamento Vila Aparecida",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3047512030,
+  "lat": -20.5348062,
+  "lon": -47.3632913,
+  "tags": {
+    "name": "Jardim São Luiz I",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3047512031,
+  "lat": -20.5376131,
+  "lon": -47.3612272,
+  "tags": {
+    "name": "Jardim São Luiz II",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3047512032,
+  "lat": -20.5345692,
+  "lon": -47.3691121,
+  "tags": {
+    "name": "Jardim do Líbano",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3047512233,
+  "lat": -20.5348062,
+  "lon": -47.3751700,
+  "tags": {
+    "name": "Jardim Piratininga II",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3047512234,
+  "lat": -20.5390647,
+  "lon": -47.3722122,
+  "tags": {
+    "name": "Jardim Piratininga",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3047512235,
+  "lat": -20.5382722,
+  "lon": -47.3670163,
+  "tags": {
+    "name": "Jardim Brasil",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3047512236,
+  "lat": -20.5384648,
+  "lon": -47.3647386,
+  "tags": {
+    "name": "Jardim Centenário",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3047512247,
+  "lat": -20.5398724,
+  "lon": -47.3852546,
+  "tags": {
+    "name": "Vila Santa Cruz",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3047512248,
+  "lat": -20.5401164,
+  "lon": -47.3913512,
+  "tags": {
+    "name": "São José",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3047512262,
+  "lat": -20.5476326,
+  "lon": -47.3894168,
+  "tags": {
+    "name": "Vila França",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3047512263,
+  "lat": -20.5464552,
+  "lon": -47.3958199,
+  "tags": {
+    "name": "Vila Industrial",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3047512264,
+  "lat": -20.5492193,
+  "lon": -47.3939442,
+  "tags": {
+    "name": "Vila Santa Rita",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3047512265,
+  "lat": -20.5471948,
+  "lon": -47.3886229,
+  "tags": {
+    "name": "Parque Sumaré",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3047512266,
+  "lat": -20.5440701,
+  "lon": -47.3854735,
+  "tags": {
+    "name": "Vila Scarabucci",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3047512267,
+  "lat": -20.5465014,
+  "lon": -47.3842888,
+  "tags": {
+    "name": "Jardim Ângela Rosa",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3047512268,
+  "lat": -20.5426781,
+  "lon": -47.4073090,
+  "tags": {
+    "name": "Vila Coronel Antônio Jacintho Sobrinho",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3047512269,
+  "lat": -20.5454414,
+  "lon": -47.4074421,
+  "tags": {
+    "name": "Jardim São Vicente de Paulo",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3047512270,
+  "lat": -20.5415502,
+  "lon": -47.3590035,
+  "tags": {
+    "name": "Prolongamento Ana Dorothéa",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3047512271,
+  "lat": -20.5431795,
+  "lon": -47.3531167,
+  "tags": {
+    "name": "Chácaras Residencial Ana Dorothéa",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3047512272,
+  "lat": -20.5483416,
+  "lon": -47.3540111,
+  "tags": {
+    "name": "Residencial São Jerônimo",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3047512273,
+  "lat": -20.5479305,
+  "lon": -47.3586458,
+  "tags": {
+    "name": "Residencial Ana Dorothéa",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3047512289,
+  "lat": -20.5670296,
+  "lon": -47.4028635,
+  "tags": {
+    "name": "Núcleo Alpha",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3047512290,
+  "lat": -20.5719986,
+  "lon": -47.4046105,
+  "tags": {
+    "name": "Parque Universitário",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3047512291,
+  "lat": -20.5605186,
+  "lon": -47.4050658,
+  "tags": {
+    "name": "Residencial Paraíso",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3047512347,
+  "lat": -20.5645515,
+  "lon": -47.3999335,
+  "tags": {
+    "name": "Vila Marta",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3047512348,
+  "lat": -20.5683136,
+  "lon": -47.3979195,
+  "tags": {
+    "name": "Residencial Sandiego",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3047512349,
+  "lat": -20.5659288,
+  "lon": -47.3955304,
+  "tags": {
+    "name": "Jardim Alvorada",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3047512350,
+  "lat": -20.5721814,
+  "lon": -47.3901026,
+  "tags": {
+    "name": "Jardim Alvorada",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3047512351,
+  "lat": -20.5628635,
+  "lon": -47.3969814,
+  "tags": {
+    "name": "Parque Progresso Gleba 1",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3047512352,
+  "lat": -20.5594883,
+  "lon": -47.3995134,
+  "tags": {
+    "name": "Parque Progresso",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3047512353,
+  "lat": -20.5568965,
+  "lon": -47.3943206,
+  "tags": {
+    "name": "Parque do Castelo",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3047512354,
+  "lat": -20.5560929,
+  "lon": -47.3998030,
+  "tags": {
+    "name": "Parque dos Lima",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3047512355,
+  "lat": -20.5535312,
+  "lon": -47.4014982,
+  "tags": {
+    "name": "Jardim Santana",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3047512356,
+  "lat": -20.5595586,
+  "lon": -47.3937520,
+  "tags": {
+    "name": "Vila Europa",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3047512357,
+  "lat": -20.5626024,
+  "lon": -47.3845681,
+  "tags": {
+    "name": "Prolongamento Jardim Flórida",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3047512358,
+  "lat": -20.5550155,
+  "lon": -47.3850545,
+  "tags": {
+    "name": "Jardim Samello Woods",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3047512359,
+  "lat": -20.5556609,
+  "lon": -47.3823683,
+  "tags": {
+    "name": "Residencial Colinas do Espraiado",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3047512360,
+  "lat": -20.5499354,
+  "lon": -47.3772080,
+  "tags": {
+    "name": "Residencial Jovita de Melo",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3047512361,
+  "lat": -20.5509614,
+  "lon": -47.3850545,
+  "tags": {
+    "name": "Jardim Espraiado",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3047512362,
+  "lat": -20.5506635,
+  "lon": -47.3912929,
+  "tags": {
+    "name": "Vila Regina",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3047512363,
+  "lat": -20.5713037,
+  "lon": -47.3872255,
+  "tags": {
+    "name": "Chác. Santo Antônio",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3047512365,
+  "lat": -20.5752459,
+  "lon": -47.3874280,
+  "tags": {
+    "name": "Parque Mundo Novo",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3047512366,
+  "lat": -20.5793325,
+  "lon": -47.3847772,
+  "tags": {
+    "name": "Jardim Primavera",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3047512367,
+  "lat": -20.5758746,
+  "lon": -47.3819496,
+  "tags": {
+    "name": "Parque das Árvores",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3047512368,
+  "lat": -20.5680487,
+  "lon": -47.3803944,
+  "tags": {
+    "name": "Recanto Elimar II",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3047512369,
+  "lat": -20.5703651,
+  "lon": -47.3770543,
+  "tags": {
+    "name": "Recanto Elimar",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3047512370,
+  "lat": -20.5711592,
+  "lon": -47.3713108,
+  "tags": {
+    "name": "Residencial Dourado",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3047512371,
+  "lat": -20.5697198,
+  "lon": -47.3685009,
+  "tags": {
+    "name": "Vila Real",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3047512373,
+  "lat": -20.5618935,
+  "lon": -47.3737496,
+  "tags": {
+    "name": "Residencial José de Carlos",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3047512374,
+  "lat": -20.5650042,
+  "lon": -47.3754638,
+  "tags": {
+    "name": "Prolongamento Recanto Elimar",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3047512375,
+  "lat": -20.5663279,
+  "lon": -47.3726186,
+  "tags": {
+    "name": "Residencial Antônio Gonzales",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3047512376,
+  "lat": -20.5622244,
+  "lon": -47.3659031,
+  "tags": {
+    "name": "Jardim Três Colinas",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3047512377,
+  "lat": -20.5591137,
+  "lon": -47.3614143,
+  "tags": {
+    "name": "Belvedere Bandeirante",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3047512378,
+  "lat": -20.5543316,
+  "lon": -47.3786802,
+  "tags": {
+    "name": "Villa São Vicente",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3047512379,
+  "lat": -20.5491687,
+  "lon": -47.3717880,
+  "tags": {
+    "name": "Parque Santa Hilda",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3047512380,
+  "lat": -20.5438931,
+  "lon": -47.3730382,
+  "tags": {
+    "name": "Espraiado Primo Meneghetti",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3047512381,
+  "lat": -20.5412911,
+  "lon": -47.3678240,
+  "tags": {
+    "name": "Parque Franville",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3047512383,
+  "lat": -20.5553256,
+  "lon": -47.3627814,
+  "tags": {
+    "name": "Jardim Paraty",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3047512393,
+  "lat": -20.5566301,
+  "lon": -47.3587053,
+  "tags": {
+    "name": "Residencial Chico Neca",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3047512619,
+  "lat": -20.5640244,
+  "lon": -47.3526969,
+  "tags": {
+    "name": "Residencial Zanetti",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3047512702,
+  "lat": -20.5672971,
+  "lon": -47.3588689,
+  "tags": {
+    "name": "Franca Polo Clube",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3047512723,
+  "lat": -20.5786377,
+  "lon": -47.3675218,
+  "tags": {
+    "name": "Jardim Aeroporto II",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3047512724,
+  "lat": -20.5742367,
+  "lon": -47.3747145,
+  "tags": {
+    "name": "Prolongamento Jardim Aeroporto",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3047512725,
+  "lat": -20.5786653,
+  "lon": -47.3771166,
+  "tags": {
+    "name": "Jardim Aeroporto I",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3047512726,
+  "lat": -20.5903454,
+  "lon": -47.3686692,
+  "tags": {
+    "name": "Jardim Aeroporto IV",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3047512727,
+  "lat": -20.5939188,
+  "lon": -47.3733171,
+  "tags": {
+    "name": "Jardim Santa Bárbara",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3047512728,
+  "lat": -20.5912553,
+  "lon": -47.3710373,
+  "tags": {
+    "name": "Jardim Aeroporto III",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3047512729,
+  "lat": -20.5866397,
+  "lon": -47.3755614,
+  "tags": {
+    "name": "Jardim Aviação",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3047512730,
+  "lat": -20.5835625,
+  "lon": -47.3850161,
+  "tags": {
+    "name": "Vale da Lua Azul",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3400287711,
+  "lat": -20.5107155,
+  "lon": -47.4308472,
+  "tags": {
+    "name": "Residencial João Liporoni",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 3747874923,
+  "lat": -20.5413107,
+  "lon": -47.3616580,
+  "tags": {
+    "name": "Jardim Santa Gianna",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 5321019739,
+  "lat": -20.5621968,
+  "lon": -47.3887599,
+  "tags": {
+    "name": "Jardim Santa Lúcia",
+    "place": "suburb"
+  }
+},
+{
+  "type": "node",
+  "id": 6379778309,
+  "lat": -20.5148012,
+  "lon": -47.4101360,
+  "tags": {
+    "name": "vila exposição",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 6382016457,
+  "lat": -20.5904104,
+  "lon": -47.3742644,
+  "tags": {
+    "name": "Vizinhança",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "node",
+  "id": 9864897280,
+  "lat": -20.5259387,
+  "lon": -47.4026091,
+  "tags": {
+    "name": "Cidade Nova",
+    "place": "quarter"
+  }
+},
+{
+  "type": "node",
+  "id": 11263637693,
+  "lat": -20.5307041,
+  "lon": -47.3960840,
+  "tags": {
+    "name": "Cidade Nova",
+    "place": "quarter"
+  }
+},
+{
+  "type": "node",
+  "id": 11263674879,
+  "lat": -20.5378271,
+  "lon": -47.4182431,
+  "tags": {
+    "name": "Jardim Califórnia",
+    "place": "quarter"
+  }
+},
+{
+  "type": "node",
+  "id": 11263688314,
+  "lat": -20.5587235,
+  "lon": -47.3966707,
+  "tags": {
+    "name": "Jardim Progresso",
+    "place": "quarter"
+  }
+},
+{
+  "type": "node",
+  "id": 12379446866,
+  "lat": -20.5450011,
+  "lon": -47.4518797,
+  "tags": {
+    "name": "Parque das Esmeraldas",
+    "place": "suburb"
+  }
+},
+{
+  "type": "node",
+  "id": 13070921605,
+  "lat": -20.5322419,
+  "lon": -47.4552454,
+  "tags": {
+    "name": "Jardim Adelinha",
+    "place": "suburb"
+  }
+},
+{
+  "type": "node",
+  "id": 13070921606,
+  "lat": -20.5292421,
+  "lon": -47.4526263,
+  "tags": {
+    "name": "Residencial São João Batista",
+    "place": "suburb"
+  }
+},
+{
+  "type": "way",
+  "id": 293729872,
+  "center": {
+    "lat": -20.4798970,
+    "lon": -47.4020380
+  },
+  "tags": {
+    "landuse": "residential",
+    "name": "Conjunto Habitacional João RIbeiro Conrado"
+  }
+},
+{
+  "type": "way",
+  "id": 294257467,
+  "center": {
+    "lat": -20.5069092,
+    "lon": -47.4049266
+  },
+  "tags": {
+    "landuse": "residential",
+    "name": "CDHU Pinhais"
+  }
+},
+{
+  "type": "way",
+  "id": 298591292,
+  "center": {
+    "lat": -20.5519084,
+    "lon": -47.4132445
+  },
+  "tags": {
+    "landuse": "residential",
+    "name": "Fiorentine Club e Condomínio",
+    "residential": "apartments"
+  }
+},
+{
+  "type": "way",
+  "id": 298866155,
+  "center": {
+    "lat": -20.5258810,
+    "lon": -47.4425984
+  },
+  "tags": {
+    "landuse": "residential",
+    "name": "Conjunto Habitacional Soldado A. A. Silva"
+  }
+},
+{
+  "type": "way",
+  "id": 299390714,
+  "center": {
+    "lat": -20.5276249,
+    "lon": -47.4285860
+  },
+  "tags": {
+    "landuse": "residential",
+    "name": "Residencial Villa D'Itália"
+  }
+},
+{
+  "type": "way",
+  "id": 299390727,
+  "center": {
+    "lat": -20.5397467,
+    "lon": -47.3792563
+  },
+  "tags": {
+    "landuse": "residential",
+    "name": "Residencial Franca Garden"
+  }
+},
+{
+  "type": "way",
+  "id": 300516499,
+  "center": {
+    "lat": -20.5277366,
+    "lon": -47.3727545
+  },
+  "tags": {
+    "landuse": "residential",
+    "name": "Parque Residencial Jardins"
+  }
+},
+{
+  "type": "way",
+  "id": 300516506,
+  "center": {
+    "lat": -20.5133638,
+    "lon": -47.3762548
+  },
+  "tags": {
+    "landuse": "residential",
+    "name": "Residencial Rodrigo Salloum"
+  }
+},
+{
+  "type": "way",
+  "id": 300656083,
+  "center": {
+    "lat": -20.5435121,
+    "lon": -47.3700743
+  },
+  "tags": {
+    "landuse": "residential",
+    "name": "Villágio da Colina"
+  }
+},
+{
+  "type": "way",
+  "id": 300656084,
+  "center": {
+    "lat": -20.5427726,
+    "lon": -47.3693806
+  },
+  "tags": {
+    "landuse": "residential",
+    "name": "Condomínio Fèlicitta"
+  }
+},
+{
+  "type": "way",
+  "id": 300656088,
+  "center": {
+    "lat": -20.5639903,
+    "lon": -47.4046593
+  },
+  "tags": {
+    "landuse": "residential",
+    "name": "Residencial Paraíso",
+    "residential": "apartments"
+  }
+},
+{
+  "type": "way",
+  "id": 300656089,
+  "center": {
+    "lat": -20.5639920,
+    "lon": -47.4029455
+  },
+  "tags": {
+    "landuse": "residential",
+    "name": "Spazio Fosccari",
+    "residential": "apartments"
+  }
+},
+{
+  "type": "way",
+  "id": 300656099,
+  "center": {
+    "lat": -20.5649793,
+    "lon": -47.3681646
+  },
+  "tags": {
+    "barrier": "wall",
+    "landuse": "residential",
+    "name": "Vila Hípica"
+  }
+},
+{
+  "type": "way",
+  "id": 303203352,
+  "center": {
+    "lat": -20.5254274,
+    "lon": -47.3875158
+  },
+  "tags": {
+    "landuse": "residential",
+    "name": "Residencial Brasil"
+  }
+},
+{
+  "type": "way",
+  "id": 333079056,
+  "center": {
+    "lat": -20.5781705,
+    "lon": -47.3931292
+  },
+  "tags": {
+    "landuse": "residential",
+    "name": "Morada do Verde"
+  }
+},
+{
+  "type": "way",
+  "id": 529188409,
+  "center": {
+    "lat": -20.5898631,
+    "lon": -47.3938930
+  },
+  "tags": {
+    "landuse": "residential",
+    "name": "Condomínio Vale do Sol"
+  }
+},
+{
+  "type": "way",
+  "id": 561013866,
+  "center": {
+    "lat": -20.5593079,
+    "lon": -47.3601117
+  },
+  "tags": {
+    "addr:city": "Franca",
+    "addr:housenumber": "4657",
+    "addr:postcode": "14403-785",
+    "addr:street": "Avenida Jaime Tellini",
+    "addr:suburb": "Belvedere dos Bandeirantes",
+    "landuse": "residential",
+    "name": "Residencial Topázio"
+  }
+},
+{
+  "type": "way",
+  "id": 661754621,
+  "center": {
+    "lat": -20.5567966,
+    "lon": -47.3755748
+  },
+  "tags": {
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "way",
+  "id": 991037087,
+  "center": {
+    "lat": -20.5107083,
+    "lon": -47.3972361
+  },
+  "tags": {
+    "addr:street": "Rua Homero Barbosa Sandoval",
+    "addr:suburb": "Santa Adélia",
+    "landuse": "residential",
+    "name": "Pracinha Santa Adélia",
+    "operator": "CRIANÇAS",
+    "source": "14409021"
+  }
+},
+{
+  "type": "way",
+  "id": 1000875916,
+  "center": {
+    "lat": -20.5719994,
+    "lon": -47.4166056
+  },
+  "tags": {
+    "landuse": "residential",
+    "name": "Villa Di Capri"
+  }
+},
+{
+  "type": "way",
+  "id": 1089923999,
+  "center": {
+    "lat": -20.5245935,
+    "lon": -47.4238366
+  },
+  "tags": {
+    "landuse": "residential",
+    "name": "Chácaras Engenho Queimado"
+  }
+},
+{
+  "type": "way",
+  "id": 1089925950,
+  "center": {
+    "lat": -20.5374675,
+    "lon": -47.4346128
+  },
+  "tags": {
+    "landuse": "residential",
+    "name": "Condomínio Bosque dos Angicos"
+  }
+},
+{
+  "type": "way",
+  "id": 1118334819,
+  "center": {
+    "lat": -20.5644685,
+    "lon": -47.4043279
+  },
+  "tags": {
+    "addr:city": "Franca",
+    "addr:housenumber": "1425",
+    "addr:postcode": "14403-180",
+    "addr:street": "Rua Alfredo Tosi",
+    "addr:suburb": "Núcleo Agrícola Alpha",
+    "landuse": "residential",
+    "name": "Residencial Visage",
+    "residential": "apartments"
+  }
+},
+{
+  "type": "way",
+  "id": 1118334820,
+  "center": {
+    "lat": -20.5655245,
+    "lon": -47.4022667
+  },
+  "tags": {
+    "addr:city": "Franca",
+    "addr:housenumber": "1821",
+    "addr:postcode": "14403-180",
+    "addr:street": "Rua Alfredo Tosi",
+    "addr:suburb": "Núcleo Agrícola Alpha",
+    "landuse": "residential",
+    "name": "Condomínio Vila Brasil",
+    "residential": "apartments"
+  }
+},
+{
+  "type": "way",
+  "id": 1144859911,
+  "center": {
+    "lat": -20.5688366,
+    "lon": -47.3449974
+  },
+  "tags": {
+    "landuse": "residential",
+    "name": "Loteamento Reserva Abaeté",
+    "website": "https://sanmarinourbanismo.com.br/loteamento-abaete-franca-sp/"
+  }
+},
+{
+  "type": "way",
+  "id": 1219846747,
+  "center": {
+    "lat": -20.5419648,
+    "lon": -47.4689268
+  },
+  "tags": {
+    "landuse": "residential",
+    "name": "Residencial Faggioni"
+  }
+},
+{
+  "type": "way",
+  "id": 1272875606,
+  "center": {
+    "lat": -20.5395247,
+    "lon": -47.4496735
+  },
+  "tags": {
+    "landuse": "residential",
+    "name": "Jardim Arizona",
+    "residential": "urban"
+  }
+},
+{
+  "type": "way",
+  "id": 1360104070,
+  "center": {
+    "lat": -20.5653280,
+    "lon": -47.4047491
+  },
+  "tags": {
+    "addr:city": "Franca",
+    "addr:housenumber": "1580",
+    "addr:postcode": "14403-180",
+    "addr:street": "Rua Alfredo Tosi",
+    "addr:suburb": "Núcleo Agrícola Alpha",
+    "landuse": "residential",
+    "name": "Sou",
+    "residential": "apartments"
+  }
+},
+{
+  "type": "way",
+  "id": 1360104071,
+  "center": {
+    "lat": -20.5651071,
+    "lon": -47.4051579
+  },
+  "tags": {
+    "addr:city": "Franca",
+    "addr:housenumber": "1510",
+    "addr:postcode": "14403-180",
+    "addr:street": "Rua Alfredo Tosi",
+    "addr:suburb": "Núcleo Agrícola Alpha",
+    "landuse": "residential",
+    "name": "Alpha 11",
+    "residential": "apartments"
+  }
+},
+{
+  "type": "relation",
+  "id": 5349605,
+  "center": {
+    "lat": -20.3664353,
+    "lon": -47.4032239
+  },
+  "tags": {
+    "IBGE:GEOCODIGO": "351320705",
+    "admin_level": "9",
+    "boundary": "administrative",
+    "name": "Cristais Paulista",
+    "type": "boundary"
+  }
+},
+{
+  "type": "relation",
+  "id": 5349617,
+  "center": {
+    "lat": -20.5946835,
+    "lon": -47.3479982
+  },
+  "tags": {
+    "IBGE:GEOCODIGO": "351620005",
+    "admin_level": "9",
+    "boundary": "administrative",
+    "name": "Franca",
+    "type": "boundary"
+  }
+},
+{
+  "type": "relation",
+  "id": 5349692,
+  "center": {
+    "lat": -20.6933187,
+    "lon": -47.2949756
+  },
+  "tags": {
+    "IBGE:GEOCODIGO": "353630705",
+    "admin_level": "9",
+    "boundary": "administrative",
+    "name": "Patrocínio Paulista",
+    "type": "boundary"
+  }
+},
+{
+  "type": "relation",
+  "id": 5349717,
+  "center": {
+    "lat": -20.6485592,
+    "lon": -47.4997010
+  },
+  "tags": {
+    "IBGE:GEOCODIGO": "354270105",
+    "admin_level": "9",
+    "boundary": "administrative",
+    "name": "Restinga",
+    "type": "boundary"
+  }
+}
+
+  ]
+}
