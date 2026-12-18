@@ -5827,7 +5827,11 @@
     "isHighTurnover": true,
     "isChain": false,
     "crmStatus": "lead",
-    "isHighTicket": false
+    "isHighTicket": false,
+    "cnpj": "57.585.638/0001-59",
+    "cnae": "5611-2/03",
+    "data_abertura": "2024-10-07",
+    "crm_notes": "Email: contato@spiderburguer.app\nWebsite: https://spiderburguer.app/\n🏢 [Receita Federal]: Porte: MEI | Sócios: Não listados | CNPJ: 57.585.638/0001-59 | CNAE: 5611-2/03"
   },
   {
     "id": "gmap-ChIJedjdOxamsJQRdejeuGzNXLE",
@@ -8233,7 +8237,11 @@
     "isHighTurnover": true,
     "isChain": false,
     "crmStatus": "lead",
-    "isHighTicket": false
+    "isHighTicket": false,
+    "cnpj": "70.307.667/0001-17",
+    "cnae": "5611-2/03",
+    "data_abertura": "2026-11-25",
+    "crm_notes": "Website: https://wa.me/c/5516994641174\nInstagram: https://www.instagram.com/whatsapp\n🏢 [Receita Federal]: Porte: ME | Sócios: MARCO ANTONIO DOS SANTOS | CNPJ: 70.307.667/0001-17 | CNAE: 5611-2/03"
   },
   {
     "id": "gmap-ChIJdayl1_CnsJQRgBLDW7KLqDA",
@@ -16454,7 +16462,11 @@
     "isHighTurnover": true,
     "isChain": false,
     "crmStatus": "lead",
-    "isHighTicket": false
+    "isHighTicket": false,
+    "cnpj": "70.364.125/0001-86",
+    "cnae": "4722-9/01",
+    "data_abertura": "2026-11-25",
+    "crm_notes": "🏢 [Receita Federal]: Porte: ME | Sócios: ELIZIANE APARECIDA MATIAS CHIARI | CNPJ: 70.364.125/0001-86 | CNAE: 4722-9/01"
   },
   {
     "id": "gmap-ChIJdZezHcmnsJQRC9qjli9Ntkk",
@@ -29532,7 +29544,7 @@
     "isHighTicket": true,
     "isChain": false,
     "crmStatus": "lead",
-    "cnpj": "69.684.093/0001-17",
+    "cnpj": null,
     "cnae": "4781-4/00",
     "data_abertura": "2026-10-19",
     "crm_notes": "[PERFIL COMERCIAL: PARCELADO DE ALTO VALOR / TAXAS & ANTECIPAÇÃO]\n🏢 [Receita Federal]: Porte: MEI | Sócios: Não listados | CNPJ: 69.684.093/0001-17 | CNAE: 4781-4/00"
@@ -75724,7 +75736,11 @@
     "isHighTurnover": true,
     "isHighTicket": true,
     "isChain": false,
-    "crmStatus": "lead"
+    "crmStatus": "lead",
+    "cnpj": "54.231.694/0001-05",
+    "cnae": "4754-7/01",
+    "data_abertura": "2024-03-07",
+    "crm_notes": "[PERFIL COMERCIAL: PARCELADO DE ALTO VALOR / TAXAS & ANTECIPAÇÃO]\nWebsite: https://tassidecor.com.br/\n🏢 [Receita Federal]: Porte: ME | Sócios: CLAUDIA TASSINARI RODRIGUES, ANDRE LUIZ PEREIRA SOARES | CNPJ: 54.231.694/0001-05 | CNAE: 4754-7/01"
   },
   {
     "id": "gmap-ChIJiXqxdMOnsJQR2oXchJ1XOz4",
@@ -88428,7 +88444,7 @@
     "isHighTicket": false,
     "isChain": false,
     "crmStatus": "lead",
-    "cnpj": "54.901.412/0001-21",
+    "cnpj": null,
     "cnae": "9313-1/00",
     "data_abertura": "2024-04-26",
     "crm_notes": "🏢 [Receita Federal]: Porte: ME | Sócios: MAYCON VINICIUS CUSTODIO DA SILVA PIRES, FELIPE ZANIN KHODOR | CNPJ: 54.901.412/0001-21 | CNAE: 9313-1/00"
