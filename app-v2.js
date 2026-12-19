@@ -122,10 +122,22 @@ function subOf(p) {
 }
 const subName = (seg, k) => (SUBTYPES[seg] || []).find(x => x[0] === k)?.[1] || 'Outros';
 /* Data de abertura: atalhos em dias ou uma data escolhida */
-const OPENED = [['7', 'Últimos 7 dias'], ['30', 'Últimos 30 dias'], ['90', 'Últimos 3 meses'], ['180', 'Últimos 6 meses'], ['365', 'Último ano']];
-function openedSince() {
-  if (S.openedDays) { const d = new Date(Date.now() - S.openedDays * DAY); return d.toISOString().slice(0, 10); }
-  return S.openedFrom || '';
+/* Mês de abertura: grade de meses por ano, cada mês liga/desliga */
+const MES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
+const ymOf = p => p.dataAbertura ? String(p.dataAbertura).slice(0, 7) : '';
+const ymName = ym => MES[+ym.slice(5, 7) - 1] + '/' + ym.slice(2, 4);
+function lastMonths(n) {
+  const d = new Date(), out = [];
+  for (let i = 0; i < n; i++) { const x = new Date(d.getFullYear(), d.getMonth() - i, 1); out.push(x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0')); }
+  return out;
+}
+function monthsLabel() {
+  const m = [...S.months].sort();
+  if (!m.length) return '';
+  const idx = ym => +ym.slice(0, 4) * 12 + +ym.slice(5, 7);
+  const seguidos = m.every((x, i) => !i || idx(x) - idx(m[i - 1]) === 1);
+  if (m.length === 1) return ymName(m[0]);
+  return seguidos ? `${ymName(m[0])} a ${ymName(m[m.length - 1])}` : `${m.length} meses`;
 }
 const fmtDate = iso => iso ? iso.slice(0, 10).split('-').reverse().join('/') : '';
 function companyAge(p) { const d = p.dataAbertura ? Date.parse(p.dataAbertura) : NaN; return isFinite(d) ? (Date.now() - d) / (365.25 * DAY) : null; }
@@ -175,7 +187,7 @@ const S = {
   q: '',
   sort: prefs.sort || 'score',
   radius: prefs.radius ?? null,
-  seg: new Set(), sub: new Set(), openedDays: 0, openedFrom: '', mac: new Set(), src: new Set(), cap: new Set(), pot: new Set(), porte: new Set(), age: new Set(),
+  seg: new Set(), sub: new Set(), months: new Set(), monthYear: new Date().getFullYear(), mac: new Set(), src: new Set(), cap: new Set(), pot: new Set(), porte: new Set(), age: new Set(),
   hideChains: true, hideGhost: false, onlyWa: false, onlyHigh: false, onlyRoute: false, onlyExact: false,
   sel: null,
   route: [],
@@ -679,7 +691,6 @@ function base(opts = {}) {
   const terms = q ? q.split(/\s+/) : [];
   const ageMatch = p => { const a = companyAge(p); return a != null && [...S.age].some(id => { const r = AGES.find(x => x[0] === id); return r && a >= r[2] && a < r[3]; }); };
   const subSegs = new Set([...S.sub].map(k => k.split(':')[0]));
-  const since = openedSince();
   return S.places.filter(p => {
     if (!isFinite(p.lat) || !isFinite(p.lng)) return false;
     if (S.onlyRoute && S.route.length && !S.route.includes(p.id)) return false;
@@ -689,7 +700,7 @@ function base(opts = {}) {
     if (S.onlyHigh && !p.isHighTicket) return false;
     if (S.seg.size && !S.seg.has(p.commercialSegment)) return false;
     if (S.sub.size && subSegs.has(p.commercialSegment) && !S.sub.has(p.commercialSegment + ':' + subOf(p))) return false;
-    if (since && !(p.dataAbertura && String(p.dataAbertura).slice(0, 10) >= since)) return false;
+    if (S.months.size && !S.months.has(ymOf(p))) return false;
     if (S.mac.size && !S.mac.has(p.cardMachine || 'Não informado')) return false;
     if (S.src.size) {
       const k = p.isFromGoogle && p.isFromCnpj ? 'both' : p.isFromCnpj ? 'cnpj' : 'google';
@@ -739,8 +750,7 @@ function activeFilterChips() {
   const out = [];
   S.seg.forEach(v => out.push(['seg', v, SEGMENTS[v]?.[0] || v]));
   S.sub.forEach(v => { const [sg, k] = v.split(':'); out.push(['sub', v, subName(sg, k)]); });
-  if (S.openedDays) out.push(['opened', 'days', 'Aberta: ' + OPENED.find(x => +x[0] === S.openedDays)[1].toLowerCase()]);
-  else if (S.openedFrom) out.push(['opened', 'from', 'Aberta desde ' + fmtDate(S.openedFrom)]);
+  if (S.months.size) out.push(['opened', 'all', 'Aberta em ' + monthsLabel()]);
   S.mac.forEach(v => out.push(['mac', v, v]));
   S.src.forEach(v => out.push(['src', v, { google: 'Só Google', cnpj: 'Só Receita', both: 'Google + Receita' }[v]]));
   S.cap.forEach(v => out.push(['cap', v, 'Capital ' + (CAP_NAME[v] || v)]));
@@ -1291,12 +1301,22 @@ function renderFilterPop() {
     return `<div class="subbox"><div class="subh"><i class="${SEGMENTS[sg][1]}"></i>Tipo de ${esc(SEGMENTS[sg][0])}</div><div class="chips">${opts.map(([k, n]) =>
       `<button class="chip ${S.sub.has(sg + ':' + k) ? 'on' : ''}" data-t="sub" data-v="${sg}:${k}">${esc(n)} <b>${c[k].toLocaleString('pt-BR')}</b></button>`).join('')}</div></div>`;
   }).join('');
-  const since = openedSince();
-  const nOpen = d => b.filter(p => p.dataAbertura && String(p.dataAbertura).slice(0, 10) >= d).length;
-  $('#fOpened').innerHTML = OPENED.map(([d, n]) => { const c = nOpen(new Date(Date.now() - d * DAY).toISOString().slice(0, 10));
-    return c ? `<button class="chip ${S.openedDays === +d ? 'on' : ''}" data-opened="${d}">${n} <b>${c.toLocaleString('pt-BR')}</b></button>` : ''; }).join('');
-  $('#fOpenedFrom').value = S.openedDays ? '' : (S.openedFrom || '');
-  $('#fOpenedHint').textContent = since ? `${nOpen(since).toLocaleString('pt-BR')} empresas abertas desde ${fmtDate(since)}` : 'Mostra só empresas abertas a partir da data. Combine com a ordem "Empresas mais novas".';
+  // grade de meses de abertura
+  const porMes = {}; b.forEach(p => { const k = ymOf(p); if (k) porMes[k] = (porMes[k] || 0) + 1; });
+  const anos = Object.keys(porMes).map(k => +k.slice(0, 4)), anoMax = new Date().getFullYear(), anoMin = Math.max(Math.min(...anos), anoMax - 30);
+  S.monthYear = Math.min(anoMax, Math.max(anoMin, S.monthYear));
+  const y = S.monthYear, nSel = [...S.months].reduce((t, k) => t + (porMes[k] || 0), 0);
+  const quick = [[3, 'Últimos 3 meses'], [6, 'Últimos 6'], [12, 'Últimos 12']].map(([n, t]) => {
+    const ks = lastMonths(n), on = S.months.size === n && ks.every(k => S.months.has(k));
+    return `<button class="chip ${on ? 'on' : ''}" data-mq="${n}">${t}</button>`; }).join('');
+  $('#fOpened').innerHTML = `<div class="mq">${quick}</div>
+    <div class="mpick">
+      <div class="mhead"><button class="mnav" data-my="-1" ${y <= anoMin ? 'disabled' : ''} aria-label="Ano anterior"><i class="ri-arrow-left-s-line"></i></button>
+        <b>${y}</b><button class="mnav" data-my="1" ${y >= anoMax ? 'disabled' : ''} aria-label="Próximo ano"><i class="ri-arrow-right-s-line"></i></button></div>
+      <div class="mgrid">${MES.map((m, i) => { const k = y + '-' + String(i + 1).padStart(2, '0'), c = porMes[k] || 0;
+        return `<button class="mcell ${S.months.has(k) ? 'on' : ''}" data-ym="${k}" ${c ? '' : 'disabled'}><span>${m}</span><small>${c ? c.toLocaleString('pt-BR') : '–'}</small></button>`; }).join('')}</div>
+    </div>`;
+  $('#fOpenedHint').innerHTML = S.months.size ? `<b>${nSel.toLocaleString('pt-BR')}</b> empresas abertas em ${monthsLabel()} · <a href="#" data-mclear>limpar</a>` : 'Toque nos meses para ver só as empresas abertas neles.';
   $('#fMac').innerHTML = [...MACHINES, 'Não informado'].map(m => `<button class="chip ${S.mac.has(m) ? 'on' : ''}" data-t="mac" data-v="${esc(m)}">${esc(m)}</button>`).join('');
   $('#fSrc').innerHTML = [['google', 'Só Google'], ['cnpj', 'Só Receita'], ['both', 'Google + Receita']].map(([k, n]) => `<button class="chip ${S.src.has(k) ? 'on' : ''}" data-t="src" data-v="${k}">${n}</button>`).join('');
   const cnt = (fn) => { const o = {}; b.forEach(p => { const k = fn(p); if (k) o[k] = (o[k] || 0) + 1; }); return o; };
@@ -1310,7 +1330,7 @@ function renderFilterPop() {
   $('#fCount').textContent = byStage(base(), S.stage).length.toLocaleString('pt-BR');
 }
 function resetFilters() {
-  S.seg.clear(); S.sub.clear(); S.openedDays = 0; S.openedFrom = ''; S.mac.clear(); S.src.clear(); S.cap.clear(); S.pot.clear(); S.porte.clear(); S.age.clear();
+  S.seg.clear(); S.sub.clear(); S.months.clear(); S.mac.clear(); S.src.clear(); S.cap.clear(); S.pot.clear(); S.porte.clear(); S.age.clear();
   S.hideChains = true; S.hideGhost = false; S.onlyWa = false; S.onlyHigh = false; S.onlyRoute = false; S.onlyExact = false;
   S.q = ''; $('#search').value = '';
   renderAll();
@@ -1477,7 +1497,7 @@ function bind() {
     if (b.dataset.rm) {
       const [t, v] = b.dataset.rm.split('|');
       if (t === 'flag') S[v] = v === 'hideChains';
-      else if (t === 'opened') { S.openedDays = 0; S.openedFrom = ''; }
+      else if (t === 'opened') S.months.clear();
       else { S[t].delete(v); if (t === 'seg') [...S.sub].forEach(k => k.startsWith(v + ':') && S.sub.delete(k)); }
     }
     S.listLimit = 80; renderAll();
@@ -1489,12 +1509,15 @@ function bind() {
       if (s.has(v)) { s.delete(v); if (b.dataset.t === 'seg') [...S.sub].forEach(k => k.startsWith(v + ':') && S.sub.delete(k)); } else s.add(v);
       S.listLimit = 80; renderAll(); return;
     }
-    const o = e.target.closest('[data-opened]');
-    if (o) { const d = +o.dataset.opened; S.openedDays = S.openedDays === d ? 0 : d; S.openedFrom = ''; newestFirst(); S.listLimit = 80; renderAll(); }
+    const ym = e.target.closest('[data-ym]'), my = e.target.closest('[data-my]'), mq = e.target.closest('[data-mq]'), mc = e.target.closest('[data-mclear]');
+    if (my) { S.monthYear += +my.dataset.my; renderFilterPop(); return; }
+    if (mc) { e.preventDefault(); S.months.clear(); S.listLimit = 80; renderAll(); return; }
+    if (ym) { const k = ym.dataset.ym; S.months.has(k) ? S.months.delete(k) : S.months.add(k); }
+    if (mq) { const ks = lastMonths(+mq.dataset.mq), on = S.months.size === ks.length && ks.every(k => S.months.has(k)); S.months = new Set(on ? [] : ks); S.monthYear = new Date().getFullYear(); }
+    if (ym || mq) { newestFirst(); S.listLimit = 80; renderAll(); }
   });
-  $('#fOpenedFrom').onchange = e => { S.openedFrom = e.target.value; S.openedDays = 0; newestFirst(); S.listLimit = 80; renderAll(); };
   // ao filtrar por data de abertura, a lista passa a mostrar as mais novas primeiro
-  function newestFirst() { if ((S.openedDays || S.openedFrom) && S.sort === 'score') { S.sort = 'newest'; $('#sort').value = 'newest'; savePrefs(); } }
+  function newestFirst() { if (S.months.size && S.sort === 'score') { S.sort = 'newest'; $('#sort').value = 'newest'; savePrefs(); } }
   [['#fChains', 'hideChains'], ['#fGhost', 'hideGhost'], ['#fWa', 'onlyWa'], ['#fHigh', 'onlyHigh'], ['#fExact', 'onlyExact']].forEach(([sel, k]) => $(sel).onchange = e => { S[k] = e.target.checked; renderAll(); });
   $('#fReset').onclick = () => resetFilters();
   $('#fClose').onclick = () => closePops();

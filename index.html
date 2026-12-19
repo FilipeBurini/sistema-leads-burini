@@ -192,8 +192,20 @@ input,select,textarea{font:inherit;color:inherit}
 .tag.pot-alto{background:#dcfce7;color:#15803d}.tag.pot-medio{background:#fef3c7;color:#b45309}.tag.pot-baixo{background:var(--soft,#f1f5f9);color:#64748b}
 .subbox{margin:10px 0 2px;padding:10px;border:1px solid var(--line);border-radius:12px;background:var(--surface-2)}
 .subh{font-size:12px;font-weight:600;margin-bottom:8px;display:flex;gap:6px;align-items:center;color:var(--brand)}
-.datefrom{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13px;margin-top:10px}
-.datefrom input{font:inherit;padding:6px 8px;border:1px solid var(--line);border-radius:8px;background:transparent;color:inherit}
+.mq{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.mpick{border:1px solid var(--line);border-radius:14px;padding:8px;background:var(--surface-2)}
+.mhead{display:flex;align-items:center;justify-content:space-between;padding:0 2px 6px}
+.mhead b{font-size:14px}
+.mnav{width:30px;height:30px;border-radius:9px;border:0;background:transparent;color:inherit;font-size:18px;cursor:pointer;display:grid;place-items:center}
+.mnav:hover:not(:disabled){background:var(--line-2)}.mnav:disabled{opacity:.25;cursor:default}
+.mgrid{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.mcell{border:1px solid var(--line);background:var(--surface);color:inherit;border-radius:10px;padding:7px 2px 6px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:1px;font:inherit;transition:background .15s,border-color .15s}
+.mcell span{font-size:13px;font-weight:600;text-transform:capitalize}
+.mcell small{font-size:10.5px;opacity:.6}
+.mcell:hover:not(:disabled){border-color:var(--brand)}
+.mcell.on{background:var(--brand);border-color:var(--brand);color:var(--brand-ink)}.mcell.on small{opacity:.85}
+.mcell:disabled{opacity:.3;cursor:default}
+#filtersPop .hint a{color:var(--brand)}
 #filtersPop .hint{font-size:12px;opacity:.7;margin:6px 0 0}
 .tag.new{background:#dbeafe;color:#1d4ed8}[data-theme=dark] .tag.new{background:#1e3a8a;color:#bfdbfe}
 .potbox{display:flex;flex-direction:column;gap:4px;padding:10px 12px;border-radius:12px;font-size:13px;line-height:1.4}
@@ -579,8 +591,7 @@ input,select,textarea{font:inherit;color:inherit}
   <h4>Potencial de maquininha</h4><div class="chips" id="fPot"></div>
   <h4>Segmento</h4><div class="chips" id="fSeg"></div>
   <div id="fSub"></div>
-  <h4>Data de abertura do CNPJ</h4><div class="chips" id="fOpened"></div>
-  <label class="datefrom">Aberta a partir de <input type="date" id="fOpenedFrom"></label><p class="hint" id="fOpenedHint"></p>
+  <h4>Mês de abertura do CNPJ</h4><div id="fOpened"></div><p class="hint" id="fOpenedHint"></p>
   <h4>Maquininha atual</h4><div class="chips" id="fMac"></div>
   <h4>Origem</h4><div class="chips" id="fSrc"></div>
   <h4>Capital social inicial (CNPJ)</h4><div class="chips" id="fCap"></div>
@@ -671,6 +682,6 @@ input,select,textarea{font:inherit;color:inherit}
 <script src="supabase-config.js?v=3.1"></script>
 <script src="supabase-client.js?v=3.1"></script>
 
-<script src="app-v2.js?v=3.8"></script>
+<script src="app-v2.js?v=3.9"></script>
 </body>
 </html>
