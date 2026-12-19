@@ -378,6 +378,11 @@ input,select,textarea{font:inherit;color:inherit}
 .pop h4{font-size:11px;font-weight:700;color:var(--ink-3);text-transform:uppercase;letter-spacing:.06em;margin:16px 0 8px}
 .pop h4:first-child{margin-top:0}
 .pop .chips{flex-wrap:wrap}
+.pop-head{display:flex;align-items:center;justify-content:space-between;position:sticky;top:-16px;z-index:2;background:var(--surface);margin:-16px -16px 4px;padding:12px 12px 8px 16px;border-bottom:1px solid var(--line-2)}
+.pop-head b{font-size:15px}
+.pop-head+h4{margin-top:12px}
+.pop-x{width:34px;height:34px;border-radius:50%;border:0;background:var(--surface-2);color:inherit;font-size:19px;display:grid;place-items:center;cursor:pointer}
+.pop-x:hover{background:var(--line)}
 .pop-foot{display:flex;justify-content:space-between;gap:8px;margin-top:16px;position:sticky;bottom:-16px;background:var(--surface);padding:10px 0 0}
 #filtersPop{top:120px;left:calc(var(--rail) + 16px);width:380px}
 #smartPop{top:70px;right:70px;width:340px}
@@ -597,6 +602,7 @@ input,select,textarea{font:inherit;color:inherit}
 
 <!-- ============ POPOVER: FILTROS ============ -->
 <div class="pop" id="filtersPop" role="dialog" aria-label="Filtros">
+  <div class="pop-head"><b>Filtros</b><button class="pop-x" id="fX" aria-label="Fechar filtros" title="Fechar"><i class="ri-close-line"></i></button></div>
   <h4>Potencial de maquininha</h4><div class="chips" id="fPot"></div>
   <h4>Segmento</h4><div class="chips" id="fSeg"></div>
   <div id="fSub"></div>
@@ -691,6 +697,6 @@ input,select,textarea{font:inherit;color:inherit}
 <script src="supabase-config.js?v=3.1"></script>
 <script src="supabase-client.js?v=3.1"></script>
 
-<script src="app-v2.js?v=4.0"></script>
+<script src="app-v2.js?v=4.1"></script>
 </body>
 </html>

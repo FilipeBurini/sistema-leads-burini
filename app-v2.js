@@ -1522,6 +1522,7 @@ function bind() {
   [['#fChains', 'hideChains'], ['#fGhost', 'hideGhost'], ['#fWa', 'onlyWa'], ['#fHigh', 'onlyHigh'], ['#fExact', 'onlyExact']].forEach(([sel, k]) => $(sel).onchange = e => { S[k] = e.target.checked; renderAll(); });
   $('#fReset').onclick = () => resetFilters();
   $('#fClose').onclick = () => closePops();
+  $('#fX').onclick = () => closePops();
   document.addEventListener('pointerdown', e => {
     if (!e.target.closest('.pop') && !e.target.closest('#openFilters,#smartBtn,#userBtn')) closePops();
   });
