@@ -76,6 +76,58 @@ const SEG_POT = { restaurante: 'alto', bar: 'alto', padaria: 'alto', adega: 'alt
   mercado_bairro: 'alto', beleza_estetica: 'alto', farmacia_saude: 'alto', otica_joia: 'alto', moda_calcados: 'alto', pet_vet: 'alto',
   celulares_tech: 'alto', lava_jato: 'alto', moveis_construcao: 'alto', odonto_estetica: 'medio', auto_center: 'medio' };
 const PORTE_KEY = v => { const t = norm(v); return /mei/.test(t) ? 'MEI' : /epp|pequeno/.test(t) ? 'EPP' : /^me$|micro/.test(t) ? 'ME' : t ? 'Demais' : ''; };
+/* Subtipos dentro de cada segmento: o nome da empresa decide primeiro, depois a categoria do Google / CNAE */
+const SUBTYPES = {
+  odonto_estetica: [['odonto', 'Dentistas e odonto', /odont|dent[ai]|ortodon|implante|sorriso/], ['fisio', 'Fisioterapia e pilates', /fisio|physical therap|pilates|acupunt|quiropr|rpg\b/],
+    ['estetica', 'Estética e depilação', /estetic|depila|laser|tatuag|corporal|beleza|beauty|harmoniza|botox|spa\b|micropig/], ['medico', 'Consultórios médicos', /medic|consulta|dermatolog|clinica|saude|nutri|psicolog/]],
+  beleza_estetica: [['barbearia', 'Barbearias', /barb/], ['unhas', 'Manicure e unhas', /manicure|nail|unha|esmalt/], ['sobrancelha', 'Sobrancelhas, cílios e maquiagem', /sobrancelh|eyebrow|cilio|lash|maquiag|make/],
+    ['cosmeticos', 'Lojas de cosméticos e perfumes', /cosmetic|perfum|higiene|beauty supply|boticario/], ['estetica', 'Estética', /estetic|depila/], ['salao', 'Salões e cabeleireiros', /cabele|salao|hair|beauty salon|studio|hairdress/]],
+  moda_calcados: [['malas', 'Bolsas, malas e viagem', /viagem|mala\b|malas|bolsa/], ['calcados', 'Calçados', /calcad|sapat|tenis|shoe|bota\b|chinel/], ['infantil', 'Moda infantil', /infantil|kids|baby|bebe|crianc|kid\b/],
+    ['intima', 'Lingerie e moda íntima', /lingerie|intima|underwear|pijama/], ['esporte', 'Fitness, esporte e praia', /fitness|esportiv|sport|praia|surf|academia/], ['feminina', 'Moda feminina', /feminin|mulher|lady|ladies|woman|women/],
+    ['masculina', 'Moda masculina', /masculin|homem|men\b|mens\b/], ['roupas', 'Roupas e boutiques', /vestuario|roupa|boutique|butique|moda|confec|modas|store|loja/]],
+  auto_center: [['moto', 'Motos e peças de moto', /\bmoto/], ['pneus', 'Pneus, rodas e alinhamento', /pneu|roda|alinhament|balanceament|tire/], ['funilaria', 'Funilaria e pintura', /funilar|lanternag|pintura|martelinho|bodywork|dent removal|body shop|painting/],
+    ['eletrica', 'Auto elétrica', /eletric|autoeletr|bateria|som automotivo/], ['pecas', 'Autopeças e acessórios', /peca|autopec|acessori|parts/], ['veiculos', 'Venda de veículos', /usados|automoveis|carros|concession|revend|veiculos seminovos|multimarcas/],
+    ['mecanica', 'Oficinas mecânicas', /mecanic|oficina|motor|retifica|repair|manutenc|auto center|autocenter/]],
+  celulares_tech: [['assistencia', 'Assistência técnica', /reparo|assist|conserto|repair|manutenc|tecnic/], ['celulares', 'Celulares e acessórios', /celular|telefon|smartphone|cell|phone|iphone|capinha/],
+    ['informatica', 'Informática e games', /informat|computer|computador|notebook|game|videogame|eletron/]],
+  moveis_construcao: [['marmore', 'Marmorarias', /marmor|granit|pedra/], ['vidros', 'Vidraçarias e serralherias', /vidr|esquadri|serral|alumin/], ['tintas', 'Tintas', /tinta|pintura/],
+    ['eletrico', 'Material elétrico e iluminação', /eletric|ilumina/], ['planejados', 'Móveis planejados e marcenaria', /planejad|marcen|movele|carpint|fabricacao de movei|fabricante de movei/],
+    ['colchoes', 'Colchões', /colch/], ['moveis', 'Lojas de móveis e decoração', /movei|decora|cortina|persian|tapete/], ['construcao', 'Material de construção e ferragens', /constru|ferrag|ferrament|piso|gesso|madeir|hidraul|deposito/]],
+  otica_joia: [['otica', 'Óticas', /otic|optic|oculos/], ['relogios', 'Relojoarias', /relog|relojo|watch/], ['joias', 'Joalherias e semijoias', /joia|joalh|ourive|bijou|prata|ouro|jewel/]],
+  restaurante: [['pizzaria', 'Pizzarias', /pizz/], ['japonesa', 'Comida japonesa', /japon|sushi|temaki|oriental/], ['sorvete', 'Sorvetes e açaí', /sorvet|gelato|acai|sundae|picole/],
+    ['churrasco', 'Churrascarias e carnes', /churrasc|espet|carne|grill|steak/], ['lanchonete', 'Lanchonetes e hamburguerias', /lanch|sanduich|hamburg|burger|pastel|salgad|sucos|cha\b|dog/],
+    ['restaurante', 'Restaurantes e self-service', /restaurante|self|marmit|comida|cozinha|refeic/]],
+  farmacia_saude: [['manipulacao', 'Manipulação e homeopatia', /manipul|homeopat/], ['drogaria', 'Farmácias e drogarias', /farmac|drog|pharm|drug/]],
+  pet_vet: [['vet', 'Clínicas veterinárias', /veterin|animal hospital|\bvet\b|vet\b/], ['banho', 'Banho e tosa / hotel', /banho|tosa|groom|hotel|boarding|creche/], ['petshop', 'Pet shops e rações', /pet|racao|animais|aquar|reptil/]],
+  padaria: [['cafeteria', 'Cafeterias', /cafe|coffee|espresso/], ['padaria', 'Padarias', /padar|panific|pao\b|paes|bakery/], ['doces', 'Doces e confeitarias', /doce|bala|bombom|confeit|bolo|chocolat|pastry/]],
+  mercado_bairro: [['supermercado', 'Supermercados', /supermerc|supermarket|atacad/], ['mercearia', 'Mercearias e minimercados', /mercearia|armaz|emporio|minimerc|conveni|mercadinho/], ['mercado', 'Mercados', /mercado|grocery|market/]],
+  bar: [['cerveja', 'Choperias e cervejarias', /chope|chopp|cervej|beer|pub\b|gastropub/], ['petisco', 'Botecos, petiscos e espetinhos', /petisc|espet|grill|boteco|porcao/], ['bar', 'Bares', /bar/]],
+  adega: [['distribuidora', 'Distribuidoras e depósitos', /distribui|atacad|deposito|fornecedor|gelo|agua/], ['adega', 'Adegas e vinhos', /adega|vinho|wine|tabacaria/], ['bebidas', 'Lojas de bebidas', /bebida/]],
+  acougue_carnes: [['gourmet', 'Açougues gourmet', /gourmet|premium|boutique|steak|beef/], ['acougue', 'Açougues', /acougue|carne|butcher|frigor/]],
+  lava_jato: [['estetica', 'Estética automotiva e película', /polim|estetica|pelicul|vitrific|higieniz|detail/], ['lavagem', 'Lava-rápido', /lav|wash|limpeza/]],
+  outro: [['academia', 'Academias e pilates', /academ|fitness|condicionamento|crossfit|pilates|gym/], ['papelaria', 'Papelarias e gráficas', /papel|stationery|grafic|livrar/],
+    ['festas', 'Brinquedos e festas', /brinqued|toy|festa|party|balao|balloon/], ['esportes', 'Artigos esportivos', /esportiv|sport/], ['flores', 'Flores e paisagismo', /flor|plant|florist|paisag|landscap|jardin/],
+    ['lavanderia', 'Lavanderias', /lavander|laundry/], ['autoescola', 'Autoescolas', /condutor|autoescola|auto escola/], ['hotel', 'Hotéis e pousadas', /hotel|pousada/],
+    ['suplementos', 'Suplementos e naturais', /suplement|vitamin|natura|health food/], ['saude', 'Psicólogos, nutricionistas e fisio', /psicolog|nutric|fisio/],
+    ['eletronicos', 'Eletrônicos', /eletron|electron/], ['presentes', 'Presentes e utilidades', /present|gift|utilidade|domestic|bazar/]]
+};
+function subOf(p) {
+  const seg = p.commercialSegment;
+  if (p._subSeg === seg && p._sub) return p._sub;
+  const list = SUBTYPES[seg] || [], nome = norm(p.name), cat = norm([p.subCategory, p.cnae, p.category].join(' '))
+    .replace(/cabeleireiros, manicure e pedicure/g, 'cabeleireiros').replace(/lavagem, lubrificacao e polimento/g, 'lavagem');
+  const hit = list.find(([, , re]) => re.test(nome)) || list.find(([, , re]) => re.test(cat));
+  p._subSeg = seg; p._sub = hit ? hit[0] : 'outros';
+  return p._sub;
+}
+const subName = (seg, k) => (SUBTYPES[seg] || []).find(x => x[0] === k)?.[1] || 'Outros';
+/* Data de abertura: atalhos em dias ou uma data escolhida */
+const OPENED = [['7', 'Últimos 7 dias'], ['30', 'Últimos 30 dias'], ['90', 'Últimos 3 meses'], ['180', 'Últimos 6 meses'], ['365', 'Último ano']];
+function openedSince() {
+  if (S.openedDays) { const d = new Date(Date.now() - S.openedDays * DAY); return d.toISOString().slice(0, 10); }
+  return S.openedFrom || '';
+}
+const fmtDate = iso => iso ? iso.slice(0, 10).split('-').reverse().join('/') : '';
 function companyAge(p) { const d = p.dataAbertura ? Date.parse(p.dataAbertura) : NaN; return isFinite(d) ? (Date.now() - d) / (365.25 * DAY) : null; }
 function machinePotential(p) {
   const cnae = String(p.cnae || '').replace(/\D/g, '').slice(0, 7);
@@ -123,7 +175,7 @@ const S = {
   q: '',
   sort: prefs.sort || 'score',
   radius: prefs.radius ?? null,
-  seg: new Set(), mac: new Set(), src: new Set(), cap: new Set(), pot: new Set(), porte: new Set(), age: new Set(),
+  seg: new Set(), sub: new Set(), openedDays: 0, openedFrom: '', mac: new Set(), src: new Set(), cap: new Set(), pot: new Set(), porte: new Set(), age: new Set(),
   hideChains: true, hideGhost: false, onlyWa: false, onlyHigh: false, onlyRoute: false, onlyExact: false,
   sel: null,
   route: [],
@@ -626,6 +678,8 @@ function base(opts = {}) {
   const q = norm(S.q).trim();
   const terms = q ? q.split(/\s+/) : [];
   const ageMatch = p => { const a = companyAge(p); return a != null && [...S.age].some(id => { const r = AGES.find(x => x[0] === id); return r && a >= r[2] && a < r[3]; }); };
+  const subSegs = new Set([...S.sub].map(k => k.split(':')[0]));
+  const since = openedSince();
   return S.places.filter(p => {
     if (!isFinite(p.lat) || !isFinite(p.lng)) return false;
     if (S.onlyRoute && S.route.length && !S.route.includes(p.id)) return false;
@@ -634,6 +688,8 @@ function base(opts = {}) {
     if (S.onlyWa && !waNumber(p)) return false;
     if (S.onlyHigh && !p.isHighTicket) return false;
     if (S.seg.size && !S.seg.has(p.commercialSegment)) return false;
+    if (S.sub.size && subSegs.has(p.commercialSegment) && !S.sub.has(p.commercialSegment + ':' + subOf(p))) return false;
+    if (since && !(p.dataAbertura && String(p.dataAbertura).slice(0, 10) >= since)) return false;
     if (S.mac.size && !S.mac.has(p.cardMachine || 'Não informado')) return false;
     if (S.src.size) {
       const k = p.isFromGoogle && p.isFromCnpj ? 'both' : p.isFromCnpj ? 'cnpj' : 'google';
@@ -682,6 +738,9 @@ function renderSeg(b) {
 function activeFilterChips() {
   const out = [];
   S.seg.forEach(v => out.push(['seg', v, SEGMENTS[v]?.[0] || v]));
+  S.sub.forEach(v => { const [sg, k] = v.split(':'); out.push(['sub', v, subName(sg, k)]); });
+  if (S.openedDays) out.push(['opened', 'days', 'Aberta: ' + OPENED.find(x => +x[0] === S.openedDays)[1].toLowerCase()]);
+  else if (S.openedFrom) out.push(['opened', 'from', 'Aberta desde ' + fmtDate(S.openedFrom)]);
   S.mac.forEach(v => out.push(['mac', v, v]));
   S.src.forEach(v => out.push(['src', v, { google: 'Só Google', cnpj: 'Só Receita', both: 'Google + Receita' }[v]]));
   S.cap.forEach(v => out.push(['cap', v, 'Capital ' + (CAP_NAME[v] || v)]));
@@ -704,19 +763,26 @@ function renderChips() {
     .map(k => `<button class="chip" data-add="seg|${k}"><i class="${SEGMENTS[k][1]}"></i>${SEGMENTS[k][0]}</button>`).join('');
   $('#quickChips').innerHTML = html;
 }
+function newTag(p) {
+  if (!p.dataAbertura) return '';
+  const dias = Math.floor((Date.now() - Date.parse(p.dataAbertura)) / DAY);
+  if (!(dias >= 0 && dias <= 90)) return '';
+  return `<span class="tag new" title="Aberta em ${fmtDate(p.dataAbertura)}"><i class="ri-sparkling-line"></i>${dias < 1 ? 'Abriu hoje' : dias === 1 ? 'Abriu ontem' : dias < 31 ? `Nova · ${dias} dias` : `Nova · ${Math.round(dias / 30)} ${Math.round(dias / 30) > 1 ? 'meses' : 'mês'}`}</span>`;
+}
 function cardHTML(p) {
   const fu = fuLabel(p), late = p.followUpDate && dayDiff(p.followUpDate) < 0, ri = S.route.indexOf(p.id);
   return `<div class="card ${S.sel === p.id ? 'sel' : ''}" data-id="${esc(p.id)}">
     <div class="ic"><i class="${segIcon(p)}"></i></div>
     <div style="min-width:0">
       <h3>${esc(p.name)}</h3>
-      <div class="sub">${esc(segName(p))}${p.neighborhood ? ' · ' + esc(p.neighborhood) : ''}</div>
+      <div class="sub">${esc(segName(p))}${SUBTYPES[p.commercialSegment] && subOf(p) !== 'outros' ? ' · ' + esc(subName(p.commercialSegment, subOf(p))) : ''}${p.neighborhood ? ' · ' + esc(p.neighborhood) : ''}</div>
       <div class="row">
         <span class="tag st-${p.crmStage}">${STAGES[p.crmStage].n}</span>
         ${fu ? `<span class="tag ${late ? 'st-rejected' : 'st-fu'}"><i class="ri-alarm-line"></i>${esc(fu)}</span>` : ''}
         ${ri > -1 ? `<span class="tag ghost"><i class="ri-route-line"></i>${ri + 1}</span>` : ''}
         ${p.cardMachine ? `<span class="tag ghost">${esc(p.cardMachine)}</span>` : ''}
         ${p._pot ? `<span class="tag pot pot-${p._pot.lvl}" title="Potencial de uso de maquininha: ${POT[p._pot.lvl][0]}"><i class="ri-bank-card-line"></i>${POT[p._pot.lvl][0]}</span>` : ''}
+        ${newTag(p)}
         ${p.isFromCnpj ? `<span class="tag ghost" title="Tem dados da Receita Federal">CNPJ${PORTE_KEY(p.porte) === 'MEI' ? ' · MEI' : ''}</span>` : ''}
         ${p.isGhostSuspect ? `<span class="tag ghost" title="Suspeita de empresa fantasma"><i class="ri-ghost-line"></i></span>` : ''}
         ${p.geoApprox ? `<span class="tag ghost" title="Localização aproximada"><i class="ri-map-pin-range-line"></i></span>` : ''}
@@ -976,7 +1042,7 @@ function renderDetail(p) {
         ${p.porte ? `<dt>Porte</dt><dd>${esc(p.porte)}${p.simples ? ' · Simples' : ''}</dd>` : ''}
         ${p.capitalSocial ? `<dt>Capital social</dt><dd>${money(p.capitalSocial)} <small class="faint">(${esc(CAP_NAME[capBand(p)])})</small></dd>` : ''}
         ${p.faixaReceitaEstimada ? `<dt>Receita estimada</dt><dd>${esc(p.faixaReceitaEstimada)}</dd>` : ''}
-        ${p.dataAbertura ? `<dt>Abertura</dt><dd>${esc(p.dataAbertura)}</dd>` : ''}
+        ${p.dataAbertura ? `<dt>Abertura</dt><dd>${esc(fmtDate(p.dataAbertura))}</dd>` : ''}
         ${p.cnae ? `<dt>CNAE</dt><dd>${esc(p.cnae)}</dd>` : ''}
       </dl>
       ${(p.socios || []).length ? `<div style="margin-top:10px">${p.socios.slice(0, 8).map(s => `<div class="socio"><span class="av">${esc(String(s.nome || '?').split(' ').filter(Boolean).map(x => x[0]).slice(0, 2).join(''))}</span><span>${esc(s.nome)}<br><small class="faint">${esc(s.qualificacao || 'Sócio')}${s.desde ? ' desde ' + esc(String(s.desde).slice(0, 4)) : ''}</small></span></div>`).join('')}</div>` : ''}
@@ -1218,6 +1284,19 @@ function renderFilterPop() {
   const b = S.places;
   const segCount = {}; b.forEach(p => segCount[p.commercialSegment] = (segCount[p.commercialSegment] || 0) + 1);
   $('#fSeg').innerHTML = Object.entries(SEGMENTS).filter(([k]) => segCount[k]).map(([k, [n, i]]) => `<button class="chip ${S.seg.has(k) ? 'on' : ''}" data-t="seg" data-v="${k}"><i class="${i}"></i>${n} <b>${segCount[k]}</b></button>`).join('');
+  // subtipos dos segmentos escolhidos
+  $('#fSub').innerHTML = [...S.seg].filter(sg => SUBTYPES[sg]).map(sg => {
+    const c = {}; b.forEach(p => { if (p.commercialSegment === sg) { const k = subOf(p); c[k] = (c[k] || 0) + 1; } });
+    const opts = [...SUBTYPES[sg].map(x => [x[0], x[1]]), ['outros', 'Outros']].filter(([k]) => c[k]);
+    return `<div class="subbox"><div class="subh"><i class="${SEGMENTS[sg][1]}"></i>Tipo de ${esc(SEGMENTS[sg][0])}</div><div class="chips">${opts.map(([k, n]) =>
+      `<button class="chip ${S.sub.has(sg + ':' + k) ? 'on' : ''}" data-t="sub" data-v="${sg}:${k}">${esc(n)} <b>${c[k].toLocaleString('pt-BR')}</b></button>`).join('')}</div></div>`;
+  }).join('');
+  const since = openedSince();
+  const nOpen = d => b.filter(p => p.dataAbertura && String(p.dataAbertura).slice(0, 10) >= d).length;
+  $('#fOpened').innerHTML = OPENED.map(([d, n]) => { const c = nOpen(new Date(Date.now() - d * DAY).toISOString().slice(0, 10));
+    return c ? `<button class="chip ${S.openedDays === +d ? 'on' : ''}" data-opened="${d}">${n} <b>${c.toLocaleString('pt-BR')}</b></button>` : ''; }).join('');
+  $('#fOpenedFrom').value = S.openedDays ? '' : (S.openedFrom || '');
+  $('#fOpenedHint').textContent = since ? `${nOpen(since).toLocaleString('pt-BR')} empresas abertas desde ${fmtDate(since)}` : 'Mostra só empresas abertas a partir da data. Combine com a ordem "Empresas mais novas".';
   $('#fMac').innerHTML = [...MACHINES, 'Não informado'].map(m => `<button class="chip ${S.mac.has(m) ? 'on' : ''}" data-t="mac" data-v="${esc(m)}">${esc(m)}</button>`).join('');
   $('#fSrc').innerHTML = [['google', 'Só Google'], ['cnpj', 'Só Receita'], ['both', 'Google + Receita']].map(([k, n]) => `<button class="chip ${S.src.has(k) ? 'on' : ''}" data-t="src" data-v="${k}">${n}</button>`).join('');
   const cnt = (fn) => { const o = {}; b.forEach(p => { const k = fn(p); if (k) o[k] = (o[k] || 0) + 1; }); return o; };
@@ -1231,7 +1310,7 @@ function renderFilterPop() {
   $('#fCount').textContent = byStage(base(), S.stage).length.toLocaleString('pt-BR');
 }
 function resetFilters() {
-  S.seg.clear(); S.mac.clear(); S.src.clear(); S.cap.clear(); S.pot.clear(); S.porte.clear(); S.age.clear();
+  S.seg.clear(); S.sub.clear(); S.openedDays = 0; S.openedFrom = ''; S.mac.clear(); S.src.clear(); S.cap.clear(); S.pot.clear(); S.porte.clear(); S.age.clear();
   S.hideChains = true; S.hideGhost = false; S.onlyWa = false; S.onlyHigh = false; S.onlyRoute = false; S.onlyExact = false;
   S.q = ''; $('#search').value = '';
   renderAll();
@@ -1397,14 +1476,25 @@ function bind() {
     if (b.dataset.add) { const [t, v] = b.dataset.add.split('|'); S[t].add(v); }
     if (b.dataset.rm) {
       const [t, v] = b.dataset.rm.split('|');
-      if (t === 'flag') S[v] = v === 'hideChains'; else S[t].delete(v);
+      if (t === 'flag') S[v] = v === 'hideChains';
+      else if (t === 'opened') { S.openedDays = 0; S.openedFrom = ''; }
+      else { S[t].delete(v); if (t === 'seg') [...S.sub].forEach(k => k.startsWith(v + ':') && S.sub.delete(k)); }
     }
     S.listLimit = 80; renderAll();
   };
   $('#filtersPop').addEventListener('click', e => {
     const b = e.target.closest('.chip[data-t]');
-    if (b) { const s = S[b.dataset.t]; s.has(b.dataset.v) ? s.delete(b.dataset.v) : s.add(b.dataset.v); renderAll(); }
+    if (b) {
+      const s = S[b.dataset.t], v = b.dataset.v;
+      if (s.has(v)) { s.delete(v); if (b.dataset.t === 'seg') [...S.sub].forEach(k => k.startsWith(v + ':') && S.sub.delete(k)); } else s.add(v);
+      S.listLimit = 80; renderAll(); return;
+    }
+    const o = e.target.closest('[data-opened]');
+    if (o) { const d = +o.dataset.opened; S.openedDays = S.openedDays === d ? 0 : d; S.openedFrom = ''; newestFirst(); S.listLimit = 80; renderAll(); }
   });
+  $('#fOpenedFrom').onchange = e => { S.openedFrom = e.target.value; S.openedDays = 0; newestFirst(); S.listLimit = 80; renderAll(); };
+  // ao filtrar por data de abertura, a lista passa a mostrar as mais novas primeiro
+  function newestFirst() { if ((S.openedDays || S.openedFrom) && S.sort === 'score') { S.sort = 'newest'; $('#sort').value = 'newest'; savePrefs(); } }
   [['#fChains', 'hideChains'], ['#fGhost', 'hideGhost'], ['#fWa', 'onlyWa'], ['#fHigh', 'onlyHigh'], ['#fExact', 'onlyExact']].forEach(([sel, k]) => $(sel).onchange = e => { S[k] = e.target.checked; renderAll(); });
   $('#fReset').onclick = () => resetFilters();
   $('#fClose').onclick = () => closePops();
