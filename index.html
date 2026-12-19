@@ -412,6 +412,9 @@ input,select,textarea{font:inherit;color:inherit}
 /* =========================================================
    MOBILE
    ========================================================= */
+.sheet-x,.sheet-open{display:none}
+.sheet-open{position:absolute;left:50%;bottom:calc(14px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:640;align-items:center;gap:6px;padding:10px 16px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:inherit;font:inherit;font-weight:600;font-size:14px;box-shadow:var(--shadow-lg);cursor:pointer}
+.sheet-open i{font-size:17px;color:var(--brand)}.sheet-open b{font-weight:600;opacity:.6}
 .grab{display:none;width:44px;height:5px;border-radius:3px;background:var(--line);margin:8px auto 0;cursor:pointer;flex:none}
 @media (max-width:1100px){ .legend{display:none} }
 @media (max-width:900px){
@@ -431,8 +434,12 @@ input,select,textarea{font:inherit;color:inherit}
   .list-panel.mini .list-head{border-bottom:0;padding-bottom:12px}
   .list-panel.mini .chips,.list-panel.mini .list-meta,.list-panel.mini .list{display:none}
   .list-head{padding:10px 12px 8px;gap:8px}
-  .grab{display:block;width:100%;height:20px;margin:0;background:none;position:relative}
-  .grab::before{content:"";position:absolute;left:50%;top:8px;width:40px;height:5px;margin-left:-20px;border-radius:3px;background:var(--line)}
+  .grab{display:block;width:100%;height:26px;margin:0;background:none;position:relative;touch-action:none;cursor:ns-resize}
+  .grab::before{content:"";position:absolute;left:50%;top:10px;width:44px;height:5px;margin-left:-22px;border-radius:3px;background:var(--muted,#94a3b8);opacity:.5}
+  .sheet-x{display:grid;place-items:center;position:absolute;right:8px;top:4px;width:30px;height:30px;border-radius:50%;border:0;background:var(--surface-2);color:inherit;font-size:17px;cursor:pointer;z-index:2}
+  .list-panel.closed{transform:translateY(105%);transition:transform .25s}
+  .list-panel:not(.closed){transition:height .25s,transform .25s}
+  .sheet-open.show{display:flex}
   .map-area{position:absolute;inset:0}
   /* altura ocupada pela gaveta, para a barra de rota e os créditos do mapa ficarem logo acima */
   #view-map{--sheet:44%}
@@ -503,7 +510,7 @@ input,select,textarea{font:inherit;color:inherit}
     <!-- ============ MAPA ============ -->
     <section class="view active" id="view-map">
       <aside class="list-panel" id="listPanel">
-        <div class="grab" id="grab" title="Expandir lista"></div>
+        <div class="grab" id="grab" title="Arraste para ajustar a lista"><button class="sheet-x" id="sheetClose" aria-label="Fechar lista" title="Fechar lista"><i class="ri-close-line"></i></button></div>
         <div class="list-head">
           <div class="seg" id="stageSeg"></div>
           <div class="chips" id="quickChips"></div>
@@ -523,6 +530,7 @@ input,select,textarea{font:inherit;color:inherit}
         </div>
         <div class="list" id="list"><div class="loading"><i class="ri-loader-4-line spin" style="font-size:28px"></i>Carregando sua base…</div></div>
       </aside>
+      <button class="sheet-open" id="sheetOpen" aria-label="Mostrar lista"><i class="ri-list-unordered"></i>Lista <b id="sheetOpenN"></b></button>
 
       <div class="map-area">
         <div id="map"></div>
@@ -682,6 +690,6 @@ input,select,textarea{font:inherit;color:inherit}
 <script src="supabase-config.js?v=3.1"></script>
 <script src="supabase-client.js?v=3.1"></script>
 
-<script src="app-v2.js?v=3.9"></script>
+<script src="app-v2.js?v=4.0"></script>
 </body>
 </html>

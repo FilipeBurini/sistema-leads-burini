@@ -809,6 +809,7 @@ function renderList() {
   lastList = arr;
   const where = S.radius ? ` em ${fmtD(S.radius)}${S.meReal ? '' : ' do centro'}` : '';
   $('#countTxt').textContent = `${arr.length.toLocaleString('pt-BR')} ${arr.length === 1 ? 'local' : 'locais'}${where}`;
+  $('#sheetOpenN').textContent = arr.length.toLocaleString('pt-BR');
   if (!arr.length) {
     const hint = S.radius ? `<button class="btn sm" data-act="clearRadius" style="margin-top:12px">Ver toda a cidade</button>` : `<button class="btn sm" data-act="resetFilters" style="margin-top:12px">Limpar filtros</button>`;
     $('#list').innerHTML = `<div class="empty"><i class="ri-search-eye-line"></i>Nenhum local com esses filtros.<br>${hint}</div>`;
@@ -1637,23 +1638,64 @@ function bind() {
     location.href = 'login.html';
   };
 
-  // Mobile: gaveta da lista
-  // Começa recolhida para deixar o mapa livre; o puxador alterna recolhida -> metade -> tela cheia.
-  if (isMobile()) $('#listPanel').classList.add('mini');
-  $('#grab').onclick = e => {
-    e.stopPropagation();
-    const lp = $('#listPanel');
-    if (lp.classList.contains('mini')) lp.classList.remove('mini');
-    else if (lp.classList.contains('full')) { lp.classList.remove('full'); lp.classList.add('mini'); }
-    else lp.classList.add('full');
-  };
-  map.on('dragstart', () => {
+  // Mobile: gaveta da lista — arrasta pelo puxador até a altura que quiser (fica salva) e o X fecha de vez.
+  const lp = $('#listPanel'), vm = $('#view-map'), SHEET_KEY = 'citymap_v2_sheet', MINI_H = 84;
+  const sheetMax = () => vm.clientHeight - 6;
+  function setSheet(h, { save = true, anim = true } = {}) {
     if (!isMobile()) return;
-    $('#listPanel').classList.remove('full'); $('#listPanel').classList.add('mini');
-    $('#radiusCtl').classList.remove('open');
+    h = Math.round(Math.max(MINI_H, Math.min(sheetMax(), h)));
+    lp.style.transition = anim ? '' : 'none';
+    lp.style.height = h + 'px';
+    vm.style.setProperty('--sheet', (lp.classList.contains('closed') ? 0 : h) + 'px');
+    lp.classList.toggle('mini', h <= MINI_H + 16);
+    lp.classList.toggle('full', h >= sheetMax() - 8);
+    if (save) localStorage.setItem(SHEET_KEY, JSON.stringify({ h: h / vm.clientHeight, closed: lp.classList.contains('closed') }));
+    setTimeout(() => map.invalidateSize(), 260);
+  }
+  function closeSheet(closed) {
+    lp.classList.toggle('closed', closed);
+    $('#sheetOpen').classList.toggle('show', closed);
+    setSheet(parseFloat(lp.style.height) || MINI_H);
+  }
+  if (isMobile()) {
+    const sv = readJSON(SHEET_KEY, null);
+    setSheet(sv ? sv.h * vm.clientHeight : MINI_H, { save: false, anim: false });
+    if (sv?.closed) closeSheet(true);
+  }
+  // arrastar: segue o dedo; ao soltar fica onde parou (encosta no mínimo ou na tela cheia quando chega perto)
+  let drag = null;
+  $('#grab').addEventListener('pointerdown', e => {
+    if (!isMobile() || e.target.closest('#sheetClose')) return;
+    drag = { y: e.clientY, h: lp.getBoundingClientRect().height, moved: false };
+    $('#grab').setPointerCapture(e.pointerId);
+    lp.style.transition = 'none';
   });
+  $('#grab').addEventListener('pointermove', e => {
+    if (!drag) return;
+    const dy = drag.y - e.clientY;
+    if (Math.abs(dy) > 4) drag.moved = true;
+    if (drag.moved) setSheet(drag.h + dy, { save: false, anim: false });
+  });
+  const endDrag = e => {
+    if (!drag) return;
+    const d = drag; drag = null;
+    let h = parseFloat(lp.style.height);
+    if (!d.moved) h = h <= MINI_H + 16 ? vm.clientHeight * 0.45 : h >= sheetMax() - 8 ? MINI_H : sheetMax(); // toque: mini -> metade -> cheia -> mini
+    else if (h < MINI_H + 50) h = MINI_H;
+    else if (h > sheetMax() - 60) h = sheetMax();
+    setSheet(h);
+  };
+  $('#grab').addEventListener('pointerup', endDrag);
+  $('#grab').addEventListener('pointercancel', endDrag);
+  $('#sheetClose').onclick = e => { e.stopPropagation(); closeSheet(true); };
+  $('#sheetOpen').onclick = () => { closeSheet(false); if (lp.classList.contains('mini')) setSheet(vm.clientHeight * 0.45); };
+  map.on('dragstart', () => { if (isMobile()) $('#radiusCtl').classList.remove('open'); });
   map.on('click', () => { if (isMobile()) $('#radiusCtl').classList.remove('open'); });
-  $('#listPanel').addEventListener('click', e => { if (e.target.closest('.list-head') && $('#listPanel').classList.contains('mini')) $('#listPanel').classList.remove('mini'); });
+  lp.addEventListener('click', e => { if (e.target.closest('.list-head') && lp.classList.contains('mini')) setSheet(vm.clientHeight * 0.45); });
+  window.addEventListener('resize', debounce(() => {
+    if (!isMobile()) { lp.style.height = ''; lp.classList.remove('mini', 'full', 'closed'); vm.style.removeProperty('--sheet'); $('#sheetOpen').classList.remove('show'); }
+    else setSheet(parseFloat(lp.style.height) || MINI_H, { save: false, anim: false });
+  }, 150));
 
   window.addEventListener('resize', debounce(() => map.invalidateSize(), 200));
   setInterval(() => { if (curView === 'map') renderTop(); }, 60000);
