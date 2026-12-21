@@ -318,6 +318,56 @@ def limpar_inativos(mes, upload=True):
     print(f"✔ Base local: {len(base)} -> {len(restante)} CNPJs (cópia do que saiu em data/receita/removidos-{mes}.json)")
 
 
+def ligar(cidade=cidades.PADRAO, upload=True):
+    """Liga CNPJs já importados a leads do Google que chegaram depois (mesma cidade, mesma rua,
+    mesmo nome ou telefone). O lead ganha CNPJ, CNAE, abertura e a nota da Receita."""
+    import fichario_cnpj_manager as fm
+    import cnpj_frontend
+
+    cid = cidades.get(cidade)
+    with open(cnpj_frontend.JSON_PATH, encoding="utf-8") as f:
+        base = json.load(f)
+    alvo = [r for r in base if cidades.por_municipio(r.get("municipio")) == cidade and not r.get("matched_lead_id")]
+    m = fm.FicharioManager(cidade=cid["nome"], uf=cid["uf"])
+    m.load_existing_leads()
+    usados = {r["matched_lead_id"] for r in base if r.get("matched_lead_id")}
+    ligados, leads = [], []
+    for r in alvo:
+        c = norm_cnpj(r["cnpj"])
+        lead, tipo = m.match_with_existing_lead(c, r.get("razao_social"), r.get("nome_fantasia"), r.get("telefone"),
+                                                r.get("logradouro"), outra_rua=r.get("porte") == "MEI")
+        if not lead or lead["id"] in usados:
+            continue
+        usados.add(lead["id"])
+        lead["cnpj"] = fmt_cnpj(c)
+        lead["cnae"] = r.get("cnae_principal")
+        if r.get("data_abertura"):
+            lead["data_abertura"] = r["data_abertura"]
+        socios = ", ".join(s["nome"] for s in (r.get("socios") or [])[:3]) or "Não listados"
+        nota = (f"\n🏢 [Receita Federal]: Porte: {r.get('porte')} | Sócios: {socios} | "
+                f"CNPJ: {fmt_cnpj(c)} | CNAE: {r.get('cnae_principal')}")
+        if nota not in (lead.get("crm_notes") or ""):
+            lead["crm_notes"] = ((lead.get("crm_notes") or "") + nota).strip()
+        r["matched_lead_id"], r["match_type"] = lead["id"], tipo
+        ligados.append(r)
+        leads.append(lead)
+    print(f"{cid['nome']}: {len(ligados)} CNPJs ligados a leads do Google "
+          f"({dict(Counter(r['match_type'] for r in ligados))}) de {len(alvo)} sem ligação")
+    if not ligados:
+        return
+    if upload:
+        m.update_enriched_leads_in_supabase(leads)
+        for r in ligados:
+            req = urllib.request.Request(
+                f"{fm.SUPABASE_URL}/rest/v1/cnpj_leads?cnpj=eq.{urllib.parse.quote(r['cnpj'])}", method="PATCH",
+                data=json.dumps({"matched_lead_id": r["matched_lead_id"], "match_type": r["match_type"]}).encode(),
+                headers={**fm.HEADERS_SUPABASE, "Prefer": "return=minimal"})
+            urllib.request.urlopen(req, timeout=30).close()
+    m.update_local_places(leads)
+    cnpj_frontend.gravar(base)
+    print("Próximo passo: python scripts/geocode_cnpj_leads.py  (os ligados passam a usar a posição do Google)")
+
+
 def importar(mes, etapa=None, desde=None, incluir_mei=True, incluir_secundaria=False, upload=True, maximo=None,
              cidade=cidades.PADRAO):
     import fichario_cnpj_manager as fm  # usa a mesma checagem de duplicidade/ligação a leads
@@ -392,7 +442,7 @@ def importar(mes, etapa=None, desde=None, incluir_mei=True, incluir_secundaria=F
 
 def main():
     ap = argparse.ArgumentParser(description="Dados abertos do CNPJ (Receita Federal) -> CityMap Hub")
-    ap.add_argument("acoes", nargs="+", choices=["baixar", "filtrar", "resumo", "importar", "limpar"])
+    ap.add_argument("acoes", nargs="+", choices=["baixar", "filtrar", "resumo", "importar", "limpar", "ligar"])
     ap.add_argument("--mes", required=True, help="Pasta do mês na Receita, ex.: 2026-11")
     ap.add_argument("--etapa", choices=ORDEM, help="Importar só uma etapa de nichos")
     ap.add_argument("--novas-desde", help="Importar só empresas abertas a partir desta data (AAAA-MM-DD)")
@@ -409,6 +459,8 @@ def main():
             baixar(a.mes)
         elif acao == "filtrar":
             filtrar(a.mes)
+        elif acao == "ligar":
+            ligar(a.cidade, not a.sem_supabase)
         elif acao == "limpar":
             limpar_inativos(a.mes, not a.sem_supabase)
         elif acao == "resumo":

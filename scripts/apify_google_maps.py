@@ -1,5 +1,5 @@
 """
-Importa estabelecimentos de Franca-SP do Google Maps via Apify (actor compass/crawler-google-places),
+Importa estabelecimentos de uma cidade (scripts/cidades.py) do Google Maps via Apify (actor compass/crawler-google-places),
 por etapa de nichos (scripts/nichos.py), e alimenta o sistema sem duplicar.
 
 Requisitos (variáveis de ambiente, NUNCA no código):
@@ -8,6 +8,7 @@ Requisitos (variáveis de ambiente, NUNCA no código):
 
 Uso:
   python scripts/apify_google_maps.py --etapa auto            (12 locais por termo, ~US$ 0,05 por termo)
+  python scripts/apify_google_maps.py --cidade orlandia --etapa todas --por-termo 6   (todos os nichos numa execução)
   python scripts/apify_google_maps.py --listar
   python scripts/apify_google_maps.py --reimportar data/apify/auto.json   (sem gastar créditos)
 
@@ -27,6 +28,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 BASE = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 from nichos import ETAPAS, ORDEM  # noqa: E402
+import cidades  # noqa: E402
 
 ACTOR = "compass~crawler-google-places"
 PRECO_LOCAL_USD = 0.004   # plano gratuito: US$ 0,004 por local
@@ -41,8 +43,6 @@ def load_sync():
     return mod
 
 
-def within_franca(lat, lng):
-    return -20.65 <= lat <= -20.42 and -47.50 <= lng <= -47.30
 
 
 def api(method, path, token, body=None, params=None, timeout=60):
@@ -67,10 +67,10 @@ def saldo_do_mes(token):
     return limite, usado
 
 
-def run_actor(token, terms, per_term, max_usd):
+def run_actor(token, terms, per_term, max_usd, cidade):
     actor_input = {
         "searchStringsArray": terms,
-        "locationQuery": "Franca, São Paulo, Brasil",
+        "locationQuery": f"{cidade['nome']}, São Paulo, Brasil",
         "maxCrawledPlacesPerSearch": per_term,
         "language": "pt-BR",
         # sem skipClosedPlaces: é um filtro cobrado à parte; fechados são descartados em to_rows
@@ -105,13 +105,13 @@ def run_actor(token, terms, per_term, max_usd):
     return items
 
 
-def to_rows(items):
+def to_rows(items, chave=cidades.PADRAO):
     """Formato do Apify -> formato que o sync-scraper-to-mapeador.py entende."""
     rows, skipped = [], 0
     for it in items:
         loc = it.get("location") or {}
         lat, lng = loc.get("lat"), loc.get("lng")
-        if lat is None or lng is None or not within_franca(lat, lng) or it.get("permanentlyClosed"):
+        if lat is None or lng is None or not cidades.dentro(chave, lat, lng) or it.get("permanentlyClosed"):
             skipped += 1
             continue
         hours = it.get("openingHours") or []
@@ -128,13 +128,14 @@ def to_rows(items):
             "thumbnail": it.get("imageUrl") or "",
             "hours": "; ".join(f"{h.get('day')}: {h.get('hours')}" for h in hours if isinstance(h, dict)),
         })
-    print(f"Filtrados {len(rows)} locais em Franca ({skipped} fora da cidade, fechados ou sem coordenadas).")
+    print(f"Filtrados {len(rows)} locais em {cidades.CIDADES[chave]['nome']} ({skipped} fora da cidade, fechados ou sem coordenadas).")
     return rows
 
 
 def main():
     ap = argparse.ArgumentParser(description="Google Maps (Apify) -> CityMap Hub, por etapa de nichos")
-    ap.add_argument("--etapa", choices=ORDEM)
+    ap.add_argument("--etapa", choices=ORDEM + ["todas"])
+    ap.add_argument("--cidade", choices=list(cidades.CIDADES), default=cidades.PADRAO)
     ap.add_argument("--por-termo", type=int, default=12, help="Máximo de locais por termo de busca (padrão 12)")
     ap.add_argument("--teto-usd", type=float, help="Gasto máximo desta execução (padrão: termos x locais x US$ 0,004)")
     ap.add_argument("--reserva-usd", type=float, default=0.25, help="Sobra mínima da cota do mês que nunca é usada (padrão 0,25)")
@@ -152,13 +153,15 @@ def main():
         with open(a.reimportar, encoding="utf-8") as f:
             items = json.load(f)
         label = os.path.splitext(os.path.basename(a.reimportar))[0]
+        if not a.cidade or a.cidade == cidades.PADRAO:  # 'orlandia-todas.json' -> orlandia
+            a.cidade = next((k for k in cidades.CIDADES if label.startswith(k + "-")), cidades.PADRAO)
     else:
         if not a.etapa:
             ap.error("informe --etapa (ou --listar / --reimportar)")
         token = os.environ.get("APIFY_TOKEN", "").strip()
         if not token:
             sys.exit("Defina a variável de ambiente APIFY_TOKEN (Apify > Settings > API & Integrations).")
-        terms = ETAPAS[a.etapa]["maps"]
+        terms = [t for k in ORDEM for t in ETAPAS[k]["maps"]] if a.etapa == "todas" else ETAPAS[a.etapa]["maps"]
         # o Apify recusa teto abaixo de US$ 0,50; o gasto real continua limitado por locais x preço
         teto = a.teto_usd or max(0.5, round(len(terms) * a.por_termo * PRECO_LOCAL_USD + 0.01, 2))
         limite, usado = saldo_do_mes(token)
@@ -170,15 +173,15 @@ def main():
             if teto > livre:
                 print(f"Teto reduzido de US$ {teto:.2f} para US$ {livre:.2f} para não passar da cota.")
                 teto = round(livre, 2)
-        items = run_actor(token, terms, a.por_termo, teto)
+        items = run_actor(token, terms, a.por_termo, teto, cidades.get(a.cidade))
         os.makedirs(RAW_DIR, exist_ok=True)
-        label = a.etapa
+        label = a.etapa if a.cidade == cidades.PADRAO else f"{a.cidade}-{a.etapa}"
         with open(os.path.join(RAW_DIR, f"{label}.json"), "w", encoding="utf-8") as f:
             json.dump(items, f, ensure_ascii=False)
         print(f"Resultado bruto salvo em data/apify/{label}.json ({len(items)} itens)")
 
     sync = load_sync()
-    added = sync.sync_rows(to_rows(items), append=True, upload=not a.sem_supabase, label=label)
+    added = sync.sync_rows(to_rows(items, a.cidade), append=True, upload=not a.sem_supabase, label=label)
     print(f"\n🏁 Etapa {label}: +{len(added)} leads novos no sistema.")
 
 
