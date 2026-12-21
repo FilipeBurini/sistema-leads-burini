@@ -1,6 +1,6 @@
 """
 =============================================================================
-CITYMAP HUB - MOTOR DE GEOCODIFICAÇÃO DE CNPJS (FRANCA-SP)
+CITYMAP HUB - MOTOR DE GEOCODIFICAÇÃO DE CNPJS (todas as cidades de scripts/cidades.py)
 =============================================================================
 Corrige a localização de todos os CNPJs para suas coordenadas reais no mapa:
 1. Cruza com os 2.384 estabelecimentos verificados do Google Maps por CEP/Rua.
@@ -18,6 +18,7 @@ import re
 import time
 import unicodedata
 from bairros import dist_m as bairro_dist
+import cidades
 import urllib.request
 import urllib.parse
 from collections import defaultdict
@@ -103,13 +104,25 @@ def norm_street(s):
     return " ".join(re.sub(r"[^a-z0-9]", " ", norm).split())
 
 class CNPJGeocoder:
-    def __init__(self):
+    def __init__(self, chave="franca", places=None, cnpjs=None, cache=None):
+        self.chave = chave
+        self.cidade = cidades.get(chave)
         self.places = []
         self.cnpjs = []
-        self.cache = {}
+        self.cache = {} if cache is None else cache
         self.rejected_matches = 0
-        self.load_cache()
-        self.load_data()
+        if cache is None:
+            self.load_cache()
+        if places is None:
+            self.load_data()
+        else:
+            # só locais do Google e CNPJs desta cidade
+            self.places = [p for p in places if p.get("lat") and p.get("lng")
+                           and cidades.de_coordenada(float(p["lat"]), float(p["lng"])) == chave]
+            self.cnpjs = cnpjs
+
+    def dentro(self, lat, lng):
+        return cidades.dentro(self.chave, lat, lng)
 
     def load_cache(self):
         if os.path.exists(CACHE_PATH):
@@ -181,20 +194,20 @@ class CNPJGeocoder:
             if street and num:
                 self.street_points.append((street, num, lat, lng))
         import bairros as _bairros
-        self.bairros = _bairros.Bairros(self.places)
+        self.bairros = _bairros.Bairros(self.places, self.chave)
         print(f"✔ {len(self.bairros.centro)} bairros com centro conhecido")
         # Ruas do OpenStreetMap (data/osm/franca-osm.json): posiciona pelo número sem consultar serviços externos
         self.streets, self.refs_by_osm = None, defaultdict(list)
         try:
             import osm_streets
-            self.streets = osm_streets.Streets(self.same_street, self.street_tokens)
+            self.streets = osm_streets.Streets(self.same_street, self.street_tokens, self.chave)
             for s, n, la, ln in self.street_points + self.streets.addr_points:
-                nm = self.streets.find(s)
-                if nm and n and is_within_franca(la, ln):
+                nm = self.streets.find(s, (la, ln))  # ruas de mesmo nome: a que passa pelo próprio ponto
+                if nm and n and self.dentro(la, ln):
                     self.refs_by_osm[nm].append((n, la, ln))
             print(f"✔ {len(self.streets.streets)} ruas do OpenStreetMap; {len(self.refs_by_osm)} com pontos de referência")
         except FileNotFoundError:
-            print("⚠ Sem data/osm/franca-osm.json (rode: python scripts/osm_streets.py --baixar)")
+            print(f"⚠ Sem data/osm/{self.chave}-osm.json (rode: python scripts/osm_streets.py --baixar {self.chave})")
 
     def points_on_street(self, logr, perto_de=None):
         nm = self.streets.find(logr, perto_de) if self.streets else None
@@ -232,13 +245,13 @@ class CNPJGeocoder:
 
     def query_nominatim(self, street, num=None):
         """Busca estruturada no Nominatim (máx. 1 consulta/s, regra do serviço). Retorna {lat, lng, street, housenumber}."""
-        key = f"nomi|{street}|{num or ''}"
+        key = f"nomi|{street}|{num or ''}" + ("" if self.chave == "franca" else f"|{self.chave}")
         if key in self.cache:
             return self.cache[key]
         import threading
         if CNPJGeocoder._nomi_lock is None:
             CNPJGeocoder._nomi_lock = threading.Lock()
-        params = {"street": f"{num} {street}" if num else street, "city": "Franca", "state": "SP",
+        params = {"street": f"{num} {street}" if num else street, "city": self.cidade["nome"], "state": "SP",
                   "country": "Brasil", "format": "jsonv2", "addressdetails": "1", "limit": "1"}
         url = "https://nominatim.openstreetmap.org/search?" + urllib.parse.urlencode(params)
         req = urllib.request.Request(url, headers={"User-Agent": "CityMapHub-Franca/2.1 (geocodificacao de leads)"})
@@ -267,9 +280,10 @@ class CNPJGeocoder:
     online = False  # --online: consulta o Nominatim (1/s) para o que não estiver no cache
 
     def lookup_osm(self, street, num=None, bairro=""):
-        r = self.cache.get("photon2|" + (f"{street}, {num}, Franca, SP, Brasil" if num else f"{street}, {bairro}, Franca, SP"))
+        nome = self.cidade["nome"]
+        r = self.cache.get("photon2|" + (f"{street}, {num}, {nome}, SP, Brasil" if num else f"{street}, {bairro}, {nome}, SP"))
         if r or not self.online:
-            return r or self.cache.get(f"nomi|{street}|{num or ''}")
+            return r or self.cache.get(f"nomi|{street}|{num or ''}" + ("" if self.chave == "franca" else f"|{self.chave}"))
         return self.query_nominatim(street, num)
 
     LIMITE_BAIRRO_M = 2000  # posição a mais que isso do centro do bairro informado à Receita é descartada
@@ -280,7 +294,7 @@ class CNPJGeocoder:
         bairro_c = self.bairros.get(record.get("bairro")) if self.bairros else None
 
         def perto(lat, lng):
-            if not is_within_franca(lat, lng):
+            if not self.dentro(lat, lng):
                 return False
             return bairro_c is None or bairro_dist(( lat, lng), bairro_c) <= self.LIMITE_BAIRRO_M
 
@@ -289,7 +303,7 @@ class CNPJGeocoder:
                 return lat, lng, metodo
         if bairro_c:
             return bairro_c[0], bairro_c[1], "neighborhood_centroid"
-        return -20.5386, -47.4009, "city_center_fallback"
+        return self.cidade["centro"][0], self.cidade["centro"][1], "city_center_fallback"
 
     def _candidatos(self, record, bairro_c):
         logr = record.get("logradouro") or ""
@@ -411,7 +425,7 @@ class CNPJGeocoder:
                 for pts in fontes:
                     if pts and len(pts) >= 2:
                         c = mediana(pts)
-                        if is_within_franca(*c) and (bairro_c is None or bairro_dist(c, bairro_c) <= self.LIMITE_BAIRRO_M):
+                        if self.dentro(*c) and (bairro_c is None or bairro_dist(c, bairro_c) <= self.LIMITE_BAIRRO_M):
                             res = (c[0], c[1], "cep_neighbor")
                             n += 1
                             break
@@ -429,11 +443,11 @@ class CNPJGeocoder:
                 self.save_cache()
         return res
 
-    def run(self):
+    def run(self, salvar=True):
         import threading
         self._lock, self._done = threading.Lock(), 0
         self.build_reference_indexes()
-        print(f"\n🚀 Iniciando geocodificação de precisão para {len(self.cnpjs)} CNPJs...")
+        print(f"\n🚀 {self.cidade['nome']}: geocodificação de precisão para {len(self.cnpjs)} CNPJs...")
 
         stats = defaultdict(int)
         address_groups = defaultdict(list)
@@ -471,10 +485,10 @@ class CNPJGeocoder:
 
         self.save_cache()
 
-        # data/cnpj-leads.json (completo) e data/cnpj-leads.js (enxuto, para o app)
-        import cnpj_frontend
-        tam = cnpj_frontend.gravar(self.cnpjs)
-        print(f"\n✔ data/cnpj-leads.json e .js atualizados ({len(self.cnpjs)} CNPJs, app: {tam / 1e6:.1f} MB)")
+        if salvar:  # data/cnpj-leads.json (completo) e data/cnpj-leads.js (enxuto, para o app)
+            import cnpj_frontend
+            tam = cnpj_frontend.gravar(self.cnpjs)
+            print(f"\n✔ data/cnpj-leads.json e .js atualizados ({len(self.cnpjs)} CNPJs, app: {tam / 1e6:.1f} MB)")
 
         print("\n" + "=" * 65)
         print("📊 RELATÓRIO DE PRECISÃO DA GEOCODIFICAÇÃO DOS CNPJS")
@@ -489,7 +503,7 @@ class CNPJGeocoder:
         print(f"~ Rua do OSM com 1 ponto conhecido:        {stats['osm_street_1ref']}")
         print(f"~ Rua do OSM pelo CEP / meio da rua:       {stats['osm_street_cep'] + stats['osm_street_middle']}")
         print(f"~ CEPs vizinhos (rua fora do mapa):        {stats['cep_neighbor']}")
-        print(f"✔ Centroide do Bairro de Franca:           {stats['neighborhood_centroid']}")
+        print(f"✔ Centroide do Bairro:                     {stats['neighborhood_centroid']}")
         print(f"⚠️ Centro da Cidade (fallback):            {stats['city_center_fallback']}")
         print(f"✖ Associações a lead de outro endereço desfeitas: {self.rejected_matches}")
         print(f"📍 Empresas no mesmo prédio dispersadas:   {dispersed_count}")
@@ -497,7 +511,22 @@ class CNPJGeocoder:
         print("=" * 65)
 
 if __name__ == "__main__":
-    geocoder = CNPJGeocoder()
-    geocoder.online = "--online" in sys.argv
-    geocoder.run()
+    # Cada cidade usa as próprias ruas, bairros e locais do Google; no fim grava tudo junto.
+    base = CNPJGeocoder.__new__(CNPJGeocoder)
+    base.cache = {}
+    base.load_cache()
+    base.load_data()
+    grupos = defaultdict(list)
+    for rec in base.cnpjs:
+        grupos[cidades.por_municipio(rec.get("municipio")) or "?"].append(rec)
+    if "?" in grupos:
+        print(f"⚠ {len(grupos['?'])} CNPJs de cidades fora de scripts/cidades.py ficam como estão")
+    for chave in cidades.CIDADES:
+        if grupos.get(chave):
+            g = CNPJGeocoder(chave, base.places, grupos[chave], base.cache)
+            g.online = "--online" in sys.argv
+            g.run(salvar=False)
+    import cnpj_frontend
+    tam = cnpj_frontend.gravar(base.cnpjs)
+    print(f"\n✔ data/cnpj-leads.json e .js atualizados ({len(base.cnpjs)} CNPJs, app: {tam / 1e6:.1f} MB)")
 

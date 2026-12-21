@@ -1,0 +1,127 @@
+{
+  "version": 0.6,
+  "generator": "Overpass API 0.7.62.11 87bfad18",
+  "osm3s": {
+    "timestamp_osm_base": "2026-12-21T11:30:13Z",
+    "copyright": "The data included in this document is from www.openstreetmap.org. The data is made available under ODbL."
+  },
+  "elements": [
+
+{
+  "type": "node",
+  "id": 7184815406,
+  "lat": -20.5998347,
+  "lon": -47.8682873,
+  "tags": {
+    "name": "João Mattaraia",
+    "place": "suburb"
+  }
+},
+{
+  "type": "node",
+  "id": 7184815423,
+  "lat": -20.6033673,
+  "lon": -47.8661925,
+  "tags": {
+    "name": "Alto da Barra",
+    "place": "suburb"
+  }
+},
+{
+  "type": "node",
+  "id": 7184815424,
+  "lat": -20.6011830,
+  "lon": -47.8745663,
+  "tags": {
+    "name": "João Paulo II",
+    "place": "suburb"
+  }
+},
+{
+  "type": "node",
+  "id": 7184815425,
+  "lat": -20.6059833,
+  "lon": -47.8716695,
+  "tags": {
+    "name": "Nosso Teto",
+    "place": "suburb"
+  }
+},
+{
+  "type": "node",
+  "id": 7184815426,
+  "lat": -20.6018408,
+  "lon": -47.8700763,
+  "tags": {
+    "name": "Júlio de Lolo",
+    "place": "suburb"
+  }
+},
+{
+  "type": "node",
+  "id": 7184815427,
+  "lat": -20.6070805,
+  "lon": -47.8711545,
+  "tags": {
+    "name": "Santa Terezinha",
+    "place": "suburb"
+  }
+},
+{
+  "type": "node",
+  "id": 12018560180,
+  "lat": -20.5931793,
+  "lon": -47.8344997,
+  "tags": {
+    "name": "Morada do Sol",
+    "place": "suburb"
+  }
+},
+{
+  "type": "node",
+  "id": 12018560182,
+  "lat": -20.6029227,
+  "lon": -47.8506655,
+  "tags": {
+    "name": "Condomínio Estocolmo",
+    "place": "suburb"
+  }
+},
+{
+  "type": "node",
+  "id": 12018560183,
+  "lat": -20.6026560,
+  "lon": -47.8505267,
+  "tags": {
+    "name": "Condominio Roma",
+    "place": "suburb"
+  }
+},
+{
+  "type": "way",
+  "id": 557927409,
+  "center": {
+    "lat": -20.5455368,
+    "lon": -47.8203568
+  },
+  "tags": {
+    "landuse": "residential",
+    "name": "Associação Dos Moradores Chácara Ponte Velha"
+  }
+},
+{
+  "type": "way",
+  "id": 834819939,
+  "center": {
+    "lat": -20.5928015,
+    "lon": -47.8344355
+  },
+  "tags": {
+    "landuse": "residential",
+    "name": "Morada do Sol",
+    "residential": "Bairro"
+  }
+}
+
+  ]
+}

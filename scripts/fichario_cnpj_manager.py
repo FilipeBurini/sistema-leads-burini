@@ -342,9 +342,14 @@ class FicharioManager:
         """
         from geocode_cnpj_leads import CNPJGeocoder as _G
 
+        cidade_n = normalize_text(self.cidade)
+
         def ok(lead, by_name=False):
             other = clean_digits(lead.get("cnpj"))
             if other and other != cnpj_clean:
+                return False
+            # ruas, nomes e redes se repetem entre cidades: só liga a lead da mesma cidade
+            if cidade_n and cidade_n not in normalize_text(lead.get("address")):
                 return False
             street = _G.parse_place_address(lead.get("address", ""))[0]
             if endereco_logradouro and _G.same_street(endereco_logradouro, street):

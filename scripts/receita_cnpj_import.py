@@ -1,21 +1,21 @@
 """
-Importa empresas de Franca-SP dos DADOS ABERTOS DO CNPJ (Receita Federal), grátis e sem limite de consultas.
+Importa empresas das cidades atendidas (scripts/cidades.py) dos DADOS ABERTOS DO CNPJ (Receita Federal), grátis e sem limite de consultas.
 
 Fonte: compartilhamento público da Receita (SERPRO), atualizado todo mês:
   https://arquivos.receitafederal.gov.br/index.php/s/YggdBLfdninEJX9   (pastas AAAA-MM)
 
 Etapas (cada uma pode ser rodada sozinha):
   1. baixar    Baixa os .zip do mês (≈7 GB) para data/receita/<mes>/ (fora do Git). Retoma downloads parados.
-  2. filtrar   Lê os .zip sem descompactar e guarda só Franca + empresas ativas + CNAEs dos nichos
-               (scripts/nichos.py), juntando razão social, porte, MEI/Simples e sócios.
-               Resultado: data/receita/franca-<mes>.json
+  2. filtrar   Lê os .zip sem descompactar e guarda só as cidades atendidas + empresas ativas + CNAEs dos
+               nichos (scripts/nichos.py), juntando razão social, porte, MEI/Simples e sócios.
+               Resultado: data/receita/<cidade>-<mes>.json (uma leitura serve para todas as cidades)
   3. importar  Cruza com a base (não duplica CNPJ, liga ao lead certo) e grava em
                data/cnpj-leads.json/.js e na tabela cnpj_leads do Supabase.
                Depois rode: python scripts/geocode_cnpj_leads.py
 
 Uso:
   python scripts/receita_cnpj_import.py --mes 2026-11 baixar filtrar
-  python scripts/receita_cnpj_import.py --mes 2026-11 importar [--etapa auto] [--novas-desde 2026-01-01] [--sem-supabase]
+  python scripts/receita_cnpj_import.py --mes 2026-11 importar [--cidade orlandia] [--etapa auto] [--novas-desde 2026-01-01] [--sem-supabase]
   python scripts/receita_cnpj_import.py --mes 2026-11 resumo
 """
 import argparse
@@ -37,11 +37,12 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 BASE = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 from nichos import ETAPAS, ORDEM  # noqa: E402
+import cidades  # noqa: E402
 
 SHARE = "YggdBLfdninEJX9"
 WEBDAV = "https://arquivos.receitafederal.gov.br/public.php/webdav"
 RAW_DIR = os.path.join(BASE, "data", "receita")
-UF, CIDADE = "SP", "FRANCA"
+UF = "SP"
 
 ARQUIVOS = (["Municipios.zip", "Cnaes.zip", "Naturezas.zip", "Qualificacoes.zip", "Simples.zip"]
             + [f"Estabelecimentos{i}.zip" for i in range(10)]
@@ -134,17 +135,18 @@ def filtrar(mes):
     pasta = os.path.join(RAW_DIR, mes)
     p = lambda n: os.path.join(pasta, n)  # noqa: E731
 
-    cod_franca = next(r[0] for r in rows(p("Municipios.zip")) if r[1].strip().upper() == CIDADE)
+    nomes = {c["receita"]: k for k, c in cidades.CIDADES.items()}
+    cod_cidade = {r[0]: nomes[r[1].strip().upper()] for r in rows(p("Municipios.zip")) if r[1].strip().upper() in nomes}
     cnaes = {r[0]: r[1] for r in rows(p("Cnaes.zip"))}
     naturezas = {r[0]: r[1] for r in rows(p("Naturezas.zip"))}
     qualif = {r[0]: r[1] for r in rows(p("Qualificacoes.zip"))}
-    print(f"Franca = código {cod_franca} da Receita. {len(CNAE_ETAPA)} CNAEs de nichos.")
+    print(f"Cidades (código da Receita): {cod_cidade}. {len(CNAE_ETAPA)} CNAEs de nichos.")
 
     estab = {}
     for i in range(10):
         n = 0
         for r in rows(p(f"Estabelecimentos{i}.zip")):
-            if len(r) < 28 or r[20] != cod_franca or r[19] != UF or r[5] != "02":
+            if len(r) < 28 or r[20] not in cod_cidade or r[19] != UF or r[5] != "02":
                 continue
             principal = r[11]
             secundarias = [c for c in r[12].split(",") if c]
@@ -158,7 +160,7 @@ def filtrar(mes):
             cnpj = norm_cnpj(r[0] + r[1] + r[2])
             tel = next((f"({d}) {t}" for d, t in ((r[21], r[22]), (r[23], r[24])) if t.strip()), None)
             estab[cnpj] = {
-                "cnpj": cnpj, "basico": r[0], "matriz": r[3] == "1",
+                "cnpj": cnpj, "basico": r[0], "matriz": r[3] == "1", "cidade": cod_cidade[r[20]],
                 "nome_fantasia": r[4].strip() or None,
                 "data_abertura": data_iso(r[10]),
                 "cnae": principal, "cnaes_secundarios": secundarias, "etapa": etapa,
@@ -215,17 +217,19 @@ def filtrar(mes):
         })
         saida.append(e)
 
-    destino = os.path.join(RAW_DIR, f"franca-{mes}.json")
-    with open(destino, "w", encoding="utf-8") as f:
-        json.dump(saida, f, ensure_ascii=False)
-    print(f"\n✔ {len(saida)} empresas de Franca nos nichos salvas em {destino}")
-    resumo(mes)
+    for k in cidades.CIDADES:
+        lista = [e for e in saida if e["cidade"] == k]
+        destino = os.path.join(RAW_DIR, f"{k}-{mes}.json")
+        with open(destino, "w", encoding="utf-8") as f:
+            json.dump(lista, f, ensure_ascii=False)
+        print(f"\n✔ {len(lista)} empresas de {cidades.CIDADES[k]['nome']} nos nichos salvas em {destino}")
+        resumo(mes, k)
 
 
-def resumo(mes):
-    with open(os.path.join(RAW_DIR, f"franca-{mes}.json"), encoding="utf-8") as f:
+def resumo(mes, cidade=cidades.PADRAO):
+    with open(os.path.join(RAW_DIR, f"{cidade}-{mes}.json"), encoding="utf-8") as f:
         dados = json.load(f)
-    print(f"\n{len(dados)} empresas ativas de Franca nos nichos (data/receita/franca-{mes}.json)")
+    print(f"\n{len(dados)} empresas ativas de {cidades.CIDADES[cidade]['nome']} nos nichos (data/receita/{cidade}-{mes}.json)")
     por = Counter(d["etapa"] for d in dados)
     pri = Counter(d["etapa"] for d in dados if not d["via_secundaria"])
     mei = Counter(d["etapa"] for d in dados if d["mei"] and not d["via_secundaria"])
@@ -246,9 +250,11 @@ def limpar_inativos(mes, upload=True):
     import cnpj_frontend
 
     pasta = os.path.join(RAW_DIR, mes)
-    cod_franca = next(r[0] for r in rows(os.path.join(pasta, "Municipios.zip")) if r[1].strip().upper() == CIDADE)
+    nomes = {c["receita"]: k for k, c in cidades.CIDADES.items()}
+    cod_cidade = {r[0]: nomes[r[1].strip().upper()] for r in rows(os.path.join(pasta, "Municipios.zip")) if r[1].strip().upper() in nomes}
     with open(cnpj_frontend.JSON_PATH, encoding="utf-8") as f:
         base = json.load(f)
+    cidade_de = {norm_cnpj(r["cnpj"]): cidades.por_municipio(r.get("municipio")) for r in base}
     alvo = {norm_cnpj(r["cnpj"]) for r in base}
     situacao = {}
     for i in range(10):
@@ -256,7 +262,7 @@ def limpar_inativos(mes, upload=True):
             if len(r) > 20:
                 c = norm_cnpj(r[0] + r[1] + r[2])
                 if c in alvo:
-                    situacao[c] = (r[5], data_iso(r[6]), r[20] == cod_franca)
+                    situacao[c] = (r[5], data_iso(r[6]), cod_cidade.get(r[20]) == cidade_de.get(c))
         print(f"Estabelecimentos{i}: {len(situacao)}/{len(alvo)} conferidos", flush=True)
 
     sair, mudou_cidade, sumiu = [], [], []
@@ -312,10 +318,12 @@ def limpar_inativos(mes, upload=True):
     print(f"✔ Base local: {len(base)} -> {len(restante)} CNPJs (cópia do que saiu em data/receita/removidos-{mes}.json)")
 
 
-def importar(mes, etapa=None, desde=None, incluir_mei=True, incluir_secundaria=False, upload=True, maximo=None):
+def importar(mes, etapa=None, desde=None, incluir_mei=True, incluir_secundaria=False, upload=True, maximo=None,
+             cidade=cidades.PADRAO):
     import fichario_cnpj_manager as fm  # usa a mesma checagem de duplicidade/ligação a leads
+    cid = cidades.get(cidade)
 
-    with open(os.path.join(RAW_DIR, f"franca-{mes}.json"), encoding="utf-8") as f:
+    with open(os.path.join(RAW_DIR, f"{cidade}-{mes}.json"), encoding="utf-8") as f:
         dados = json.load(f)
     sel = [d for d in dados
            if (not etapa or d["etapa"] == etapa)
@@ -327,7 +335,7 @@ def importar(mes, etapa=None, desde=None, incluir_mei=True, incluir_secundaria=F
         sel = sel[:maximo]
     print(f"Selecionadas {len(sel)} empresas da Receita para importar.")
 
-    m = fm.FicharioManager()
+    m = fm.FicharioManager(cidade=cid["nome"], uf=cid["uf"])
     m.load_existing_leads()
     ja = {norm_cnpj(c) for c in m.already_collected_cnpjs}
 
@@ -362,8 +370,8 @@ def importar(mes, etapa=None, desde=None, incluir_mei=True, incluir_secundaria=F
                 d["porte"], "acima de R$ 4,8 milhões/ano ou não enquadrada"),
             "faturamento_estimado_central": 0.0, "funcionarios_estimados": 0,
             "logradouro": d["logradouro"], "numero": d["numero"], "complemento": d["complemento"],
-            "bairro": bairro, "cep": d["cep"], "municipio": CIDADE, "uf": UF,
-            "endereco_completo": f"{d['logradouro']}, {d['numero']} - {bairro}, Franca-SP",
+            "bairro": bairro, "cep": d["cep"], "municipio": cid["receita"], "uf": UF,
+            "endereco_completo": f"{d['logradouro']}, {d['numero']} - {bairro}, {cid['nome']}-{UF}",
             "telefone": d["telefone"], "email": d["email"], "socios": d["socios"],
             "simples_nacional": d["simples_nacional"], "natureza_juridica": d["natureza_juridica"],
             "matched_lead_id": lead["id"] if lead else None, "match_type": tipo,
@@ -393,6 +401,8 @@ def main():
                     help="Incluir empresas cujo nicho aparece só no CNAE secundário")
     ap.add_argument("--max", type=int, help="Máximo de empresas nesta importação")
     ap.add_argument("--sem-supabase", action="store_true")
+    ap.add_argument("--cidade", choices=list(cidades.CIDADES), default=cidades.PADRAO,
+                    help="Cidade para importar/resumir (filtrar e limpar valem para todas)")
     a = ap.parse_args()
     for acao in a.acoes:
         if acao == "baixar":
@@ -402,10 +412,10 @@ def main():
         elif acao == "limpar":
             limpar_inativos(a.mes, not a.sem_supabase)
         elif acao == "resumo":
-            resumo(a.mes)
+            resumo(a.mes, a.cidade)
         else:
             importar(a.mes, a.etapa, a.novas_desde, not a.sem_mei, a.incluir_secundaria,
-                     not a.sem_supabase, a.max)
+                     not a.sem_supabase, a.max, a.cidade)
 
 
 if __name__ == "__main__":

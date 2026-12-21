@@ -19,23 +19,49 @@ import urllib.parse
 import urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-OSM_PATH = os.path.join(os.path.dirname(HERE), "data", "osm", "franca-osm.json")
-BBOX = "-20.65,-47.50,-20.42,-47.30"
-QUERY = (f'[out:json][timeout:240];(way["highway"]["name"]({BBOX});'
-         f'node["addr:housenumber"]["addr:street"]({BBOX});way["addr:housenumber"]["addr:street"]({BBOX}););out geom;')
+sys.path.insert(0, HERE)
+import cidades  # noqa: E402
+
+BASE = os.path.dirname(HERE)
+OSM_PATH = cidades.osm_path(BASE, "franca")
+
+
+def query(chave):
+    bb = cidades.bbox_str(chave)
+    return (f'[out:json][timeout:240];(way["highway"]["name"]({bb});'
+            f'node["addr:housenumber"]["addr:street"]({bb});way["addr:housenumber"]["addr:street"]({bb}););out geom;')
 
 M_LAT = 110_574.0
 M_LNG = 111_320.0 * math.cos(math.radians(20.54))
 
 
-def baixar():
-    os.makedirs(os.path.dirname(OSM_PATH), exist_ok=True)
-    req = urllib.request.Request("https://overpass-api.de/api/interpreter",
-                                 data=urllib.parse.urlencode({"data": QUERY}).encode(),
-                                 headers={"User-Agent": "CityMapHub-Franca/2.1"})
-    with urllib.request.urlopen(req, timeout=300) as r, open(OSM_PATH, "wb") as f:
-        f.write(r.read())
-    print(f"✔ {OSM_PATH} ({os.path.getsize(OSM_PATH) / 1e6:.1f} MB)")
+def overpass(q, destino, timeout=300):
+    """Baixa do Overpass tentando os servidores públicos em sequência."""
+    import time
+    os.makedirs(os.path.dirname(destino), exist_ok=True)
+    erro = None
+    for tentativa in range(4):
+        for url in ("https://overpass-api.de/api/interpreter", "https://overpass.private.coffee/api/interpreter",
+                    "https://maps.mail.ru/osm/tools/overpass/api/interpreter"):
+            try:
+                req = urllib.request.Request(url, data=urllib.parse.urlencode({"data": q}).encode(),
+                                             headers={"User-Agent": "CityMapHub/2.2"})
+                with urllib.request.urlopen(req, timeout=timeout) as r:
+                    dados = r.read()
+                json.loads(dados)  # resposta válida?
+                with open(destino, "wb") as f:
+                    f.write(dados)
+                print(f"✔ {destino} ({len(dados) / 1e6:.1f} MB) via {url.split('/')[2]}")
+                return
+            except Exception as e:  # noqa: BLE001
+                erro = e
+                print(f"  {url.split('/')[2]}: {e}")
+        time.sleep(20 * (tentativa + 1))
+    raise RuntimeError(f"Overpass indisponível: {erro}")
+
+
+def baixar(chave="franca"):
+    overpass(query(chave), cidades.osm_path(BASE, chave))
 
 
 def xy(lat, lng):
@@ -109,10 +135,10 @@ def chain_ways(ways):
 
 
 class Streets:
-    def __init__(self, same_street, street_tokens):
+    def __init__(self, same_street, street_tokens, chave="franca"):
         self.same_street = same_street
         self.street_tokens = street_tokens
-        with open(OSM_PATH, encoding="utf-8") as f:
+        with open(cidades.osm_path(BASE, chave), encoding="utf-8") as f:
             els = json.load(f)["elements"]
         by_name, self.addr_points = {}, []
         for e in els:
@@ -142,7 +168,7 @@ class Streets:
             cands |= self.by_token.get(t, set())
         found = [n for n in cands if self.same_street(street, n)]
         tk = self.street_tokens(street)
-        found.sort(key=lambda n: -len(tk & self.street_tokens(n)))  # mais palavras em comum primeiro
+        found.sort(key=lambda n: (-len(tk & self.street_tokens(n)), n))  # mais palavras em comum primeiro; empate: ordem fixa
         self._find_cache[street] = found
         return found
 
@@ -226,4 +252,7 @@ class Streets:
 
 if __name__ == "__main__":
     if "--baixar" in sys.argv:
-        baixar()
+        # python scripts/osm_streets.py --baixar [orlandia ...]   (sem cidade: todas)
+        alvo = [a for a in sys.argv[1:] if a in cidades.CIDADES] or list(cidades.CIDADES)
+        for k in alvo:
+            baixar(k)

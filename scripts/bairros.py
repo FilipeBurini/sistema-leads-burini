@@ -17,11 +17,15 @@ from collections import defaultdict
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 BASE = os.path.dirname(HERE)
-OSM_BAIRROS = os.path.join(BASE, "data", "osm", "franca-bairros.json")
-BBOX = "-20.65,-47.50,-20.42,-47.30"
-QUERY = (f'[out:json][timeout:180];(node["place"~"neighbourhood|suburb|quarter"]({BBOX});'
-         f'way["place"~"neighbourhood|suburb|quarter"]({BBOX});relation["place"~"neighbourhood|suburb|quarter"]({BBOX});'
-         f'way["landuse"="residential"]["name"]({BBOX}););out center tags;')
+sys.path.insert(0, HERE)
+import cidades  # noqa: E402
+
+
+def query(chave):
+    bb = cidades.bbox_str(chave)
+    return (f'[out:json][timeout:180];(node["place"~"neighbourhood|suburb|quarter"]({bb});'
+            f'way["place"~"neighbourhood|suburb|quarter"]({bb});relation["place"~"neighbourhood|suburb|quarter"]({bb});'
+            f'way["landuse"="residential"]["name"]({bb}););out center tags;')
 
 ABREV = {"jd": "jardim", "jdm": "jardim", "vl": "vila", "pq": "parque", "res": "residencial", "cj": "conjunto",
          "conj": "conjunto", "prq": "parque", "chac": "chacara", "lot": "loteamento", "n": "nossa", "sra": "senhora",
@@ -43,16 +47,13 @@ def dist_m(a, b):
     return math.hypot(dx, dy)
 
 
-def baixar():
-    req = urllib.request.Request("https://overpass-api.de/api/interpreter",
-                                 data=urllib.parse.urlencode({"data": QUERY}).encode(),
-                                 headers={"User-Agent": "CityMapHub-Franca/2.1"})
-    with urllib.request.urlopen(req, timeout=240) as r, open(OSM_BAIRROS, "wb") as f:
-        f.write(r.read())
+def baixar(chave="franca"):
+    from osm_streets import overpass
+    overpass(query(chave), cidades.osm_path(BASE, chave, "bairros"), timeout=240)
 
 
-def bairro_google(address):
-    m = re.search(r",\s*\d+[^-]*-\s*([^,]+),\s*Franca", address or "")
+def bairro_google(address, cidade="Franca"):
+    m = re.search(r",\s*\d+[^-]*-\s*([^,]+),\s*" + re.escape(cidade), address or "")
     return m.group(1) if m else None
 
 
@@ -61,10 +62,12 @@ GENERICOS = {"jardim", "vila", "parque", "residencial", "conjunto", "loteamento"
 
 
 class Bairros:
-    def __init__(self, places):
+    def __init__(self, places, cidade="franca"):
+        nome = cidades.CIDADES[cidade]["nome"]
+        osm_bairros = cidades.osm_path(BASE, cidade, "bairros")
         pts = defaultdict(list)
         for p in places:
-            b = bairro_google(p.get("address"))
+            b = bairro_google(p.get("address"), nome)
             if b and p.get("lat") and p.get("lng"):
                 pts[chave(b)].append((float(p["lat"]), float(p["lng"])))
         self.centro = {}
@@ -72,8 +75,8 @@ class Bairros:
             if len(v) >= 3:  # mediana resiste a um local errado
                 self.centro[k] = (statistics.median(x for x, _ in v), statistics.median(y for _, y in v))
         self.n_google = len(self.centro)
-        if os.path.exists(OSM_BAIRROS):
-            with open(OSM_BAIRROS, encoding="utf-8") as f:
+        if os.path.exists(osm_bairros):
+            with open(osm_bairros, encoding="utf-8") as f:
                 for e in json.load(f)["elements"]:
                     nome = e.get("tags", {}).get("name")
                     c = (e.get("lat"), e.get("lon")) if e["type"] == "node" else (
@@ -107,4 +110,6 @@ class Bairros:
 
 if __name__ == "__main__":
     if "--baixar" in sys.argv:
-        baixar()
+        alvo = [a for a in sys.argv[1:] if a in cidades.CIDADES] or list(cidades.CIDADES)
+        for k in alvo:
+            baixar(k)

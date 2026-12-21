@@ -1,0 +1,673 @@
+{
+  "version": 0.6,
+  "generator": "Overpass API 0.7.62.11 87bfad18",
+  "osm3s": {
+    "timestamp_osm_base": "2026-12-21T11:32:18Z",
+    "copyright": "The data included in this document is from www.openstreetmap.org. The data is made available under ODbL."
+  },
+  "elements": [
+
+{
+  "type": "node",
+  "id": 4648643696,
+  "lat": -20.7236796,
+  "lon": -47.8986895,
+  "tags": {
+    "name": "Jardim Recreio",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "way",
+  "id": 470431891,
+  "center": {
+    "lat": -20.7090558,
+    "lon": -47.8862871
+  },
+  "tags": {
+    "name": "Jardim Teixeira",
+    "place": "suburb"
+  }
+},
+{
+  "type": "way",
+  "id": 470431892,
+  "center": {
+    "lat": -20.7046542,
+    "lon": -47.8855820
+  },
+  "tags": {
+    "name": "Vila COMOVE",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "way",
+  "id": 470431893,
+  "center": {
+    "lat": -20.7109295,
+    "lon": -47.8809215
+  },
+  "tags": {
+    "name": "Jardim Prado",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "way",
+  "id": 470431894,
+  "center": {
+    "lat": -20.7276707,
+    "lon": -47.8866301
+  },
+  "tags": {
+    "name": "Jardim Bandeirantes",
+    "place": "suburb"
+  }
+},
+{
+  "type": "way",
+  "id": 470431895,
+  "center": {
+    "lat": -20.7187585,
+    "lon": -47.8803969
+  },
+  "tags": {
+    "name": "Vila Marcussi",
+    "place": "suburb"
+  }
+},
+{
+  "type": "way",
+  "id": 470431896,
+  "center": {
+    "lat": -20.7194487,
+    "lon": -47.8870105
+  },
+  "tags": {
+    "name": "Centro",
+    "place": "suburb"
+  }
+},
+{
+  "type": "way",
+  "id": 470431897,
+  "center": {
+    "lat": -20.6996163,
+    "lon": -47.8880010
+  },
+  "tags": {
+    "name": "Jardim Cecchini",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "way",
+  "id": 470431898,
+  "center": {
+    "lat": -20.7041817,
+    "lon": -47.8965047
+  },
+  "tags": {
+    "name": "Distrito Industrial",
+    "place": "suburb"
+  }
+},
+{
+  "type": "way",
+  "id": 470431899,
+  "center": {
+    "lat": -20.7172495,
+    "lon": -47.8949001
+  },
+  "tags": {
+    "name": "Jardim Anhanguera",
+    "place": "suburb"
+  }
+},
+{
+  "type": "way",
+  "id": 470431900,
+  "center": {
+    "lat": -20.7197829,
+    "lon": -47.8945377
+  },
+  "tags": {
+    "name": "Jardim Paraíso",
+    "place": "suburb"
+  }
+},
+{
+  "type": "way",
+  "id": 470431901,
+  "center": {
+    "lat": -20.7060429,
+    "lon": -47.9033475
+  },
+  "tags": {
+    "name": "Conjunto Habitacional Minha Casa Minha Vida",
+    "place": "neighbourhood"
+  }
+},
+{
+  "type": "way",
+  "id": 470431902,
+  "center": {
+    "lat": -20.7098493,
+    "lon": -47.9042161
+  },
+  "tags": {
+    "name": "Jardim São João",
+    "place": "suburb"
+  }
+},
+{
+  "type": "way",
+  "id": 470431903,
+  "center": {
+    "lat": -20.7062024,
+    "lon": -47.9013847
+  },
+  "tags": {
+    "name": "Conjunto Habitacional Dr. Júlio Bucci",
+    "place": "suburb"
+  }
+},
+{
+  "type": "way",
+  "id": 470431904,
+  "center": {
+    "lat": -20.7069795,
+    "lon": -47.8969626
+  },
+  "tags": {
+    "name": "Jardim São Francisco",
+    "place": "suburb"
+  }
+},
+{
+  "type": "way",
+  "id": 470431905,
+  "center": {
+    "lat": -20.7080398,
+    "lon": -47.8967058
+  },
+  "tags": {
+    "name": "Jardim Cidade Alta",
+    "place": "suburb"
+  }
+},
+{
+  "type": "way",
+  "id": 470431906,
+  "center": {
+    "lat": -20.7109623,
+    "lon": -47.8984782
+  },
+  "tags": {
+    "name": "Jardim Cidade Alta II",
+    "place": "suburb"
+  }
+},
+{
+  "type": "way",
+  "id": 470431907,
+  "center": {
+    "lat": -20.7106594,
+    "lon": -47.8947737
+  },
+  "tags": {
+    "name": "Jardim Cidade Alta III",
+    "place": "suburb"
+  }
+},
+{
+  "type": "way",
+  "id": 470686631,
+  "center": {
+    "lat": -20.7205341,
+    "lon": -47.8963720
+  },
+  "tags": {
+    "name": "Jardim Nova Orlândia II",
+    "place": "suburb"
+  }
+},
+{
+  "type": "way",
+  "id": 470686632,
+  "center": {
+    "lat": -20.7271342,
+    "lon": -47.8955508
+  },
+  "tags": {
+    "name": "Jardim Ciranda",
+    "place": "suburb"
+  }
+},
+{
+  "type": "way",
+  "id": 470686633,
+  "center": {
+    "lat": -20.7257418,
+    "lon": -47.8986365
+  },
+  "tags": {
+    "name": "Jardim Nova Orlândia",
+    "place": "suburb"
+  }
+},
+{
+  "type": "way",
+  "id": 470686634,
+  "center": {
+    "lat": -20.7273557,
+    "lon": -47.8615826
+  },
+  "tags": {
+    "name": "Jardim Jequitibá",
+    "place": "suburb"
+  }
+},
+{
+  "type": "way",
+  "id": 470686635,
+  "center": {
+    "lat": -20.7259704,
+    "lon": -47.8620402
+  },
+  "tags": {
+    "name": "Conjunto Habitacional Orlândia F",
+    "place": "suburb"
+  }
+},
+{
+  "type": "way",
+  "id": 470686636,
+  "center": {
+    "lat": -20.7277839,
+    "lon": -47.8654468
+  },
+  "tags": {
+    "name": "Jardim Santo Expedito",
+    "place": "suburb"
+  }
+},
+{
+  "type": "way",
+  "id": 470686637,
+  "center": {
+    "lat": -20.7232931,
+    "lon": -47.8654304
+  },
+  "tags": {
+    "name": "Jardim Parisi",
+    "place": "suburb"
+  }
+},
+{
+  "type": "way",
+  "id": 470686638,
+  "center": {
+    "lat": -20.7247207,
+    "lon": -47.8690068
+  },
+  "tags": {
+    "name": "Jardim Alto da Boa Vista",
+    "place": "suburb"
+  }
+},
+{
+  "type": "way",
+  "id": 470686639,
+  "center": {
+    "lat": -20.7217437,
+    "lon": -47.8619551
+  },
+  "tags": {
+    "name": "Jardim Aroeira",
+    "place": "suburb"
+  }
+},
+{
+  "type": "way",
+  "id": 470696112,
+  "center": {
+    "lat": -20.7210845,
+    "lon": -47.8667947
+  },
+  "tags": {
+    "name": "Conjunto Habitacional Orlândia E",
+    "place": "suburb"
+  }
+},
+{
+  "type": "way",
+  "id": 470696114,
+  "center": {
+    "lat": -20.7216917,
+    "lon": -47.8699450
+  },
+  "tags": {
+    "name": "Residencial Santa Helena",
+    "place": "suburb"
+  }
+},
+{
+  "type": "way",
+  "id": 470696115,
+  "center": {
+    "lat": -20.7201562,
+    "lon": -47.8683205
+  },
+  "tags": {
+    "name": "Jardim Leonor Degiovani",
+    "place": "suburb"
+  }
+},
+{
+  "type": "way",
+  "id": 470696116,
+  "center": {
+    "lat": -20.7190109,
+    "lon": -47.8697319
+  },
+  "tags": {
+    "name": "Residencial Cleire Degiovanni Pizzo",
+    "place": "suburb"
+  }
+},
+{
+  "type": "way",
+  "id": 470696118,
+  "center": {
+    "lat": -20.7210779,
+    "lon": -47.8780302
+  },
+  "tags": {
+    "name": "Paulo Jurca",
+    "place": "suburb"
+  }
+},
+{
+  "type": "way",
+  "id": 470696119,
+  "center": {
+    "lat": -20.7215699,
+    "lon": -47.8734564
+  },
+  "tags": {
+    "name": "Jardim Formoso",
+    "place": "suburb"
+  }
+},
+{
+  "type": "way",
+  "id": 470696121,
+  "center": {
+    "lat": -20.7149616,
+    "lon": -47.8741441
+  },
+  "tags": {
+    "name": "Jardim Boa Vista",
+    "place": "suburb"
+  }
+},
+{
+  "type": "way",
+  "id": 470696124,
+  "center": {
+    "lat": -20.7131038,
+    "lon": -47.8786628
+  },
+  "tags": {
+    "name": "Jardim dos Servidores",
+    "place": "suburb"
+  }
+},
+{
+  "type": "way",
+  "id": 470696125,
+  "center": {
+    "lat": -20.7127046,
+    "lon": -47.8767083
+  },
+  "tags": {
+    "name": "Jardim Benini",
+    "place": "suburb"
+  }
+},
+{
+  "type": "way",
+  "id": 470696127,
+  "center": {
+    "lat": -20.7116866,
+    "lon": -47.8694872
+  },
+  "tags": {
+    "name": "Conjunto Habitacional 1º de Maio",
+    "place": "suburb"
+  }
+},
+{
+  "type": "way",
+  "id": 470696128,
+  "center": {
+    "lat": -20.7115855,
+    "lon": -47.8675614
+  },
+  "tags": {
+    "name": "Conjunto Habitacional José Luis Simões",
+    "place": "suburb"
+  }
+},
+{
+  "type": "way",
+  "id": 470696130,
+  "center": {
+    "lat": -20.7098005,
+    "lon": -47.8659033
+  },
+  "tags": {
+    "name": "Conjunto Habitacional Max Leonardo Define",
+    "place": "suburb"
+  }
+},
+{
+  "type": "way",
+  "id": 470696131,
+  "center": {
+    "lat": -20.7121680,
+    "lon": -47.8656765
+  },
+  "tags": {
+    "name": "Conjunto Habitacional Zita de Oliveira Siena",
+    "place": "suburb"
+  }
+},
+{
+  "type": "way",
+  "id": 470696132,
+  "center": {
+    "lat": -20.7156071,
+    "lon": -47.8676857
+  },
+  "tags": {
+    "name": "Jardim Siena",
+    "place": "suburb"
+  }
+},
+{
+  "type": "way",
+  "id": 470696134,
+  "center": {
+    "lat": -20.7171231,
+    "lon": -47.8599695
+  },
+  "tags": {
+    "name": "Jardim Santa Rita",
+    "place": "suburb"
+  }
+},
+{
+  "type": "way",
+  "id": 470696136,
+  "center": {
+    "lat": -20.7122869,
+    "lon": -47.8573467
+  },
+  "tags": {
+    "name": "Jardim José Vieira Brazão",
+    "place": "suburb"
+  }
+},
+{
+  "type": "way",
+  "id": 470707475,
+  "center": {
+    "lat": -20.7410859,
+    "lon": -47.8741189
+  },
+  "tags": {
+    "name": "Jardim Timboré",
+    "place": "suburb"
+  }
+},
+{
+  "type": "way",
+  "id": 504338267,
+  "center": {
+    "lat": -20.7134649,
+    "lon": -47.8626369
+  },
+  "tags": {
+    "name": "Jardim Vista Linda",
+    "place": "suburb",
+    "website": "https://arjempreendimentos.com.br/index.php/empreendimentos/loteamento-vista-linda"
+  }
+},
+{
+  "type": "way",
+  "id": 544680110,
+  "center": {
+    "lat": -20.7074770,
+    "lon": -47.8659792
+  },
+  "tags": {
+    "name": "Jardim Morada do Sol",
+    "place": "suburb"
+  }
+},
+{
+  "type": "way",
+  "id": 544680111,
+  "center": {
+    "lat": -20.7080649,
+    "lon": -47.8721269
+  },
+  "tags": {
+    "name": "Condominio Quebec",
+    "place": "suburb"
+  }
+},
+{
+  "type": "way",
+  "id": 544680112,
+  "center": {
+    "lat": -20.7079471,
+    "lon": -47.8706824
+  },
+  "tags": {
+    "name": "Condominio Torino",
+    "place": "suburb"
+  }
+},
+{
+  "type": "way",
+  "id": 611327724,
+  "center": {
+    "lat": -20.7079602,
+    "lon": -47.8720843
+  },
+  "tags": {
+    "access": "private",
+    "landuse": "residential",
+    "name": "Condomínio Quebec"
+  }
+},
+{
+  "type": "way",
+  "id": 611327726,
+  "center": {
+    "lat": -20.7078392,
+    "lon": -47.8707363
+  },
+  "tags": {
+    "access": "private",
+    "landuse": "residential",
+    "name": "Condomínio Torino"
+  }
+},
+{
+  "type": "way",
+  "id": 616141316,
+  "center": {
+    "lat": -20.7584735,
+    "lon": -47.8515358
+  },
+  "tags": {
+    "name": "Jardim Canaã",
+    "place": "suburb"
+  }
+},
+{
+  "type": "way",
+  "id": 746028137,
+  "center": {
+    "lat": -20.7071409,
+    "lon": -47.8778068
+  },
+  "tags": {
+    "name": "Jardim das Paineiras",
+    "place": "suburb"
+  }
+},
+{
+  "type": "way",
+  "id": 1185627108,
+  "center": {
+    "lat": -20.7071928,
+    "lon": -47.8740838
+  },
+  "tags": {
+    "name": "Jardim Jacarandá",
+    "place": "suburb"
+  }
+},
+{
+  "type": "way",
+  "id": 1246108807,
+  "center": {
+    "lat": -20.7054880,
+    "lon": -47.8712486
+  },
+  "tags": {
+    "landuse": "residential",
+    "name": "Condomínio Paris"
+  }
+},
+{
+  "type": "way",
+  "id": 1246108808,
+  "center": {
+    "lat": -20.7055310,
+    "lon": -47.8711967
+  },
+  "tags": {
+    "name": "Condomínio Paris",
+    "place": "suburb"
+  }
+}
+
+  ]
+}
