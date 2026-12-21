@@ -22,6 +22,14 @@ const ROUTES_KEY = 'citymap_saved_routes_v1';
 const PREFS_KEY = 'citymap_v2_prefs';
 const COORDS_KEY = 'map_last_user_coords';
 const CITY_CENTER = [-20.5386, -47.4009];
+/* Cidades atendidas (iguais a scripts/cidades.py): centro e área [sul, oeste, norte, leste] */
+const CITIES = {
+  franca: { n: 'Franca', c: [-20.5386, -47.4009], b: [-20.65, -47.50, -20.42, -47.30], r: 'FRANCA' },
+  sao_joaquim_da_barra: { n: 'São Joaquim da Barra', c: [-20.5815, -47.8608], b: [-20.63, -47.91, -20.53, -47.81], r: 'SAO JOAQUIM DA BARRA' },
+  orlandia: { n: 'Orlândia', c: [-20.7203, -47.8867], b: [-20.77, -47.94, -20.67, -47.83], r: 'ORLANDIA' },
+};
+const cityFromCoords = (lat, lng) => Object.keys(CITIES).find(k => { const [s, w, n, e] = CITIES[k].b; return lat >= s && lat <= n && lng >= w && lng <= e; }) || null;
+const cityFromReceita = m => (m && Object.keys(CITIES).find(k => CITIES[k].r === String(m).toUpperCase())) || 'franca';
 const DAY = 864e5;
 
 const SEGMENTS = {
@@ -187,7 +195,7 @@ const S = {
   q: '',
   sort: prefs.sort || 'score',
   radius: prefs.radius ?? null,
-  seg: new Set(), sub: new Set(), months: new Set(), monthYear: new Date().getFullYear(), mac: new Set(), src: new Set(), cap: new Set(), pot: new Set(), porte: new Set(), age: new Set(),
+  city: new Set((prefs.city || []).filter(k => CITIES[k])), seg: new Set(), sub: new Set(), months: new Set(), monthYear: new Date().getFullYear(), mac: new Set(), src: new Set(), cap: new Set(), pot: new Set(), porte: new Set(), age: new Set(),
   hideChains: true, hideGhost: false, onlyWa: false, onlyHigh: false, onlyRoute: false, onlyExact: false,
   sel: null,
   route: [],
@@ -209,7 +217,7 @@ const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 function readJSON(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }
 function writeJSON(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { console.warn('localStorage cheio?', e); toast('Sem espaço no armazenamento do navegador. Exporte um backup.', 'ri-error-warning-line'); return false; } }
-function savePrefs() { writeJSON(PREFS_KEY, { stage: S.stage, sort: S.sort, radius: S.radius, goal: S.goal }); }
+function savePrefs() { writeJSON(PREFS_KEY, { stage: S.stage, sort: S.sort, radius: S.radius, goal: S.goal, city: [...S.city] }); }
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const norm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 function km(a, b) {
@@ -308,6 +316,7 @@ function enrich(p) {
   if (!p.commercialSegment || p.commercialSegment === 'novo_cnpj' || !SEGMENTS[p.commercialSegment]) p.commercialSegment = classify(p);
   p.isHighTicket = HIGH_TICKET.includes(p.commercialSegment);
   p.lat = Number(p.lat); p.lng = Number(p.lng);
+  if (!p.city) p.city = cityFromCoords(p.lat, p.lng) || 'franca';
   const rv = String(p.description || '').match(/(\d[\d.]*)\s*avalia/);
   p._reviews = rv ? Number(rv[1].replace(/\./g, '')) : 0;
   indexSearch(p);
@@ -441,8 +450,9 @@ function mergeCnpj() {
       id, isFromGoogle: false, isFromCnpj: true,
       // MEI: a razão social começa com o CNPJ ("68.634.398 GABRIELA ..."); mostra só o nome
       name: c.nome_fantasia || String(c.razao_social || '').replace(/^\d{2}\.\d{3}\.\d{3}\s+/, ''), subCategory: c.cnae_descricao || 'Receita Federal',
-      address: c.endereco_completo || `${c.logradouro || ''}, ${c.numero || 'S/N'} - ${c.bairro || ''}, Franca - SP`,
-      neighborhood: c.bairro || '', lat: hasCoords ? c.lat : CITY_CENTER[0], lng: hasCoords ? c.lng : CITY_CENTER[1],
+      address: c.endereco_completo || `${c.logradouro || ''}, ${c.numero || 'S/N'} - ${c.bairro || ''}, ${CITIES[cityFromReceita(c.municipio)].n} - SP`,
+      city: cityFromReceita(c.municipio),
+      neighborhood: c.bairro || '', lat: hasCoords ? c.lat : CITIES[cityFromReceita(c.municipio)].c[0], lng: hasCoords ? c.lng : CITIES[cityFromReceita(c.municipio)].c[1],
       geoApprox: !hasCoords || APPROX_GEOCODE.includes(c.geocode_method), geocodeMethod: c.geocode_method,
       noMap: !hasCoords || c.geocode_method === 'city_center_fallback',
       phone: c.telefone || '', whatsapp: (c.telefone || '').replace(/\D/g, ''),
@@ -698,6 +708,7 @@ function base(opts = {}) {
     if (S.hideGhost && p.isGhostSuspect) return false;
     if (S.onlyWa && !waNumber(p)) return false;
     if (S.onlyHigh && !p.isHighTicket) return false;
+    if (S.city.size && !S.city.has(p.city)) return false;
     if (S.seg.size && !S.seg.has(p.commercialSegment)) return false;
     if (S.sub.size && subSegs.has(p.commercialSegment) && !S.sub.has(p.commercialSegment + ':' + subOf(p))) return false;
     if (S.months.size && !S.months.has(ymOf(p))) return false;
@@ -748,6 +759,7 @@ function renderSeg(b) {
 }
 function activeFilterChips() {
   const out = [];
+  S.city.forEach(v => out.push(['city', v, CITIES[v]?.n || v]));
   S.seg.forEach(v => out.push(['seg', v, SEGMENTS[v]?.[0] || v]));
   S.sub.forEach(v => { const [sg, k] = v.split(':'); out.push(['sub', v, subName(sg, k)]); });
   if (S.months.size) out.push(['opened', 'all', 'Aberta em ' + monthsLabel()]);
@@ -829,7 +841,10 @@ let curTile = 'base';
 const markers = new Map();
 
 function initMap() {
-  map = L.map('map', { zoomControl: false, preferCanvas: false }).setView(S.me, 15);
+  // cidade escolhida antes: abre nela se você não estiver lá
+  const cidadeSalva = S.city.size === 1 ? [...S.city][0] : null;
+  const inicio = cidadeSalva && cityFromCoords(S.me[0], S.me[1]) !== cidadeSalva ? CITIES[cidadeSalva].c : S.me;
+  map = L.map('map', { zoomControl: false, preferCanvas: false }).setView(inicio, inicio === S.me ? 15 : 14);
   L.control.zoom({ position: 'bottomright' }).addTo(map);
   tiles.base = L.tileLayer('https://tile.openstreetmap.de/{z}/{x}/{y}.png', { maxZoom: 19, className: 'soft-tiles', attribution: '© OpenStreetMap' });
   tiles.sat = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19, attribution: '© Esri' });
@@ -908,7 +923,7 @@ function startGps() {
     if (meCircle) meCircle.setLatLng(S.me).setRadius(accuracy);
     else meCircle = L.circle(S.me, { radius: accuracy, color: '#0284c7', weight: 0, fillOpacity: .08, interactive: false }).addTo(map);
     $('#locBtn').classList.add('on', 'pulse');
-    if (first) { map.setView(S.me, Math.max(map.getZoom(), 15)); renderAll(); }
+    if (first) { if (!S.city.size || S.city.has(cityFromCoords(S.me[0], S.me[1]))) map.setView(S.me, Math.max(map.getZoom(), 15)); renderAll(); }
     else throttledGpsRender();
   }, err => {
     console.warn('GPS', err.message);
@@ -1293,6 +1308,9 @@ function renderDash() {
    ========================================================= */
 function renderFilterPop() {
   const b = S.places;
+  const cityCount = {}; b.forEach(p => { cityCount[p.city] = (cityCount[p.city] || 0) + 1; });
+  $('#fCity').innerHTML = Object.entries(CITIES).filter(([k]) => cityCount[k]).map(([k, c]) =>
+    `<button class="chip ${S.city.has(k) ? 'on' : ''}" data-t="city" data-v="${k}"><i class="ri-building-2-line"></i>${c.n} <b>${cityCount[k].toLocaleString('pt-BR')}</b></button>`).join('');
   const segCount = {}; b.forEach(p => segCount[p.commercialSegment] = (segCount[p.commercialSegment] || 0) + 1);
   $('#fSeg').innerHTML = Object.entries(SEGMENTS).filter(([k]) => segCount[k]).map(([k, [n, i]]) => `<button class="chip ${S.seg.has(k) ? 'on' : ''}" data-t="seg" data-v="${k}"><i class="${i}"></i>${n} <b>${segCount[k]}</b></button>`).join('');
   // subtipos dos segmentos escolhidos
@@ -1330,8 +1348,17 @@ function renderFilterPop() {
   $('#fChains').checked = S.hideChains; $('#fGhost').checked = S.hideGhost; $('#fWa').checked = S.onlyWa; $('#fHigh').checked = S.onlyHigh;
   $('#fCount').textContent = byStage(base(), S.stage).length.toLocaleString('pt-BR');
 }
+// Cidade escolhida: o mapa vai até ela; o raio (contado a partir de você) só vale se você estiver nela
+function cityChanged() {
+  savePrefs();
+  const ks = [...S.city];
+  if (!ks.length || !map) return;
+  if (S.radius && !ks.includes(cityFromCoords(S.me[0], S.me[1]))) { S.radius = null; savePrefs(); toast('Raio desligado: você está fora da cidade escolhida.', 'ri-information-line'); }
+  if (ks.length === 1) map.flyTo(CITIES[ks[0]].c, 14, { duration: .6 });
+  else map.flyToBounds(ks.map(k => CITIES[k].c), { padding: [60, 60], duration: .6 });
+}
 function resetFilters() {
-  S.seg.clear(); S.sub.clear(); S.months.clear(); S.mac.clear(); S.src.clear(); S.cap.clear(); S.pot.clear(); S.porte.clear(); S.age.clear();
+  S.city.clear(); S.seg.clear(); S.sub.clear(); S.months.clear(); S.mac.clear(); S.src.clear(); S.cap.clear(); S.pot.clear(); S.porte.clear(); S.age.clear();
   S.hideChains = true; S.hideGhost = false; S.onlyWa = false; S.onlyHigh = false; S.onlyRoute = false; S.onlyExact = false;
   S.q = ''; $('#search').value = '';
   renderAll();
@@ -1371,7 +1398,7 @@ async function geocode() {
   const q = $('#pmAddr').value.trim(); if (!q) return toast('Digite o endereço primeiro.', 'ri-information-line');
   $('#pmGeo').disabled = true;
   try {
-    const r = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=br&q=${encodeURIComponent(/franca/i.test(q) ? q : q + ', Franca - SP')}`, { headers: { 'Accept-Language': 'pt-BR' } });
+    const r = await fetch(`https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=br&q=${encodeURIComponent(Object.values(CITIES).some(c => norm(q).includes(norm(c.n))) ? q : q + `, ${CITIES[[...S.city][0] || cityFromCoords(S.me[0], S.me[1]) || 'franca'].n} - SP`)}`, { headers: { 'Accept-Language': 'pt-BR' } });
     const j = await r.json();
     if (j[0]) { $('#pmLat').value = (+j[0].lat).toFixed(6); $('#pmLng').value = (+j[0].lon).toFixed(6); toast('Coordenadas encontradas.'); map.setView([+j[0].lat, +j[0].lon], 17); }
     else toast('Endereço não encontrado. Clique com o botão direito no mapa para marcar o ponto.', 'ri-error-warning-line');
@@ -1499,7 +1526,7 @@ function bind() {
       const [t, v] = b.dataset.rm.split('|');
       if (t === 'flag') S[v] = v === 'hideChains';
       else if (t === 'opened') S.months.clear();
-      else { S[t].delete(v); if (t === 'seg') [...S.sub].forEach(k => k.startsWith(v + ':') && S.sub.delete(k)); }
+      else { S[t].delete(v); if (t === 'seg') [...S.sub].forEach(k => k.startsWith(v + ':') && S.sub.delete(k)); if (t === 'city') savePrefs(); }
     }
     S.listLimit = 80; renderAll();
   };
@@ -1508,6 +1535,7 @@ function bind() {
     if (b) {
       const s = S[b.dataset.t], v = b.dataset.v;
       if (s.has(v)) { s.delete(v); if (b.dataset.t === 'seg') [...S.sub].forEach(k => k.startsWith(v + ':') && S.sub.delete(k)); } else s.add(v);
+      if (b.dataset.t === 'city') cityChanged();
       S.listLimit = 80; renderAll(); return;
     }
     const ym = e.target.closest('[data-ym]'), my = e.target.closest('[data-my]'), mq = e.target.closest('[data-mq]'), mc = e.target.closest('[data-mclear]');

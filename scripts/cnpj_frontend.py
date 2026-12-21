@@ -16,7 +16,7 @@ JS_PATH = os.path.join(BASE, "data", "cnpj-leads.js")
 CAMPOS = ["cnpj", "razao_social", "nome_fantasia", "capital_social", "porte", "faixa_receita_estimada",
           "cnae_principal", "cnae_descricao", "data_abertura", "simples_nacional", "natureza_juridica",
           "email", "telefone", "logradouro", "numero", "bairro", "matched_lead_id",
-          "is_ghost_suspect", "ghost_count_at_address", "lat", "lng", "geocode_method", "socios"]
+          "is_ghost_suspect", "ghost_count_at_address", "lat", "lng", "geocode_method", "socios", "municipio"]
 FAIXA_PADRAO = {"MEI": "até R$ 81 mil/ano (MEI)", "ME": "até R$ 360 mil/ano (ME)",
                 "EPP": "R$ 360 mil a R$ 4,8 milhões/ano (EPP)"}
 
@@ -29,6 +29,8 @@ def enxuto(r):
             continue
         if k == "ghost_count_at_address" and v == 1:
             continue
+        if k == "municipio" and v == "FRANCA":
+            continue  # sem o campo, o app entende Franca
         if k == "faixa_receita_estimada" and v == FAIXA_PADRAO.get(r.get("porte")):
             continue  # o app calcula pelo porte
         if k in ("lat", "lng"):

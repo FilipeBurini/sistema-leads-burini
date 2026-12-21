@@ -103,6 +103,39 @@ def norm_street(s):
     norm = re.sub(r"\b(rua|avenida|av|r|doutor|dr|praca|travessa|rodovia|alameda|professora|prof|coronel|cel|padre|pe)\b", "", norm)
     return " ".join(re.sub(r"[^a-z0-9]", " ", norm).split())
 
+NUMEROS = {"um": 1, "uma": 1, "dois": 2, "duas": 2, "tres": 3, "quatro": 4, "cinco": 5, "seis": 6, "sete": 7,
+           "oito": 8, "nove": 9, "dez": 10, "onze": 11, "doze": 12, "treze": 13, "quatorze": 14, "catorze": 14,
+           "quinze": 15, "dezesseis": 16, "dezasseis": 16, "dezessete": 17, "dezoito": 18, "dezenove": 19,
+           "vinte": 20, "trinta": 30, "quarenta": 40, "cinquenta": 50, "sessenta": 60, "setenta": 70,
+           "oitenta": 80, "noventa": 90, "cem": 100, "cento": 100, "duzentos": 200, "trezentos": 300}
+TIPOS_RUA = {"rua": "rua", "r": "rua", "avenida": "av", "av": "av", "alameda": "al", "al": "al",
+             "travessa": "tv", "tv": "tv", "praca": "pc", "pca": "pc", "rodovia": "rod", "estrada": "est", "viela": "vl"}
+
+
+def rua_numerada(s):
+    """'RUA 04' / 'Rua Quatro' -> 'rua:4'; 'Avenida Vinte e Dois-A' -> 'av:22a'; 'Avenida I' -> 'av:i'.
+    Nessas cidades (ex.: Orlândia) Rua 4, Avenida 4 e Alameda 4 são ruas diferentes. None se o nome não é só número/letra."""
+    t = re.sub(r"[^a-z0-9]+", " ", unicodedata.normalize("NFKD", str(s or "")).encode("ascii", "ignore").decode().lower()).split()
+    if len(t) < 2 or t[0] not in TIPOS_RUA:
+        return None
+    tipo, resto = TIPOS_RUA[t[0]], [x for x in t[1:] if x not in ("e", "de", "n", "no")]
+    total, letras, viu_num = 0, "", False
+    for x in resto:
+        if x.isdigit():
+            total += int(x); viu_num = True
+        elif re.fullmatch(r"\d+[a-z]", x):
+            total += int(x[:-1]); letras += x[-1]; viu_num = True
+        elif x in NUMEROS:
+            total += NUMEROS[x]; viu_num = True
+        elif len(x) == 1:
+            letras += x
+        else:
+            return None
+    if not viu_num and not letras:
+        return None
+    return f"{tipo}:{total if viu_num else ''}{letras}"
+
+
 class CNPJGeocoder:
     def __init__(self, chave="franca", places=None, cnpjs=None, cache=None):
         self.chave = chave
@@ -156,6 +189,9 @@ class CNPJGeocoder:
 
     @classmethod
     def street_tokens(cls, s):
+        k = rua_numerada(s)
+        if k:
+            return {k}
         return {t for t in norm_street(s).split() if len(t) >= 3 and t not in cls.GENERIC_TOKENS and not t.isdigit()}
 
     @classmethod
