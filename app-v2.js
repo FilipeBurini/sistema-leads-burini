@@ -1354,6 +1354,7 @@ function cityChanged() {
   const ks = [...S.city];
   if (!ks.length || !map) return;
   if (S.radius && !ks.includes(cityFromCoords(S.me[0], S.me[1]))) { S.radius = null; savePrefs(); toast('Raio desligado: você está fora da cidade escolhida.', 'ri-information-line'); }
+  map.stop(); // troca rápida de cidade: cancela a animação anterior
   if (ks.length === 1) map.flyTo(CITIES[ks[0]].c, 14, { duration: .6 });
   else map.flyToBounds(ks.map(k => CITIES[k].c), { padding: [60, 60], duration: .6 });
 }
