@@ -13,7 +13,7 @@
   <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
 
   <!-- Estilos dedicados do Admin -->
-  <link rel="stylesheet" href="admin.css?v=2.2">
+  <link rel="stylesheet" href="admin.css?v=3.0">
 
   <!-- Auth Guard Rápido no Head -->
   <script>
@@ -161,6 +161,7 @@
           <i class="ri-user-settings-line" style="color: #fbbf24;"></i> Gestão de Usuários, Cargos & Hierarquia
         </h3>
         <div class="user-stats-badges">
+          <button type="button" class="btn-new-user" onclick="AdminApp.openNewUserModal()"><i class="ri-user-add-line"></i> Novo usuário</button>
           <span class="user-badge pending" id="badgePendingUsersCount">⏳ 0 Pendentes</span>
           <span class="user-badge approved" id="badgeApprovedUsersCount">✅ 0 Aprovados</span>
         </div>
@@ -507,12 +508,44 @@
   </main>
 
   <!-- Scripts Base -->
+
+  <!-- MODAL: NOVO USUÁRIO -->
+  <div class="nu-modal" id="newUserModal" onclick="if(event.target===this)AdminApp.closeNewUserModal()">
+    <form class="nu-card" id="newUserForm" onsubmit="AdminApp.handleCreateUser(event)" autocomplete="off">
+      <div class="nu-head">
+        <h3><i class="ri-user-add-line"></i> Novo usuário</h3>
+        <button type="button" class="nu-x" onclick="AdminApp.closeNewUserModal()" aria-label="Fechar"><i class="ri-close-line"></i></button>
+      </div>
+      <label>Nome completo<input id="nuName" required maxlength="120" placeholder="Ex.: Maria Souza"></label>
+      <label>E-mail de acesso<input id="nuEmail" type="email" required placeholder="nome@empresa.com"></label>
+      <label>Senha inicial
+        <div class="nu-pw"><input id="nuPassword" type="password" required minlength="8" placeholder="mínimo 8 caracteres" autocomplete="new-password">
+          <button type="button" onclick="AdminApp.generatePassword()" title="Gerar senha forte"><i class="ri-magic-line"></i> Gerar</button></div>
+      </label>
+      <div class="nu-row">
+        <label>Cargo
+          <select id="nuRole" onchange="AdminApp.syncNewUserRole()">
+            <option value="agent">👤 Agente Comercial</option>
+            <option value="supervisor">👔 Supervisor de Vendas</option>
+            <option value="master">👑 Administrador Master</option>
+          </select>
+        </label>
+        <label id="nuSupervisorWrap">Supervisor<select id="nuSupervisor"></select></label>
+      </div>
+      <p class="nu-hint">O usuário já entra liberado, sem precisar confirmar o e-mail. Passe o e-mail e a senha para a pessoa.</p>
+      <p class="nu-error" id="nuError"></p>
+      <div class="nu-foot">
+        <button type="button" class="nu-cancel" onclick="AdminApp.closeNewUserModal()">Cancelar</button>
+        <button type="submit" class="nu-submit" id="nuSubmit"><i class="ri-user-add-line"></i> Criar usuário</button>
+      </div>
+    </form>
+  </div>
   <script src="data/default-places.js?v=4.9"></script>
   <script src="data/cnpj-leads.js?v=2.9"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="supabase-config.js?v=2.9"></script>
   <script src="supabase-client.js?v=2.9"></script>
-  <script src="admin.js?v=2.9"></script>
+  <script src="admin.js?v=3.0"></script>
 
 </body>
 </html>

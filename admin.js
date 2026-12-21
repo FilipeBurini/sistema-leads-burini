@@ -432,13 +432,104 @@ const AdminApp = {
           <td>${roleSelector}</td>
           <td>${supervisorSelector}</td>
           <td>${statusBadge}</td>
-          <td style="text-align: right;">${actionButtons}</td>
+          <td style="text-align: right;">${actionButtons}${this.canDelete(u) ? `
+            <button type="button" class="btn-action-user btn-delete" onclick="AdminApp.handleDeleteUser('${escapeHtml(u.id)}')" title="Excluir este usuário">
+              <i class="ri-delete-bin-6-line"></i> Excluir
+            </button>` : ''}</td>
         </tr>
       `;
     }).join('');
 
     // Atualizar dropdown de distribuição de carteiras
     this.populateAgentDropdown();
+  },
+
+  // --- CRIAR E EXCLUIR USUÁRIOS (funções seguras do banco, só Master) ---
+  canDelete(u) {
+    if (!u || u.id === this.currentUser?.id) return false;
+    return !(window.SUPABASE_CONFIG?.adminEmails || []).includes(u.email);
+  },
+
+  friendlyRpcError(e) {
+    const msg = e?.message || String(e);
+    if (/could not find the function|PGRST202|404/i.test(msg)) return 'As funções de usuários ainda não foram instaladas no Supabase. Rode o arquivo migration_admin_usuarios.sql no SQL Editor.';
+    return msg;
+  },
+
+  openNewUserModal() {
+    const m = document.getElementById('newUserModal');
+    const f = document.getElementById('newUserForm');
+    f.reset();
+    document.getElementById('nuError').textContent = '';
+    const sups = (this.systemUsers || []).filter(u => u.role === 'supervisor' && u.status === 'approved');
+    document.getElementById('nuSupervisor').innerHTML = `<option value="">— Sem supervisor —</option>` +
+      sups.map(s => `<option value="${escapeHtml(s.id)}">${escapeHtml(s.full_name || s.email)}</option>`).join('');
+    this.syncNewUserRole();
+    m.classList.add('open');
+    setTimeout(() => document.getElementById('nuName').focus(), 50);
+  },
+
+  closeNewUserModal() {
+    document.getElementById('newUserModal').classList.remove('open');
+  },
+
+  syncNewUserRole() {
+    const isAgent = document.getElementById('nuRole').value === 'agent';
+    document.getElementById('nuSupervisorWrap').style.display = isAgent ? '' : 'none';
+  },
+
+  generatePassword() {
+    const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789';
+    const buf = new Uint32Array(12);
+    crypto.getRandomValues(buf);
+    const pw = Array.from(buf, n => chars[n % chars.length]).join('');
+    const inp = document.getElementById('nuPassword');
+    inp.value = pw; inp.type = 'text';
+  },
+
+  async handleCreateUser(ev) {
+    ev.preventDefault();
+    const err = document.getElementById('nuError');
+    const btn = document.getElementById('nuSubmit');
+    const name = document.getElementById('nuName').value.trim();
+    const email = document.getElementById('nuEmail').value.trim().toLowerCase();
+    const password = document.getElementById('nuPassword').value;
+    const role = document.getElementById('nuRole').value;
+    const supervisor = role === 'agent' ? (document.getElementById('nuSupervisor').value || null) : null;
+    err.textContent = '';
+    if (password.length < 8) { err.textContent = 'A senha precisa ter pelo menos 8 caracteres.'; return; }
+    btn.disabled = true; btn.innerHTML = '<i class="ri-loader-4-line"></i> Criando...';
+    try {
+      const { error } = await CloudSync.client.rpc('admin_create_user', {
+        p_email: email, p_password: password, p_full_name: name, p_role: role, p_supervisor_id: supervisor
+      });
+      if (error) throw error;
+      await CloudSync.recordInteraction('SISTEMA', 'user_created', `${this.currentUser?.email || 'Master'} criou o usuário ${email} (${role})`).catch(() => {});
+      this.closeNewUserModal();
+      await this.loadSystemUsers();
+      alert(`Usuário criado!\n\nE-mail: ${email}\nSenha: ${password}\n\nPasse esses dados para a pessoa. Ela já pode entrar no sistema.`);
+    } catch (e) {
+      err.textContent = this.friendlyRpcError(e);
+    } finally {
+      btn.disabled = false; btn.innerHTML = '<i class="ri-user-add-line"></i> Criar usuário';
+    }
+  },
+
+  async handleDeleteUser(userId) {
+    const u = (this.systemUsers || []).find(x => x.id === userId);
+    if (!u) return;
+    const typed = prompt(`Excluir o usuário ${u.full_name || ''} <${u.email}>?\n\nO login dele é apagado e não dá para desfazer. Os leads que ele trabalhou continuam no sistema.\n\nPara confirmar, digite EXCLUIR:`);
+    if (typed === null) return;
+    if (typed.trim().toUpperCase() !== 'EXCLUIR') { alert('Exclusão cancelada: a palavra digitada não confere.'); return; }
+    try {
+      const { error } = await CloudSync.client.rpc('admin_delete_user', { p_user_id: userId });
+      if (error) throw error;
+      await CloudSync.recordInteraction('SISTEMA', 'user_deleted', `${this.currentUser?.email || 'Master'} excluiu o usuário ${u.email}`).catch(() => {});
+      this.systemUsers = this.systemUsers.filter(x => x.id !== userId);
+      this.renderSystemUsersTable();
+    } catch (e) {
+      alert('Não foi possível excluir: ' + this.friendlyRpcError(e));
+    }
   },
 
   async handleRoleChange(userId, newRole) {
