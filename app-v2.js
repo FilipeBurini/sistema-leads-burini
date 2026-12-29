@@ -195,6 +195,7 @@ const S = {
   q: '',
   sort: prefs.sort || 'score',
   radius: prefs.radius ?? null,
+  mapAll: !!prefs.mapAll, // false = o mapa mostra só os melhores; a lista sempre mostra tudo
   city: new Set((prefs.city || []).filter(k => CITIES[k])), seg: new Set(), sub: new Set(), months: new Set(), monthYear: new Date().getFullYear(), mac: new Set(), src: new Set(), cap: new Set(), pot: new Set(), porte: new Set(), age: new Set(),
   hideChains: true, hideGhost: false, onlyWa: false, onlyHigh: false, onlyRoute: false, onlyExact: false,
   sel: null,
@@ -217,7 +218,7 @@ const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 function readJSON(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }
 function writeJSON(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { console.warn('localStorage cheio?', e); toast('Sem espaço no armazenamento do navegador. Exporte um backup.', 'ri-error-warning-line'); return false; } }
-function savePrefs() { writeJSON(PREFS_KEY, { stage: S.stage, sort: S.sort, radius: S.radius, goal: S.goal, city: [...S.city] }); }
+function savePrefs() { writeJSON(PREFS_KEY, { stage: S.stage, sort: S.sort, radius: S.radius, mapAll: S.mapAll, goal: S.goal, city: [...S.city] }); }
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const norm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 function km(a, b) {
@@ -835,7 +836,7 @@ function renderList() {
 /* =========================================================
    MAPA
    ========================================================= */
-let map, cluster, meMarker, meCircle, radiusCircle, routeLine;
+let map, cluster, pinned, selMarker, meMarker, meCircle, radiusCircle, routeLine;
 const tiles = {};
 let curTile = 'base';
 const markers = new Map();
@@ -850,10 +851,11 @@ function initMap() {
   tiles.sat = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { maxZoom: 19, attribution: '© Esri' });
   tiles.base.addTo(map);
   cluster = L.markerClusterGroup({
-    showCoverageOnHover: false, maxClusterRadius: 70, disableClusteringAtZoom: 17, chunkedLoading: true, spiderfyOnMaxZoom: true,
+    // De perto continua agrupando, mas só o que se sobrepõe (mesmo prédio ou vizinhos colados)
+    showCoverageOnHover: false, maxClusterRadius: z => z >= 18 ? 26 : z === 17 ? 34 : z === 16 ? 52 : 70, chunkedLoading: true, spiderfyOnMaxZoom: true,
     iconCreateFunction: c => {
-      const n = c.getChildCount(), cls = n >= 100 ? 'lg' : n >= 20 ? 'md' : '';
-      const sz = n >= 100 ? 52 : n >= 20 ? 44 : 38;
+      const n = c.getChildCount(), cls = n >= 100 ? 'lg' : n >= 20 ? 'md' : n < 10 ? 'sm' : '';
+      const sz = n >= 100 ? 52 : n >= 20 ? 44 : n < 10 ? 28 : 38;
       // anel com a proporção de potencial de maquininha (verde alto, laranja médio, cinza baixo)
       const k = { alto: 0, medio: 0, baixo: 0 };
       c.getAllChildMarkers().forEach(m => { k[m.options.pot || 'baixo']++; });
@@ -863,6 +865,7 @@ function initMap() {
     }
   });
   map.addLayer(cluster);
+  pinned = L.layerGroup().addTo(map);
   const legend = L.control({ position: 'bottomleft' });
   legend.onAdd = () => {
     const d = L.DomUtil.create('div', 'map-legend');
@@ -879,7 +882,7 @@ function pinIcon(p) {
   const sel = S.sel === p.id, ri = S.route.indexOf(p.id);
   if (!p.isFromGoogle && p.crmStage === 'lead' && !sel && ri < 0 && !p.followUpDate) {
     const lvl = p._pot?.lvl || 'baixo';
-    return L.divIcon({ className: '', html: `<div class="dotpin pot-${lvl} ${p.geoApprox ? 'approx' : ''}" style="--pc:${POT[lvl][1]}"></div>`, iconSize: [16, 16], iconAnchor: [8, 8] });
+    return L.divIcon({ className: '', html: `<div class="dotpin pot-${lvl} ${p.geoApprox ? 'approx' : ''}" style="--pc:${POT[lvl][1]}"></div>`, iconSize: [20, 20], iconAnchor: [10, 10] });
   }
   const sz = sel ? 34 : 26;
   const fu = p.followUpDate && p.crmStage !== 'closed' ? `<span class="fu ${dayDiff(p.followUpDate) < 0 ? 'late' : ''}"></span>` : '';
@@ -887,22 +890,53 @@ function pinIcon(p) {
   return L.divIcon({ className: '', html, iconSize: [sz, sz], iconAnchor: [sz / 2, sz] });
 }
 let markerSig = '';
+const MAP_FEW = 80;        // até aqui o mapa não fica poluído: mostra tudo
+const MAP_PINNED_MAX = 150; // acima disso, negociações, retornos e clientes também entram nos grupos
+const inProgress = p => p.crmStage === 'negotiating' || p.crmStage === 'closed' || !!p.followUpDate;
+function isBest(p) {
+  return p.isFromGoogle || p.crmStage !== 'lead' || !!p.followUpDate || (p._pot?.lvl === 'alto' && !p.geoApprox);
+}
+// Quem busca, filtra por potencial ou por mês de abertura já escolheu o que quer ver
+function mapFocused(n) { return n <= MAP_FEW || !!S.q.trim() || S.pot.size > 0 || S.months.size > 0 || (S.onlyRoute && S.route.length > 0); }
+function idHash(p) { if (p._h === undefined) { let h = 7; for (const c of String(p.id)) h = (h * 31 + c.charCodeAt(0)) | 0; p._h = h; } return p._h; }
+function renderMapMode(best, total, focused) {
+  const n = v => v.toLocaleString('pt-BR');
+  const all = S.mapAll || focused;
+  $('#mapMode').innerHTML =
+    `<button class="${all ? '' : 'on'}" data-m="best" ${focused ? 'disabled' : ''} title="${focused ? 'Com esta busca ou filtro o mapa já mostra tudo' : 'Google, potencial alto com local exato e leads em andamento'}"><i class="ri-star-line"></i>Melhores${all ? '' : ` <small>${n(best)}</small>`}</button>` +
+    `<button class="${all ? 'on' : ''}" data-m="all" title="Todas as empresas da lista que têm local no mapa">Todos${all ? ` <small>${n(total)}</small>` : ''}</button>`;
+}
 function renderMarkers(arr) {
-  const sig = arr.length + '|' + arr.slice(0, 50).map(p => p.id).join(',') + '|' + S.route.join(',') + '|' + arr.reduce((h, p) => h + p.crmStage.length + (p.followUpDate ? 1 : 0), 0);
+  // CNPJs sem endereço localizável ficam só na lista (antes empilhavam no centro da cidade)
+  const mapped = arr.filter(p => !p.noMap), route = new Set(S.route), focused = mapFocused(mapped.length);
+  const best = mapped.filter(p => isBest(p) || route.has(p.id));
+  const show = S.mapAll || focused ? mapped : best;
+  renderMapMode(best.length, mapped.length, focused);
+  // Não depende da ordem da lista: reordenar não redesenha o mapa nem fecha um grupo aberto
+  const sig = show.length + '|' + S.route.join(',') + '|' + show.reduce((h, p) => (h + Math.imul(idHash(p), p.crmStage.length * 2 + (p.followUpDate ? 1 : 0) + 1)) | 0, 0);
   if (sig !== markerSig) {
     markerSig = sig;
-    cluster.clearLayers(); markers.clear();
-    // CNPJs sem endereço localizável ficam só na lista (antes empilhavam no centro da cidade)
-    const ms = arr.filter(p => !p.noMap).map(p => {
-      const m = L.marker(pos(p), { icon: pinIcon(p), title: p.name, pot: p._pot?.lvl, zIndexOffset: S.route.includes(p.id) ? 500 : 0 });
+    cluster.clearLayers(); pinned.clearLayers(); markers.clear();
+    const pinWork = show.filter(inProgress).length <= MAP_PINNED_MAX;
+    const ms = [];
+    show.forEach(p => {
+      const m = L.marker(pos(p), { icon: pinIcon(p), title: p.name, pot: p._pot?.lvl, zIndexOffset: route.has(p.id) ? 500 : 0 });
       m.on('click', () => select(p.id, false));
       markers.set(p.id, m);
-      return m;
+      if (route.has(p.id) || (pinWork && inProgress(p))) pinned.addLayer(m); else ms.push(m);
     });
     cluster.addLayers(ms);
   }
+  drawSelected();
   if (radiusCircle) { map.removeLayer(radiusCircle); radiusCircle = null; }
   if (S.radius) radiusCircle = L.circle(S.me, { radius: S.radius * 1000, color: '#0284c7', weight: 1.5, fillOpacity: .04, dashArray: '4 4', interactive: false }).addTo(map);
+}
+// O lead aberto sempre aparece, mesmo dentro de um grupo ou fora dos "Melhores"
+function drawSelected() {
+  if (selMarker) { map.removeLayer(selMarker); selMarker = null; }
+  const p = S.sel && S.byId.get(S.sel);
+  if (!p || p.noMap) return;
+  selMarker = L.marker(pos(p), { icon: pinIcon(p), title: p.name, zIndexOffset: 1500 }).addTo(map);
 }
 function refreshPin(id) { const m = markers.get(id), p = S.byId.get(id); if (m && p) m.setIcon(pinIcon(p)); }
 function isMobile() { return window.innerWidth <= 900; }
@@ -942,6 +976,7 @@ async function select(id, fly = true) {
   const prev = S.sel; S.sel = id;
   if (prev) refreshPin(prev);
   refreshPin(id);
+  drawSelected();
   if (fly) map.flyTo(pos(p), Math.max(map.getZoom(), 17), { duration: .5 });
   else if (window.innerWidth <= 900) map.panTo(pos(p));
   renderDetail(p);
@@ -956,6 +991,7 @@ async function select(id, fly = true) {
 function closeDetail() {
   $('#detail').classList.remove('open');
   const prev = S.sel; S.sel = null; if (prev) refreshPin(prev);
+  drawSelected();
   $$('.card.sel').forEach(c => c.classList.remove('sel'));
 }
 const EV_STYLE = {
@@ -1556,6 +1592,10 @@ function bind() {
     if (!e.target.closest('.pop') && !e.target.closest('#openFilters,#smartBtn,#userBtn')) closePops();
   });
 
+  $('#mapMode').onclick = e => {
+    const b = e.target.closest('button'); if (!b || b.disabled) return;
+    S.mapAll = b.dataset.m === 'all'; savePrefs(); renderList();
+  };
   $('#radiusCtl').onclick = e => {
     const ctl = $('#radiusCtl');
     // No celular o raio fica recolhido (só o valor atual); o primeiro toque abre as opções.

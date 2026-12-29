@@ -160,7 +160,7 @@ input,select,textarea{font:inherit;color:inherit}
 #map{position:absolute;inset:0;background:var(--surface-2)}
 .map-float{position:absolute;z-index:500;display:flex;gap:8px}
 .map-float.tr{top:14px;right:14px;flex-direction:column;transition:right .25s}
-.map-float.tl{top:14px;left:14px;right:80px;flex-wrap:wrap}
+.map-float.tl{top:14px;left:14px;right:80px;flex-wrap:wrap;pointer-events:none}.map-float.tl>*{pointer-events:auto}
 .fab{width:40px;height:40px;border-radius:10px;background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow);display:grid;place-items:center;font-size:18px;color:var(--ink-2);position:relative}
 .fab:hover{color:var(--ink)}
 .fab.on{color:var(--brand)}
@@ -170,6 +170,9 @@ input,select,textarea{font:inherit;color:inherit}
 .radius-ctl button{padding:6px 10px;border-radius:7px;font-size:12px;font-weight:600;color:var(--ink-2);white-space:nowrap}
 .radius-ctl button.on{background:var(--ink);color:var(--surface)}
 .radius-ctl i{padding:0 6px 0 8px;color:var(--fu)}
+.map-mode button i{padding:0 4px 0 0;color:inherit}
+.map-mode small{font-size:11px;font-weight:500;opacity:.75;margin-left:2px}
+.map-mode button:disabled{opacity:.4;cursor:default}
 .legend{position:absolute;left:14px;bottom:14px;z-index:500;background:var(--surface);border:1px solid var(--line);border-radius:10px;box-shadow:var(--shadow);padding:8px 12px;display:flex;gap:12px;font-size:12px;color:var(--ink-2)}
 .legend span{display:flex;align-items:center;gap:6px;white-space:nowrap}
 .legend i{width:9px;height:9px;border-radius:50%;display:block}
@@ -185,8 +188,8 @@ input,select,textarea{font:inherit;color:inherit}
 .pin i{transform:rotate(45deg);color:#fff;font-size:13px}
 .pin.sel{width:34px;height:34px;box-shadow:0 0 0 4px color-mix(in srgb,var(--brand) 45%,transparent),0 4px 10px rgba(0,0,0,.3)}
 .pin.approx{border-style:dashed}
-.dotpin{width:14px;height:14px;border-radius:50%;background:var(--pc);border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.35);margin:1px}
-.dotpin.approx{opacity:.6;border:2px dashed #fff;box-shadow:none}
+.dotpin{width:12px;height:12px;border-radius:50%;background:var(--pc);border:1.5px solid #fff;box-shadow:0 1px 2px rgba(0,0,0,.25);margin:4px}
+.dotpin.approx{opacity:.55;border:1.5px dashed #fff;box-shadow:none}
 .dotc{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px;vertical-align:0}
 .tag.pot{font-weight:600}
 .tag.pot-alto{background:#dcfce7;color:#15803d}.tag.pot-medio{background:#fef3c7;color:#b45309}.tag.pot-baixo{background:var(--soft,#f1f5f9);color:#64748b}
@@ -221,6 +224,9 @@ input,select,textarea{font:inherit;color:inherit}
 .cl{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:12px;color:#fff;background:var(--ink);border:3px solid var(--surface);box-shadow:0 2px 8px rgba(0,0,0,.25)}
 .cl[style*='--ring']{background:var(--ring);border:0;padding:4px}
 .cl[style*='--ring'] span{width:100%;height:100%;border-radius:50%;background:var(--ink);display:grid;place-items:center;border:2px solid var(--surface)}
+.cl.sm{width:28px;height:28px;font-size:12px}
+.cl.sm[style*='--ring']{padding:3px;box-shadow:0 1px 4px rgba(0,0,0,.25)}
+.cl.sm[style*='--ring'] span{background:var(--surface);color:var(--ink);border:0}
 .cl.md{width:44px;height:44px;font-size:13px}
 .cl.lg{width:52px;height:52px;font-size:14px}
 
@@ -454,13 +460,13 @@ input,select,textarea{font:inherit;color:inherit}
   .leaflet-bottom{bottom:var(--sheet);transition:bottom .25s}
   .leaflet-control-attribution{font-size:9px;opacity:.7}
   .leaflet-control-zoom{display:none}
-  .map-float.tl{top:10px;left:10px;right:auto}
+  .map-float.tl{top:10px;left:10px;right:58px;gap:6px}
   .map-float.tr{top:10px;right:10px;gap:6px}
   .fab{width:38px;height:38px;font-size:17px}
   .radius-ctl{padding:2px}
   .radius-ctl button{padding:6px 8px}
-  .radius-ctl:not(.open) button:not(.on){display:none}
-  .radius-ctl:not(.open) i{padding:0 4px 0 6px}
+  .radius-ctl:not(.open):not(.map-mode) button:not(.on){display:none}
+  .radius-ctl:not(.open):not(.map-mode) i{padding:0 4px 0 6px}
   .detail{top:auto;height:90%;border-radius:18px 18px 0 0;transform:translateY(105%);border-left:0}
   .detail.open{transform:none}
   .map-area:has(.detail.open) .map-float.tr{right:14px}
@@ -540,7 +546,7 @@ input,select,textarea{font:inherit;color:inherit}
 
       <div class="map-area">
         <div id="map"></div>
-        <div class="map-float tl"><div class="radius-ctl" id="radiusCtl"></div></div>
+        <div class="map-float tl"><div class="radius-ctl" id="radiusCtl"></div><div class="radius-ctl map-mode" id="mapMode" role="group" aria-label="O que mostrar no mapa"></div></div>
         <div class="map-float tr">
           <button class="fab" id="locBtn" title="Minha localização"><i class="ri-crosshair-2-line"></i></button>
           <button class="fab" id="tileBtn" title="Satélite"><i class="ri-earth-line"></i></button>
@@ -698,6 +704,6 @@ input,select,textarea{font:inherit;color:inherit}
 <script src="supabase-config.js?v=3.1"></script>
 <script src="supabase-client.js?v=3.1"></script>
 
-<script src="app-v2.js?v=4.3"></script>
+<script src="app-v2.js?v=4.4"></script>
 </body>
 </html>
