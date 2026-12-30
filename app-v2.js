@@ -184,6 +184,12 @@ const CHAIN_RE = /savegnago|tonin|atacad[aã]o|carrefour|p[aã]o de a[cç][uú]c
    ESTADO
    ========================================================= */
 const prefs = readJSON(PREFS_KEY, {});
+// Filtros guardados no aparelho. A busca e o "Só a rota" não ficam: valem só para aquele momento.
+const FILTER_SETS = ['seg', 'sub', 'months', 'mac', 'src', 'cap', 'pot', 'porte', 'age'];
+const FILTER_FLAGS = ['hideChains', 'hideGhost', 'onlyWa', 'onlyHigh', 'onlyExact'];
+const savedF = prefs.filters || {};
+const savedSet = (k, ok = () => true) => new Set((Array.isArray(savedF[k]) ? savedF[k] : []).filter(v => typeof v === 'string' && ok(v)));
+const savedFlag = (k, def) => typeof savedF[k] === 'boolean' ? savedF[k] : def;
 const S = {
   places: [],
   byId: new Map(),
@@ -196,8 +202,12 @@ const S = {
   sort: prefs.sort || 'score',
   radius: prefs.radius ?? null,
   mapAll: !!prefs.mapAll, // false = o mapa mostra só os melhores; a lista sempre mostra tudo
-  city: new Set((prefs.city || []).filter(k => CITIES[k])), seg: new Set(), sub: new Set(), months: new Set(), monthYear: new Date().getFullYear(), mac: new Set(), src: new Set(), cap: new Set(), pot: new Set(), porte: new Set(), age: new Set(),
-  hideChains: true, hideGhost: false, onlyWa: false, onlyHigh: false, onlyRoute: false, onlyExact: false,
+  city: new Set((prefs.city || []).filter(k => CITIES[k])), 
+  seg: savedSet('seg', k => SEGMENTS[k]), sub: savedSet('sub', k => SUBTYPES[k.split(':')[0]]), months: savedSet('months', k => /^\d{4}-\d{2}$/.test(k)),
+  monthYear: Number([...savedSet('months')].sort().pop()?.slice(0, 4)) || new Date().getFullYear(),
+  mac: savedSet('mac'), src: savedSet('src', k => ['google', 'cnpj', 'both'].includes(k)), cap: savedSet('cap', k => CAP_NAME[k]), pot: savedSet('pot', k => POT[k]),
+  porte: savedSet('porte', k => PORTES.some(x => x[0] === k)), age: savedSet('age', k => AGES.some(x => x[0] === k)),
+  hideChains: savedFlag('hideChains', true), hideGhost: savedFlag('hideGhost', false), onlyWa: savedFlag('onlyWa', false), onlyHigh: savedFlag('onlyHigh', false), onlyRoute: false, onlyExact: savedFlag('onlyExact', false),
   sel: null,
   route: [],
   routeName: '',
@@ -218,7 +228,12 @@ const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 function readJSON(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }
 function writeJSON(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { console.warn('localStorage cheio?', e); toast('Sem espaço no armazenamento do navegador. Exporte um backup.', 'ri-error-warning-line'); return false; } }
-function savePrefs() { writeJSON(PREFS_KEY, { stage: S.stage, sort: S.sort, radius: S.radius, mapAll: S.mapAll, goal: S.goal, city: [...S.city] }); }
+function savePrefs() {
+  const filters = {};
+  FILTER_SETS.forEach(k => { filters[k] = [...S[k]]; });
+  FILTER_FLAGS.forEach(k => { filters[k] = S[k]; });
+  writeJSON(PREFS_KEY, { stage: S.stage, sort: S.sort, radius: S.radius, mapAll: S.mapAll, goal: S.goal, city: [...S.city], filters });
+}
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const norm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
 function km(a, b) {
@@ -1510,6 +1525,7 @@ function go(v) {
 }
 function renderAll() {
   if (!S.ready) return;
+  savePrefs(); // toda troca de filtro passa por aqui
   const b = base();
   renderSeg(b); renderChips(); renderRadius();
   if (curView === 'map') renderList();
