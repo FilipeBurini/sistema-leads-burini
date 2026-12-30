@@ -158,7 +158,7 @@ def filtrar(mes):
             if not etapa:
                 continue
             cnpj = norm_cnpj(r[0] + r[1] + r[2])
-            tel = next((f"({d}) {t}" for d, t in ((r[21], r[22]), (r[23], r[24])) if t.strip()), None)
+            tels = [f"({d}) {t}" for d, t in ((r[21], r[22]), (r[23], r[24])) if t.strip()] + [None, None]
             estab[cnpj] = {
                 "cnpj": cnpj, "basico": r[0], "matriz": r[3] == "1", "cidade": cod_cidade[r[20]],
                 "nome_fantasia": r[4].strip() or None,
@@ -168,7 +168,7 @@ def filtrar(mes):
                 "logradouro": " ".join(x for x in (r[13].strip(), r[14].strip()) if x),
                 "numero": r[15].strip(), "complemento": r[16].strip() or None,
                 "bairro": r[17].strip(), "cep": r[18].strip(),
-                "telefone": tel, "email": (r[27].strip().lower() or None),
+                "telefone": tels[0], "telefone2": tels[1] if tels[1] != tels[0] else None, "email": (r[27].strip().lower() or None),
             }
             n += 1
         print(f"Estabelecimentos{i}: +{n} (total {len(estab)})", flush=True)

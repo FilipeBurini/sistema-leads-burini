@@ -37,7 +37,7 @@ const SEGMENTS = {
   otica_joia: ['Óticas & Joias', 'ri-glasses-line'],
   moda_calcados: ['Moda & Calçados', 'ri-t-shirt-line'],
   auto_center: ['Auto Center', 'ri-car-line'],
-  moto_eletrica: ['Motos elétricas', 'ri-e-bike-2-line'],
+  moto_eletrica: ['Motos & Bikes', 'ri-e-bike-2-line'],
   celulares_tech: ['Celulares & Tech', 'ri-smartphone-line'],
   moveis_construcao: ['Móveis & Casa', 'ri-sofa-line'],
   acougue_carnes: ['Açougues', 'ri-knife-line'],
@@ -97,7 +97,8 @@ const SUBTYPES = {
   auto_center: [['moto', 'Motos e peças de moto', /\bmoto/], ['pneus', 'Pneus, rodas e alinhamento', /pneu|roda|alinhament|balanceament|tire/], ['funilaria', 'Funilaria e pintura', /funilar|lanternag|pintura|martelinho|bodywork|dent removal|body shop|painting/],
     ['eletrica', 'Auto elétrica', /eletric|autoeletr|bateria|som automotivo/], ['pecas', 'Autopeças e acessórios', /peca|autopec|acessori|parts/], ['veiculos', 'Venda de veículos', /usados|automoveis|carros|concession|revend|veiculos seminovos|multimarcas/],
     ['mecanica', 'Oficinas mecânicas', /mecanic|oficina|motor|retifica|repair|manutenc|auto center|autocenter/]],
-  moto_eletrica: [['confirmada', 'Elétrica pelo nome'], ['provavel', 'Provável, conferir']], // definido em markEletrica
+  moto_eletrica: [['confirmada', 'Elétrica pelo nome'], ['provavel', 'Provável elétrica, conferir'],
+    ['moto', 'Lojas de motos'], ['bike', 'Lojas de bicicletas'], ['secundario', 'Moto como 2ª atividade']], // o nível vem de data/motos-eletricas.js
   celulares_tech: [['assistencia', 'Assistência técnica', /reparo|assist|conserto|repair|manutenc|tecnic/], ['celulares', 'Celulares e acessórios', /celular|telefon|smartphone|cell|phone|iphone|capinha/],
     ['informatica', 'Informática e games', /informat|computer|computador|notebook|game|videogame|eletron/]],
   moveis_construcao: [['marmore', 'Marmorarias', /marmor|granit|pedra/], ['vidros', 'Vidraçarias e serralherias', /vidr|esquadri|serral|alumin/], ['tintas', 'Tintas', /tinta|pintura/],
@@ -121,9 +122,10 @@ const SUBTYPES = {
     ['suplementos', 'Suplementos e naturais', /suplement|vitamin|natura|health food/], ['saude', 'Psicólogos, nutricionistas e fisio', /psicolog|nutric|fisio/],
     ['eletronicos', 'Eletrônicos', /eletron|electron/], ['presentes', 'Presentes e utilidades', /present|gift|utilidade|domestic|bazar/]]
 };
-function subOf(p) {
-  const seg = p.commercialSegment;
-  if (seg === 'moto_eletrica') return p.eletrico === 'provavel' ? 'provavel' : 'confirmada';
+// Quem só vende moto como atividade secundária continua no próprio segmento, mas também entra no filtro de motos
+const inSeg = (p, sg) => p.commercialSegment === sg || (sg === 'moto_eletrica' && p.eletrico === 'secundario' && !S.extras[p.id]?.segManual);
+function subOf(p, seg = p.commercialSegment) {
+  if (seg === 'moto_eletrica') return !p.eletrico || p.eletrico === 'sim' ? 'confirmada' : p.eletrico;
   if (p._subSeg === seg && p._sub) return p._sub;
   const list = SUBTYPES[seg] || [], nome = norm(p.name), cat = norm([p.subCategory, p.cnae, p.category].join(' '))
     .replace(/cabeleireiros, manicure e pedicure/g, 'cabeleireiros').replace(/lavagem, lubrificacao e polimento/g, 'lavagem');
@@ -329,9 +331,10 @@ function segmentFromCnae(code) {
 // (scripts/motos_eletricas.py, com a mesma regra). Segmento trocado à mão neste aparelho é respeitado.
 const ELETRICA_RE = /\b(motos?|motinhas?|motocicletas?|scooters?|bikes?|bicicletas?|triciclos?|mobilidade)\b.{0,12}\beletric|\beletric\w* (motos?|bikes?|scooters?)\b|\be[ -]?bikes?\b|\bevolt ?x\b|\bvoltz\b|autopropelid|\bscooters?\b/;
 function markEletrica(p) {
-  if (S.extras[p.id]?.segManual || !(p.eletrico || ELETRICA_RE.test(norm(p.name)))) return;
+  const pelonome = ELETRICA_RE.test(norm(p.name));
+  if (S.extras[p.id]?.segManual || !(pelonome || (p.eletrico && p.eletrico !== 'secundario'))) return;
   p.commercialSegment = 'moto_eletrica';
-  p.isChain = false; // "Atacadão ... Motos Elétricas" não é a rede Atacadão
+  if (pelonome) p.isChain = false; // "Atacadão ... Motos Elétricas" não é a rede Atacadão
 }
 function enrich(p) {
   if (!p) return p;
@@ -445,7 +448,7 @@ function mergeCnpj() {
   const eletricas = new Map((window.MOTOS_ELETRICAS || []).map(c => [c.cnpj, c]));
   const list = (Array.isArray(window.DEFAULT_CNPJ_DATA) ? window.DEFAULT_CNPJ_DATA : []).map(c => {
     const e = eletricas.get(c.cnpj); if (!e) return c;
-    eletricas.delete(c.cnpj); return { ...c, eletrico: e.eletrico, matched_lead_id: c.matched_lead_id || e.matched_lead_id };
+    eletricas.delete(c.cnpj); return { ...c, eletrico: e.eletrico, outras: e.outras, n_outras: e.n_outras, telefone2: e.telefone2, matched_lead_id: c.matched_lead_id || e.matched_lead_id };
   });
   list.push(...eletricas.values());
   const byName = new Map();
@@ -466,7 +469,7 @@ function mergeCnpj() {
       simples: c.simples_nacional, naturezaJuridica: c.natureza_juridica, email: c.email,
       isGhostSuspect: !!c.is_ghost_suspect, ghostReason, ghostCount
     };
-    if (c.eletrico) dossier.eletrico = c.eletrico;
+    if (c.eletrico) Object.assign(dossier, { eletrico: c.eletrico, telefone2: c.telefone2, outrasAtividades: c.outras, nOutras: c.n_outras });
     // Só junta o CNPJ a um local existente se for na mesma rua: redes e filiais têm o mesmo nome em endereços diferentes.
     let match = (c.matched_lead_id && S.byId.get(c.matched_lead_id)) || byName.get(norm(c.nome_fantasia).trim()) || byName.get(norm(c.razao_social).trim());
     const confirmed = match && match.cnpj === fmt; // lead já registrado com este CNPJ (ex.: MEI no endereço do dono)
@@ -485,7 +488,7 @@ function mergeCnpj() {
       id, isFromGoogle: false, isFromCnpj: true,
       // MEI: a razão social começa com o CNPJ ("68.634.398 GABRIELA ..."); mostra só o nome
       name: c.nome_fantasia || String(c.razao_social || '').replace(/^\d{2}\.\d{3}\.\d{3}\s+/, ''), subCategory: c.cnae_descricao || 'Receita Federal',
-      address: c.endereco_completo || `${c.logradouro || ''}, ${c.numero || 'S/N'} - ${c.bairro || ''}, ${CITIES[cityFromReceita(c.municipio)].n} - SP`,
+      address: c.endereco_completo || `${c.logradouro || ''}, ${c.numero || 'S/N'}${c.complemento ? ' ' + c.complemento : ''} - ${c.bairro || ''}, ${CITIES[cityFromReceita(c.municipio)].n} - SP`,
       city: cityFromReceita(c.municipio),
       neighborhood: c.bairro || '', lat: hasCoords ? c.lat : CITIES[cityFromReceita(c.municipio)].c[0], lng: hasCoords ? c.lng : CITIES[cityFromReceita(c.municipio)].c[1],
       geoApprox: !hasCoords || APPROX_GEOCODE.includes(c.geocode_method), geocodeMethod: c.geocode_method,
@@ -735,7 +738,8 @@ function base(opts = {}) {
   const q = norm(S.q).trim();
   const terms = q ? q.split(/\s+/) : [];
   const ageMatch = p => { const a = companyAge(p); return a != null && [...S.age].some(id => { const r = AGES.find(x => x[0] === id); return r && a >= r[2] && a < r[3]; }); };
-  const subSegs = new Set([...S.sub].map(k => k.split(':')[0]));
+  const segs = [...S.seg], subSegs = new Set([...S.sub].map(k => k.split(':')[0]));
+  const subOk = (p, sg) => !subSegs.has(sg) || S.sub.has(sg + ':' + subOf(p, sg));
   return S.places.filter(p => {
     if (!isFinite(p.lat) || !isFinite(p.lng)) return false;
     if (S.onlyRoute && S.route.length && !S.route.includes(p.id)) return false;
@@ -744,8 +748,7 @@ function base(opts = {}) {
     if (S.onlyWa && !waNumber(p)) return false;
     if (S.onlyHigh && !p.isHighTicket) return false;
     if (S.city.size && !S.city.has(p.city)) return false;
-    if (S.seg.size && !S.seg.has(p.commercialSegment)) return false;
-    if (S.sub.size && subSegs.has(p.commercialSegment) && !S.sub.has(p.commercialSegment + ':' + subOf(p))) return false;
+    if (segs.length ? !segs.some(sg => inSeg(p, sg) && subOk(p, sg)) : !subOk(p, p.commercialSegment)) return false;
     if (S.months.size && !S.months.has(ymOf(p))) return false;
     if (S.mac.size && !S.mac.has(p.cardMachine || 'Não informado')) return false;
     if (S.src.size) {
@@ -816,7 +819,7 @@ function renderChips() {
   let html = `<button class="chip filter" id="openFilters"><i class="ri-equalizer-line"></i>Filtros${act.length ? ` · ${act.length}` : ''}</button>`;
   if (S.route.length) html += `<button class="chip ${S.onlyRoute ? 'on' : ''}" data-flag="onlyRoute"><i class="ri-route-line"></i>Só a rota</button>`;
   if (act.length) html += act.map(([t, v, n]) => `<button class="chip on" data-rm="${t}|${esc(v)}">${esc(n)} <i class="ri-close-line x"></i></button>`).join('');
-  else html += ['moto_eletrica', 'odonto_estetica', 'otica_joia', 'moda_calcados', 'auto_center', 'celulares_tech', 'moveis_construcao']
+  else html += `<button class="chip" data-eletricas><i class="ri-e-bike-2-line"></i>Motos elétricas</button>` + ['odonto_estetica', 'otica_joia', 'moda_calcados', 'auto_center', 'celulares_tech', 'moveis_construcao']
     .map(k => `<button class="chip" data-add="seg|${k}"><i class="${SEGMENTS[k][1]}"></i>${SEGMENTS[k][0]}</button>`).join('');
   $('#quickChips').innerHTML = html;
 }
@@ -1119,6 +1122,7 @@ function renderDetail(p) {
       <dl class="kv">
         <dt>Endereço</dt><dd>${esc(p.address || '—')} <a href="https://www.google.com/maps/dir/?api=1&destination=${p.geoApprox && p.address ? encodeURIComponent(p.address) : p.lat + ',' + p.lng}" target="_blank" rel="noopener" style="color:var(--brand);font-weight:600;white-space:nowrap">Como chegar ›</a></dd>
         ${p.phone ? `<dt>Telefone</dt><dd>${esc(p.phone)}</dd>` : ''}
+        ${p.telefone2 && p.telefone2 !== p.phone ? `<dt>Telefone 2</dt><dd>${esc(p.telefone2)}</dd>` : ''}
         ${p.email ? `<dt>E-mail</dt><dd>${esc(p.email)}</dd>` : ''}
         ${links.map(([i, n, u]) => `<dt>${n}</dt><dd><a href="${esc(u)}" target="_blank" rel="noopener" style="color:var(--brand)"><i class="${i}"></i> ${esc(u.replace(/^https?:\/\/(www\.)?/, '').slice(0, 40))}</a></dd>`).join('')}
       </dl>
@@ -1140,6 +1144,7 @@ function renderDetail(p) {
         ${p.faixaReceitaEstimada ? `<dt>Receita estimada</dt><dd>${esc(p.faixaReceitaEstimada)}</dd>` : ''}
         ${p.dataAbertura ? `<dt>Abertura</dt><dd>${esc(fmtDate(p.dataAbertura))}</dd>` : ''}
         ${p.cnae ? `<dt>CNAE</dt><dd>${esc(p.cnae)}</dd>` : ''}
+        ${p.outrasAtividades?.length ? `<dt>Também faz</dt><dd>${p.outrasAtividades.map(esc).join('<br>')}${p.nOutras > p.outrasAtividades.length ? `<br><small class="faint">e mais ${p.nOutras - p.outrasAtividades.length}</small>` : ''}</dd>` : ''}
       </dl>
       ${(p.socios || []).length ? `<div style="margin-top:10px">${p.socios.slice(0, 8).map(s => `<div class="socio"><span class="av">${esc(String(s.nome || '?').split(' ').filter(Boolean).map(x => x[0]).slice(0, 2).join(''))}</span><span>${esc(s.nome)}<br><small class="faint">${esc(s.qualificacao || 'Sócio')}${s.desde ? ' desde ' + esc(String(s.desde).slice(0, 4)) : ''}</small></span></div>`).join('')}</div>` : ''}
     </div>` : ''}
@@ -1381,11 +1386,11 @@ function renderFilterPop() {
   const cityCount = {}; b.forEach(p => { cityCount[p.city] = (cityCount[p.city] || 0) + 1; });
   $('#fCity').innerHTML = Object.entries(CITIES).filter(([k]) => cityCount[k]).map(([k, c]) =>
     `<button class="chip ${S.city.has(k) ? 'on' : ''}" data-t="city" data-v="${k}"><i class="ri-building-2-line"></i>${c.n} <b>${cityCount[k].toLocaleString('pt-BR')}</b></button>`).join('');
-  const segCount = {}; b.forEach(p => segCount[p.commercialSegment] = (segCount[p.commercialSegment] || 0) + 1);
+  const segCount = {}; b.forEach(p => { segCount[p.commercialSegment] = (segCount[p.commercialSegment] || 0) + 1; if (p.commercialSegment !== 'moto_eletrica' && inSeg(p, 'moto_eletrica')) segCount.moto_eletrica = (segCount.moto_eletrica || 0) + 1; });
   $('#fSeg').innerHTML = Object.entries(SEGMENTS).filter(([k]) => segCount[k]).map(([k, [n, i]]) => `<button class="chip ${S.seg.has(k) ? 'on' : ''}" data-t="seg" data-v="${k}"><i class="${i}"></i>${n} <b>${segCount[k]}</b></button>`).join('');
   // subtipos dos segmentos escolhidos
   $('#fSub').innerHTML = [...S.seg].filter(sg => SUBTYPES[sg]).map(sg => {
-    const c = {}; b.forEach(p => { if (p.commercialSegment === sg) { const k = subOf(p); c[k] = (c[k] || 0) + 1; } });
+    const c = {}; b.forEach(p => { if (inSeg(p, sg)) { const k = subOf(p, sg); c[k] = (c[k] || 0) + 1; } });
     const opts = [...SUBTYPES[sg].map(x => [x[0], x[1]]), ['outros', 'Outros']].filter(([k]) => c[k]);
     return `<div class="subbox"><div class="subh"><i class="${SEGMENTS[sg][1]}"></i>Tipo de ${esc(SEGMENTS[sg][0])}</div><div class="chips">${opts.map(([k, n]) =>
       `<button class="chip ${S.sub.has(sg + ':' + k) ? 'on' : ''}" data-t="sub" data-v="${sg}:${k}">${esc(n)} <b>${c[k].toLocaleString('pt-BR')}</b></button>`).join('')}</div></div>`;
@@ -1595,6 +1600,7 @@ function bind() {
     if (b.id === 'openFilters') { const pop = $('#filtersPop'); const open = !pop.classList.contains('open'); closePops(); if (open) { renderFilterPop(); placePop(pop, b); pop.classList.add('open'); } return; }
     if (b.dataset.flag === 'onlyRoute') { S.onlyRoute = !S.onlyRoute; }
     if (b.dataset.add) { const [t, v] = b.dataset.add.split('|'); S[t].add(v); }
+    if (b.dataset.eletricas !== undefined) { S.seg.add('moto_eletrica'); S.sub.add('moto_eletrica:confirmada'); S.sub.add('moto_eletrica:provavel'); }
     if (b.dataset.rm) {
       const [t, v] = b.dataset.rm.split('|');
       if (t === 'flag') S[v] = v === 'hideChains';
