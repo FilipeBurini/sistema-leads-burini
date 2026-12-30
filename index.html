@@ -339,7 +339,7 @@ input,select,textarea{font:inherit;color:inherit}
 .page .lede{color:var(--ink-2);margin-top:4px;margin-bottom:20px}
 .ag-group{margin-bottom:22px}
 .ag-group h3{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--ink-3);margin-bottom:8px;display:flex;gap:8px;align-items:center}
-.ag-group.late h3{color:var(--lost)}
+.ag-group.ag-late h3{color:var(--lost)}
 .ag-item{display:grid;grid-template-columns:64px 1fr auto;align-items:center;gap:14px;padding:12px 14px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);margin-bottom:6px}
 .ag-item .time{font-weight:700;font-size:15px}
 .ag-item .time small{display:block;font-size:11px;font-weight:500;color:var(--ink-3)}
@@ -479,8 +479,11 @@ input,select,textarea{font:inherit;color:inherit}
   .board{grid-template-columns:repeat(4,86vw);scroll-snap-type:x mandatory;padding:12px}
   .col{scroll-snap-align:center}
   .page{padding:16px}
-  .ag-item{grid-template-columns:52px 1fr;}
+  .ag-item{grid-template-columns:52px minmax(0,1fr);align-items:start;gap:10px 12px}
+  .ag-item h4{overflow-wrap:anywhere}
   .ag-item .acts{grid-column:1/-1}
+  .ag-item .acts .btn{height:40px;min-width:48px}
+  .ag-item .acts [data-open]{flex:1}
   .rt-item{flex-wrap:wrap}
   .rt-item .acts{margin-left:0;width:100%}
   #filtersPop,#smartPop{left:10px;right:10px;width:auto;top:66px}
@@ -704,6 +707,6 @@ input,select,textarea{font:inherit;color:inherit}
 <script src="supabase-config.js?v=3.1"></script>
 <script src="supabase-client.js?v=3.1"></script>
 
-<script src="app-v2.js?v=4.4"></script>
+<script src="app-v2.js?v=4.5"></script>
 </body>
 </html>

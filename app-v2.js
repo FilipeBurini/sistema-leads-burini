@@ -1256,11 +1256,11 @@ function renderAgenda() {
   const html = groups.map(([k, n, f, i]) => {
     const g = items.filter(f); if (!g.length) return '';
     const canRoute = k === 'late' || k === 'today';
-    return `<div class="ag-group ${k}"><h3><i class="${i}"></i>${n} · ${g.length}${canRoute && g.length > 1 ? ` <button class="btn sm" style="margin-left:auto" data-routeall="${k}"><i class="ri-route-line"></i>Rota com todos</button>` : ''}</h3>${g.map(p => {
+    return `<div class="ag-group ag-${k}"><h3><i class="${i}"></i>${n} · ${g.length}${canRoute && g.length > 1 ? ` <button class="btn sm" style="margin-left:auto" data-routeall="${k}"><i class="ri-route-line"></i>Rota com todos</button>` : ''}</h3>${g.map(p => {
       const lastNote = timelineFor(p).find(e => e.body)?.body || p.followUpNotes || '';
       const [y, m, d] = p.followUpDate.split('-').map(Number);
       return `<div class="ag-item"><div class="time">${esc((p.followUpTime || '—').slice(0, 5))}<small>${new Date(y, m - 1, d).toLocaleDateString('pt-BR', { day: '2-digit', month: 'short' })}</small></div>
-      <div style="min-width:0"><h4>${esc(p.name)}</h4><div class="muted" style="font-size:12px">${p.neighborhood ? esc(p.neighborhood) + ' · ' : ''}<span class="tag st-${p.crmStage}">${STAGES[p.crmStage].n}</span>${p.phone ? ' · ' + esc(p.phone) : ''}</div>${lastNote ? `<div class="note">${esc(lastNote)}</div>` : ''}</div>
+      <div style="min-width:0"><h4>${esc(p.name)}</h4><div class="muted" style="font-size:12px">${p.neighborhood ? esc(p.neighborhood) + ' · ' : ''}<span class="tag st-${p.crmStage}">${STAGES[p.crmStage].n}</span>${p.phone ? ` · <span style="white-space:nowrap">${esc(p.phone)}</span>` : ''}</div>${lastNote ? `<div class="note">${esc(lastNote)}</div>` : ''}</div>
       <div class="acts"><button class="btn sm" data-open="${esc(p.id)}"><i class="ri-map-pin-line"></i>Ver</button><button class="btn sm" data-addroute="${esc(p.id)}" title="Adicionar à rota"><i class="ri-route-line"></i></button><button class="btn sm" data-done="${esc(p.id)}" title="Marcar como feito"><i class="ri-check-line"></i></button></div></div>`;
     }).join('')}</div>`;
   }).join('');
