@@ -27,6 +27,14 @@ ETAPAS = {
             "loja de veículos seminovos", "insulfilm e som automotivo", "retífica de motores",
         ],
     },
+    "motos_eletricas": {
+        "nome": "Motos, scooters e bikes elétricas",
+        "cnaes": [
+            ("4541-2/03", "Motos e motonetas novas"),
+            ("4763-6/03", "Bicicletas e triciclos"),
+        ],
+        "maps": ["loja de motos elétricas", "scooter elétrica", "bicicleta elétrica"],
+    },
     "casa_construcao": {
         "nome": "Casa, móveis e construção",
         "cnaes": [
@@ -136,4 +144,4 @@ ETAPAS = {
     },
 }
 
-ORDEM = ["auto", "casa_construcao", "saude", "beleza", "alimentacao", "moda", "servicos_varejo"]
+ORDEM = ["auto", "motos_eletricas", "casa_construcao", "saude", "beleza", "alimentacao", "moda", "servicos_varejo"]

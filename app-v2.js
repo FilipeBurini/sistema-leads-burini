@@ -37,6 +37,7 @@ const SEGMENTS = {
   otica_joia: ['Óticas & Joias', 'ri-glasses-line'],
   moda_calcados: ['Moda & Calçados', 'ri-t-shirt-line'],
   auto_center: ['Auto Center', 'ri-car-line'],
+  moto_eletrica: ['Motos elétricas', 'ri-e-bike-2-line'],
   celulares_tech: ['Celulares & Tech', 'ri-smartphone-line'],
   moveis_construcao: ['Móveis & Casa', 'ri-sofa-line'],
   acougue_carnes: ['Açougues', 'ri-knife-line'],
@@ -52,7 +53,7 @@ const SEGMENTS = {
   mercado_bairro: ['Mercados', 'ri-shopping-cart-line'],
   outro: ['Outros', 'ri-store-2-line']
 };
-const HIGH_TICKET = ['odonto_estetica', 'otica_joia', 'moda_calcados', 'auto_center', 'celulares_tech', 'moveis_construcao'];
+const HIGH_TICKET = ['odonto_estetica', 'otica_joia', 'moda_calcados', 'auto_center', 'moto_eletrica', 'celulares_tech', 'moveis_construcao'];
 const SEG_CATEGORY = { restaurante: 'alimentacao', bar: 'alimentacao', padaria: 'alimentacao', adega: 'alimentacao', acougue_carnes: 'alimentacao', hortifruti_sacolao: 'alimentacao', mercado_bairro: 'alimentacao', odonto_estetica: 'saude', farmacia_saude: 'saude', pet_vet: 'saude', beleza_estetica: 'servicos', auto_center: 'servicos', lava_jato: 'servicos' };
 const MACHINES = ['Stone', 'Cielo', 'Rede', 'PagBank', 'Getnet', 'SafraPay', 'InfinitePay', 'Mercado Pago', 'Ton', 'C6 Bank', 'Outra'];
 const EXPENSIVE_MACHINES = ['Cielo', 'Rede', 'Getnet', 'SafraPay'];
@@ -82,7 +83,7 @@ const CNAE_POT_ALTO = ['5611', '4721', '4722', '4723', '4724', '4712', '9602', '
 const CNAE_POT_MEDIO = ['4520', '8630', '8650', '9313', '8599', '5510', '7500', '4751', '4511', '3101', '2512', '2391'];
 const SEG_POT = { restaurante: 'alto', bar: 'alto', padaria: 'alto', adega: 'alto', acougue_carnes: 'alto', hortifruti_sacolao: 'alto',
   mercado_bairro: 'alto', beleza_estetica: 'alto', farmacia_saude: 'alto', otica_joia: 'alto', moda_calcados: 'alto', pet_vet: 'alto',
-  celulares_tech: 'alto', lava_jato: 'alto', moveis_construcao: 'alto', odonto_estetica: 'medio', auto_center: 'medio' };
+  celulares_tech: 'alto', lava_jato: 'alto', moveis_construcao: 'alto', moto_eletrica: 'alto', odonto_estetica: 'medio', auto_center: 'medio' };
 const PORTE_KEY = v => { const t = norm(v); return /mei/.test(t) ? 'MEI' : /epp|pequeno/.test(t) ? 'EPP' : /^me$|micro/.test(t) ? 'ME' : t ? 'Demais' : ''; };
 /* Subtipos dentro de cada segmento: o nome da empresa decide primeiro, depois a categoria do Google / CNAE */
 const SUBTYPES = {
@@ -96,6 +97,7 @@ const SUBTYPES = {
   auto_center: [['moto', 'Motos e peças de moto', /\bmoto/], ['pneus', 'Pneus, rodas e alinhamento', /pneu|roda|alinhament|balanceament|tire/], ['funilaria', 'Funilaria e pintura', /funilar|lanternag|pintura|martelinho|bodywork|dent removal|body shop|painting/],
     ['eletrica', 'Auto elétrica', /eletric|autoeletr|bateria|som automotivo/], ['pecas', 'Autopeças e acessórios', /peca|autopec|acessori|parts/], ['veiculos', 'Venda de veículos', /usados|automoveis|carros|concession|revend|veiculos seminovos|multimarcas/],
     ['mecanica', 'Oficinas mecânicas', /mecanic|oficina|motor|retifica|repair|manutenc|auto center|autocenter/]],
+  moto_eletrica: [['confirmada', 'Elétrica pelo nome'], ['provavel', 'Provável, conferir']], // definido em markEletrica
   celulares_tech: [['assistencia', 'Assistência técnica', /reparo|assist|conserto|repair|manutenc|tecnic/], ['celulares', 'Celulares e acessórios', /celular|telefon|smartphone|cell|phone|iphone|capinha/],
     ['informatica', 'Informática e games', /informat|computer|computador|notebook|game|videogame|eletron/]],
   moveis_construcao: [['marmore', 'Marmorarias', /marmor|granit|pedra/], ['vidros', 'Vidraçarias e serralherias', /vidr|esquadri|serral|alumin/], ['tintas', 'Tintas', /tinta|pintura/],
@@ -121,6 +123,7 @@ const SUBTYPES = {
 };
 function subOf(p) {
   const seg = p.commercialSegment;
+  if (seg === 'moto_eletrica') return p.eletrico === 'provavel' ? 'provavel' : 'confirmada';
   if (p._subSeg === seg && p._sub) return p._sub;
   const list = SUBTYPES[seg] || [], nome = norm(p.name), cat = norm([p.subCategory, p.cnae, p.category].join(' '))
     .replace(/cabeleireiros, manicure e pedicure/g, 'cabeleireiros').replace(/lavagem, lubrificacao e polimento/g, 'lavagem');
@@ -153,7 +156,7 @@ function machinePotential(p) {
   const cnae = String(p.cnae || '').replace(/\D/g, '').slice(0, 7);
   const why = [];
   let pts;
-  if (cnae) {
+  if (cnae && p.commercialSegment !== 'moto_eletrica') {
     if (CNAE_POT_ALTO.some(c => cnae.startsWith(c)) && !(cnae.startsWith('4520') && cnae !== '4520005')) { pts = 70; why.push('vende direto ao consumidor e recebe na hora'); }
     else if (CNAE_POT_MEDIO.some(c => cnae.startsWith(c))) { pts = 52; why.push('serviço ou venda paga por orçamento, contrato ou boleto'); }
     else { pts = 34; why.push('atividade com pouca venda no balcão'); }
@@ -322,6 +325,14 @@ function segmentFromCnae(code) {
   return null;
 }
 
+// Motos, scooters e bikes elétricas: não há CNAE próprio, então vale o nome ou a lista de data/motos-eletricas.js
+// (scripts/motos_eletricas.py, com a mesma regra). Segmento trocado à mão neste aparelho é respeitado.
+const ELETRICA_RE = /\b(motos?|motinhas?|motocicletas?|scooters?|bikes?|bicicletas?|triciclos?|mobilidade)\b.{0,12}\beletric|\beletric\w* (motos?|bikes?|scooters?)\b|\be[ -]?bikes?\b|\bevolt ?x\b|\bvoltz\b|autopropelid|\bscooters?\b/;
+function markEletrica(p) {
+  if (S.extras[p.id]?.segManual || !(p.eletrico || ELETRICA_RE.test(norm(p.name)))) return;
+  p.commercialSegment = 'moto_eletrica';
+  p.isChain = false; // "Atacadão ... Motos Elétricas" não é a rede Atacadão
+}
 function enrich(p) {
   if (!p) return p;
   if (p.isFromGoogle === undefined) p.isFromGoogle = !String(p.id).startsWith('cnpj_');
@@ -330,6 +341,7 @@ function enrich(p) {
   if (!STAGES[p.crmStage]) p.crmStage = 'lead';
   p.isChain = p.isChain || CHAIN_RE.test(p.name || '');
   if (!p.commercialSegment || p.commercialSegment === 'novo_cnpj' || !SEGMENTS[p.commercialSegment]) p.commercialSegment = classify(p);
+  markEletrica(p);
   p.isHighTicket = HIGH_TICKET.includes(p.commercialSegment);
   p.lat = Number(p.lat); p.lng = Number(p.lng);
   if (!p.city) p.city = cityFromCoords(p.lat, p.lng) || 'franca';
@@ -430,7 +442,12 @@ function sameStreet(a, b) {
 }
 const FAIXA_PORTE = { MEI: 'até R$ 81 mil/ano (MEI)', ME: 'até R$ 360 mil/ano (ME)', EPP: 'R$ 360 mil a R$ 4,8 milhões/ano (EPP)' };
 function mergeCnpj() {
-  const list = Array.isArray(window.DEFAULT_CNPJ_DATA) ? window.DEFAULT_CNPJ_DATA : [];
+  const eletricas = new Map((window.MOTOS_ELETRICAS || []).map(c => [c.cnpj, c]));
+  const list = (Array.isArray(window.DEFAULT_CNPJ_DATA) ? window.DEFAULT_CNPJ_DATA : []).map(c => {
+    const e = eletricas.get(c.cnpj); if (!e) return c;
+    eletricas.delete(c.cnpj); return { ...c, eletrico: e.eletrico, matched_lead_id: c.matched_lead_id || e.matched_lead_id };
+  });
+  list.push(...eletricas.values());
   const byName = new Map();
   S.places.forEach(p => { if (p.name) byName.set(norm(p.name).trim(), p); });
   list.forEach(c => {
@@ -449,6 +466,7 @@ function mergeCnpj() {
       simples: c.simples_nacional, naturezaJuridica: c.natureza_juridica, email: c.email,
       isGhostSuspect: !!c.is_ghost_suspect, ghostReason, ghostCount
     };
+    if (c.eletrico) dossier.eletrico = c.eletrico;
     // Só junta o CNPJ a um local existente se for na mesma rua: redes e filiais têm o mesmo nome em endereços diferentes.
     let match = (c.matched_lead_id && S.byId.get(c.matched_lead_id)) || byName.get(norm(c.nome_fantasia).trim()) || byName.get(norm(c.razao_social).trim());
     const confirmed = match && match.cnpj === fmt; // lead já registrado com este CNPJ (ex.: MEI no endereço do dono)
@@ -456,11 +474,12 @@ function mergeCnpj() {
     if (match && !confirmed && match.cnpj) match = null;
     if (match) {
       Object.assign(match, dossier, { isFromCnpj: true });
-      indexSearch(match);
+      if (ELETRICA_RE.test(norm(match.name))) delete match.eletrico; // o nome na fachada já confirma
+      enrich(match);
       return;
     }
     const id = 'cnpj_' + digits;
-    if (S.byId.has(id)) { Object.assign(S.byId.get(id), dossier); return; }
+    if (S.byId.has(id)) { enrich(Object.assign(S.byId.get(id), dossier)); return; }
     const hasCoords = typeof c.lat === 'number' && typeof c.lng === 'number';
     const p = {
       id, isFromGoogle: false, isFromCnpj: true,
@@ -797,7 +816,7 @@ function renderChips() {
   let html = `<button class="chip filter" id="openFilters"><i class="ri-equalizer-line"></i>Filtros${act.length ? ` · ${act.length}` : ''}</button>`;
   if (S.route.length) html += `<button class="chip ${S.onlyRoute ? 'on' : ''}" data-flag="onlyRoute"><i class="ri-route-line"></i>Só a rota</button>`;
   if (act.length) html += act.map(([t, v, n]) => `<button class="chip on" data-rm="${t}|${esc(v)}">${esc(n)} <i class="ri-close-line x"></i></button>`).join('');
-  else html += ['odonto_estetica', 'otica_joia', 'moda_calcados', 'auto_center', 'celulares_tech', 'moveis_construcao']
+  else html += ['moto_eletrica', 'odonto_estetica', 'otica_joia', 'moda_calcados', 'auto_center', 'celulares_tech', 'moveis_construcao']
     .map(k => `<button class="chip" data-add="seg|${k}"><i class="${SEGMENTS[k][1]}"></i>${SEGMENTS[k][0]}</button>`).join('');
   $('#quickChips').innerHTML = html;
 }
@@ -1476,6 +1495,7 @@ function savePlaceForm(e) {
     phone: $('#pmPhone').value.trim(), whatsapp: $('#pmWa').value.replace(/\D/g, ''), description: $('#pmDesc').value.trim()
   };
   let p;
+  if (id && S.byId.get(id).commercialSegment !== seg) ex(id).segManual = true;
   if (id) { p = S.byId.get(id); Object.assign(p, data); addEvent(p, { type: 'info', txt: 'Cadastro editado' }); }
   else {
     p = { id: 'custom_' + Date.now(), isFromGoogle: false, isFromCnpj: false, crmStage: 'lead', visited: false, tags: ['Cadastro manual'], createdAt: new Date().toISOString(), ...data };
