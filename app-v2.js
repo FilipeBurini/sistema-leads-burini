@@ -419,7 +419,7 @@ function streetTokens(s) {
   return new Set(norm(s).replace(/[^a-z0-9 ]/g, ' ').split(/\s+/).filter(t => t.length >= 3 && !STREET_STOP.has(t) && !/^\d+$/.test(t)));
 }
 function placeStreet(addr) {
-  for (const pt of String(addr || '').split(' - ')) { const m = pt.match(/^\s*(.+?),\s*\d{1,5}/); if (m) return m[1]; }
+  for (const pt of String(addr || '').split(' - ')) { const m = pt.match(/^\s*(.+?),\s*\d{1,5}\b/); if (m) return m[1]; }
   return '';
 }
 function sameStreet(a, b) {
